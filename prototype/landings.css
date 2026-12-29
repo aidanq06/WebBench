@@ -1,5 +1,6 @@
 .wb-app {
   .wb-home { position: relative; isolation: isolate; }
+  .model-thumb { width: 28px; height: 28px; margin-left: -3px; }
   .field, .notebook, .forms { display: none; }
   &:not([data-design="knot"]) {
     .sculpture, .divider { display: none; }
@@ -13,28 +14,39 @@
 
 /* Select the artwork itself to change the model. */
 .wb-app[data-design="gallery"] {
-  --hero: 43px;
+  --hero: 40px;
   .wb-home { padding: 24px 5% 54px; }
-  .subtitle { margin-top: 10px; }
+  h1 { letter-spacing: -.041em; }
+  .subtitle { margin-top: 9px; }
   .forms {
     width: min(100%, 820px);
-    margin: 34px auto 38px;
+    margin: 40px auto 44px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(10px, 2cqw, 25px);
   }
   .model-form {
+    position: relative;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    align-items: center;
+    gap: 17px;
     border-radius: 10px;
     font-size: 15px;
     font-weight: 450;
   }
-  .model-form:hover:not(:disabled) { background: transparent; }
-  .model-form canvas { width: 100%; aspect-ratio: 1.06; height: auto; opacity: .72; }
-  .model-form:is(:hover, :focus-visible, [aria-pressed="true"]) canvas { opacity: 1; }
+  .model-form input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 1;
+  }
+  .model-form:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
+  .model-form canvas { width: 100%; aspect-ratio: 1.06; height: auto; opacity: .62; }
+  .model-form:is(:hover, :has(input:focus-visible), :has(input:checked)) canvas { opacity: 1; }
   .caption { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .caption span { color: var(--muted); }
   .caption::before {
@@ -45,15 +57,18 @@
     border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
     border-radius: 50%;
   }
-  .model-form[aria-pressed="true"] .caption::before {
+  .model-form:has(input:checked) .caption::before {
     border-color: var(--ink);
     background: var(--ink);
     box-shadow: inset 0 0 0 3px var(--paper);
   }
-  .model-form[aria-pressed="true"] .caption { font-weight: 550; }
+  .model-form:has(input:checked) .caption { font-weight: 550; }
+  .model-form:has(input:checked) .caption span { color: var(--ink); }
   [data-action="models"] { display: none; }
   .launch { margin: 0; display: flex; gap: 12px; justify-content: center; }
-  .launch .picker { padding: 0 14px; border: 1px solid var(--line); min-height: 46px; }
+  .launch .picker { padding: 0 15px; background: var(--soft); min-height: 46px; }
+  .launch .picker:hover:not(:disabled) { background: var(--line); }
+  .launch [data-icon="down"], .disclosure [data-icon="flask"] { display: none; }
   .disclosure { margin-top: 16px; }
 }
 
@@ -159,8 +174,8 @@
     .launch .primary:hover .icon { transform: translateX(3px); }
     .picker:hover [data-icon="down"] { transform: translateY(2px); }
     .model-form canvas { transition: opacity .32s ease, transform .46s cubic-bezier(.15,.84,.26,1); }
-    .model-form[aria-pressed="true"] canvas { transform: translateY(-3px) scale(1.05); }
-    .model-form:hover canvas { transform: translateY(-5px) scale(1.08); }
+    .model-form:has(input:checked) canvas { transform: translateY(-3px) scale(1.05); }
+    .model-form:hover canvas { transform: translateY(-4px) scale(1.06); }
     .caption::before { transition: background .2s ease, box-shadow .2s ease; }
     .wb-shade { animation: wb-soften .2s ease-out; }
   }

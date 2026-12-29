@@ -24,7 +24,7 @@
       <canvas class="sculpture" aria-hidden="true"></canvas>
       <h1>Benchmark local AI</h1>
       <p class="subtitle">Watch a model reason through each test in your browser.</p>
-      <div class="forms" role="group" aria-label="Choose a model"></div>
+      <div class="forms" role="radiogroup" aria-label="Choose a model"></div>
       <div class="launch">
         <button class="picker" data-action="models" aria-haspopup="dialog">
           <span class="field">Model</span>
@@ -69,7 +69,7 @@
       </div>
       <div class="response">
         <div class="row">
-          <span class="byline"><span data-icon="cube"></span><span class="wb-who"></span></span>
+          <span class="byline"><canvas class="model-thumb" aria-hidden="true"></canvas><span class="wb-who"></span></span>
           <span class="subtle">Simulated output</span>
         </div>
         <button class="trace-label" data-action="trace" aria-expanded="true">
@@ -88,7 +88,7 @@
     </section>
     <section class="wb-results" hidden aria-label="Run results">
       <div class="row">
-        <span class="byline"><span data-icon="cube"></span><span class="wb-finished"></span></span>
+        <span class="byline"><canvas class="model-thumb" aria-hidden="true"></canvas><span class="wb-finished"></span></span>
         <span class="subtle">Simulated results</span>
       </div>
       <h2 class="wb-total"></h2>

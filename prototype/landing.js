@@ -1,48 +1,63 @@
+function hasDarkPaper(root) {
+  const red = getComputedStyle(root).backgroundColor.match(/[0-9]+/);
+  return red && Number(red[0]) < 128;
+}
+
 // Each design owns its canvas and playback clock. Idle comparison panes
 // render a single still frame until the visitor interacts with them.
 function webbenchArt(root, surfaces) {
   const home = root.querySelector('.wb-home');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pointer = { x: 0, y: 0 };
   const target = { x: 0, y: 0 };
   let visible = false, active = !root.closest('[data-variant]');
-  let frame, last = 0, time = 0, dark, model = 0;
+  let frame, last = 0, dark, model = 0;
   const layers = surfaces.map(([canvas, paint, index]) => ({
     canvas, paint, index, ctx: canvas.getContext('2d'),
+    time: 0, speed: 0, pointer: { x: 0, y: 0 },
   }));
 
-  function paintFrame() {
-    for (const { ctx, canvas, paint, index } of layers) {
+  function paintFrame(delta = 0) {
+    for (const layer of layers) {
+      const { ctx, canvas, paint, index, pointer } = layer;
+      const engaged = index == null || canvas.parentElement.matches(':hover, :focus-within');
+      const speed = engaged ? 1 : model === index ? .55 : 0;
+      layer.speed += (speed - layer.speed) * .16;
+      if (delta && !speed && layer.speed < .01) continue;
+      layer.time += delta * layer.speed;
+      pointer.x += ((engaged ? target.x : 0) - pointer.x) * .09;
+      pointer.y += ((engaged ? target.y : 0) - pointer.y) * .09;
       const { clientWidth: w, clientHeight: h } = canvas;
       if (!w || !h) continue;
       ctx.save();
       ctx.clearRect(0, 0, w, h);
-      paint(ctx, w, h, time, index ?? model, dark, pointer);
+      paint(ctx, w, h, layer.time, index ?? model, dark, pointer);
       ctx.restore();
     }
   }
 
   function tick(now) {
     if (now - last >= 32) {
-      time += Math.min(now - last, 60) / 1000;
+      paintFrame(Math.min(now - last, 60) / 1000);
       last = now;
-      pointer.x += (target.x - pointer.x) * .085;
-      pointer.y += (target.y - pointer.y) * .085;
-      paintFrame();
     }
     frame = requestAnimationFrame(tick);
   }
   function updateMotion() {
     cancelAnimationFrame(frame);
-    if (!reduced.matches && visible && active && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!reduced.matches && visible && active && !document.hidden && !home.parentElement.inert) {
+      frame = requestAnimationFrame(tick);
+    }
   }
   function resize() {
-    const red = getComputedStyle(root).backgroundColor.match(/[0-9]+/);
-    dark = red && Number(red[0]) < 128;
+    dark = hasDarkPaper(root);
     for (const {canvas, ctx} of layers) {
       const ratio = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
+      const width = Math.round(canvas.clientWidth * ratio);
+      const height = Math.round(canvas.clientHeight * ratio);
+      if (width !== canvas.width || height !== canvas.height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
     paintFrame();
@@ -54,7 +69,7 @@ function webbenchArt(root, surfaces) {
     }
   }
   home.addEventListener('pointermove', event => {
-    const rect = home.getBoundingClientRect();
+    const rect = (event.target.closest('.model-form') || home).getBoundingClientRect();
     target.x = 2 * (event.clientX - rect.left) / rect.width - 1;
     target.y = 2 * (event.clientY - rect.top) / rect.height - 1;
     activate();
@@ -64,6 +79,7 @@ function webbenchArt(root, surfaces) {
   home.addEventListener('pointerdown', activate);
   const observer = new ResizeObserver(resize);
   layers.forEach(layer => observer.observe(layer.canvas));
+  new MutationObserver(updateMotion).observe(home.parentElement, { attributes: true, attributeFilter: ['inert'] });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible && root.closest('[data-variant]')) active = false;
@@ -86,26 +102,26 @@ function webbenchLanding(root, models, tests) {
   let lastModel = -1;
   let cards = [], position = 0;
   const article = find('article');
+  const paintModel = design === 'knot' ? knotRenderer() : paintForm;
 
   if (design === 'gallery') {
     find('h1').textContent = 'Choose a model';
-    find('.subtitle').textContent = 'Put a local model to the test in your browser.';
+    find('.subtitle').textContent = 'Watch it solve problems in your browser.';
     const layers = models.map((item, index) => {
-      const button = document.createElement('button');
-      button.dataset.action = 'model';
-      button.dataset.value = index;
-      button.className = 'model-form';
-      button.innerHTML = '<canvas aria-hidden="true"></canvas><span class="caption">' +
+      const label = document.createElement('label');
+      label.className = 'model-form cursor-interaction';
+      label.innerHTML = '<input type="radio" class="cursor-interaction" name="' + root.id + '-model" value="' + index + '">' +
+        '<canvas aria-hidden="true"></canvas><span class="caption">' +
         item.name + ' <span>' + item.size + '</span></span>';
-      find('.forms').append(button);
-      return [button.firstElementChild, paintForm, index];
+      find('.forms').append(label);
+      return [label.querySelector('canvas'), paintForm, index];
     });
     updateArt = webbenchArt(root, layers);
   } else if (design === 'notebook') {
     find('h1').textContent = 'Test a local model';
     find('.subtitle').textContent = 'Explore the questions, then watch the model work through them.';
   } else {
-    updateArt = webbenchArt(root, [[find('.sculpture'), knotRenderer()]]);
+    updateArt = webbenchArt(root, [[find('.sculpture'), paintModel]]);
   }
 
   function populate() {
@@ -143,8 +159,8 @@ function webbenchLanding(root, models, tests) {
   function update(model, ids) {
     updateArt?.(model);
     if (design === 'gallery') {
-      find('.forms').querySelectorAll('button').forEach((button, n) => {
-        button.setAttribute('aria-pressed', String(n === model));
+      find('.forms').querySelectorAll('input').forEach((input, n) => {
+        input.checked = n === model;
       });
     }
     if (design === 'notebook') {
@@ -153,12 +169,19 @@ function webbenchLanding(root, models, tests) {
       position = Math.max(0, cards.indexOf(current));
       populate();
     }
-    if (lastModel >= 0 && lastModel !== model && motion) {
+    if (design !== 'gallery' && lastModel >= 0 && lastModel !== model && motion) {
       const target = design === 'knot' ? find('.sculpture') : find('.wb-model-name');
       target.animate([{ opacity: .2, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
         { duration: 360, easing: 'ease-out' });
     }
     lastModel = model;
   }
-  return { turn, update };
+  function thumbnail(canvas, model) {
+    // Redraw from the same parametric form so the model stays recognizable
+    // after the gallery leaves the screen, even on high-density displays.
+    const size = 144;
+    canvas.width = canvas.height = size;
+    paintModel(canvas.getContext('2d'), size, size, 0, model, hasDarkPaper(root), { x: 0, y: 0 });
+  }
+  return { turn, update, thumbnail };
 }

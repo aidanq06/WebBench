@@ -51,6 +51,11 @@ function mountWebbench(root) {
   const body = find('.wb-dialog-body');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  function updateThumbnail() {
+    if (page !== 'home') landing.thumbnail(find('.wb-' + page + ' .model-thumb'), run.modelIndex);
+  }
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThumbnail);
+
   function updateSetup() {
     find('.wb-model-name').textContent = modelName(model);
     find('.wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
@@ -58,6 +63,7 @@ function mountWebbench(root) {
     action('tests').setAttribute('aria-label', 'Choose benchmarks, ' + countLabel(selected.length) + ' selected');
     root.style.colorScheme = theme;
     landing.update(model, selected);
+    updateThumbnail();
   }
 
   function save() {
@@ -91,6 +97,7 @@ function mountWebbench(root) {
     page = name;
     for (const id of ['home', 'run', 'results']) find('.wb-' + id).hidden = id !== name;
     if (name === 'home') updateSetup();
+    else if (name !== previous) updateThumbnail();
     if (name !== previous && !reduceMotion.matches) {
       find('.wb-' + name).animate([
         { opacity: 0, transform: 'translateY(8px)' },
@@ -340,6 +347,9 @@ function mountWebbench(root) {
       action('trace').setAttribute('aria-expanded', String(!trace.hidden));
     },
   };
+  find('.forms').addEventListener('change', event => {
+    if (event.target.type === 'radio') commands.model(Number(event.target.value));
+  });
   root.addEventListener('click', event => {
     if (event.target === shade) return closeSheet();
     const button = event.target.closest('button[data-action]');
@@ -356,7 +366,7 @@ function mountWebbench(root) {
   });
 
   if (globalThis.Tweak) {
-    const defaults = { gallery: 43, notebook: 46, knot: 48 };
+    const defaults = { gallery: 40, notebook: 46, knot: 48 };
     const design = { title: defaults[layout], sculpture: 222, corner: 36 };
     const tweaks = new Tweak({ container: root, onChange() {
       root.style.setProperty('--hero', design.title + 'px');
