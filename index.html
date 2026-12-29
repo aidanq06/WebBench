@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Run small language models on your own device. Watch their answers stream in and inspect each grade with WebBench." />
+    <title>WebBench · Benchmark local AI</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('webbench.theme')
+        if (theme === 'dark' || theme === 'light') document.documentElement.style.colorScheme = theme
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

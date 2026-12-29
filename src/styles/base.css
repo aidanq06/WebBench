@@ -1,0 +1,42 @@
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fefefd, #171717);
+  --surface: light-dark(#fff, #222);
+  --soft: light-dark(#f3f3f2, #2c2c2c);
+  --ink: light-dark(#171717, #f6f6f5);
+  --muted: light-dark(#666664, #aaa9a8);
+  --line: light-dark(#e5e5e3, #393939);
+  --good: light-dark(#087456, #72d5ad);
+  --bad: light-dark(#b64426, #ff997f);
+  --ease: cubic-bezier(.2,.78,.16,1);
+  font: 400 15px/1.5 Inter, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  letter-spacing: -.02em;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body, h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 510; line-height: 1.16; text-wrap: balance; letter-spacing: -.04em; }
+h1 { font-size: clamp(31px, 4.2vw, 42px); letter-spacing: -.05em; }
+h2 { font-size: 23px; }
+h3 { font-size: 16px; }
+a { color: inherit; text-underline-offset: 3px; }
+button, input { color: inherit; font: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: none; padding: 0; }
+button:disabled { cursor: default; opacity: .45; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+svg { display: block; }
+.lucide { width: 18px; height: 18px; stroke-width: 1.65; flex: none; }
+::selection { color: var(--paper); background: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
