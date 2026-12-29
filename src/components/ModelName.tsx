@@ -24,3 +24,16 @@ export function sizeText(mb: number) {
 }
 
 export const defaultModel = models[0]
+
+export function recommended(model: Model) {
+  return model.id === defaultModel.id
+}
+
+export function ModelChoice({ model }: { model: Model }) {
+  return (
+    <span className="model-choice">
+      <ModelName model={model} />
+      {recommended(model) && <span className="recommended" title={'Smallest first download · ' + sizeText(model.downloadMB)}>Recommended</span>}
+    </span>
+  )
+}

@@ -1,4 +1,4 @@
-import { ModelName, sizeText } from '../components/ModelName'
+import { ModelChoice, recommended, sizeText } from '../components/ModelName'
 import { models, type Model } from '../inference'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import './atlas.css'
@@ -63,10 +63,10 @@ export function Atlas(props: LandingProps) {
           {models.map((model, i) => (
             <label key={model.id}>
               <span className="atlas-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <ModelName model={model} />
+              <ModelChoice model={model} />
               <span className="atlas-size">{sizeText(model.downloadMB)}</span>
               <input type="radio" name="model" value={model.id} checked={props.model === model}
-                aria-label={`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download`}
+                aria-label={`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download${recommended(model) ? ', Recommended' : ''}`}
                 onChange={() => props.selectModel(model)} />
             </label>
           ))}

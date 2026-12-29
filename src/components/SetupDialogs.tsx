@@ -5,7 +5,7 @@ import { checkDevice, modelURL, models, type Model } from '../inference'
 import { testLabel } from '../landings/controls'
 import { Dialog } from './Dialog'
 import { Evidence } from './Evidence'
-import { ModelName, sizeText } from './ModelName'
+import { ModelChoice, ModelName, sizeText } from './ModelName'
 
 type Close = { close: () => void }
 
@@ -14,7 +14,7 @@ export function ChooseModel({ model, select, close }: Close & { model: Model; se
     <Dialog title="Choose a model" close={close}>
       {models.map(item => (
         <button key={item.id} className="option" onClick={() => select(item)} aria-pressed={model === item}>
-          <ModelName model={item} />
+          <ModelChoice model={item} />
           <span className="end">{sizeText(item.downloadMB)}</span>
           <Check style={{ visibility: model === item ? 'visible' : 'hidden' }} />
         </button>

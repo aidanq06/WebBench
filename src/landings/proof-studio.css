@@ -29,9 +29,9 @@
 .studio-models label {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(130px, 1fr) minmax(32px, 22%) 60px 18px;
+  grid-template-columns: minmax(154px, 1fr) minmax(32px, 14%) 56px 18px;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   min-height: clamp(44px, 7svh, 58px);
   border-radius: 13px;
   text-align: left;
@@ -44,6 +44,7 @@
 .studio-models input { position: absolute; opacity: 0; pointer-events: none; }
 .studio-models label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
 .studio-models .model-name img { margin-right: .45em; }
+.studio-models .model-choice { column-gap: 8px; }
 .studio-models .lucide { opacity: 0; transform: scale(.65); transition: opacity .18s, transform .28s var(--ease); }
 .studio-models :checked ~ .lucide { opacity: 1; transform: scale(1); }
 .studio-scale { height: 3px; border-radius: 3px; background: var(--line); }
@@ -60,6 +61,15 @@
 .studio-models :checked ~ .studio-size { color: var(--ink); }
 .proof-studio .studio-launch { display: flex; border: 1px solid var(--line); padding: 6px; }
 
+@media (min-width: 761px) and (max-width: 1060px) {
+  .studio-models label { gap: 8px; min-height: clamp(52px, 6svh, 58px); }
+  .studio-models .recommended { margin-left: 28px; padding: 1px 6px; }
+  .studio-models .model-choice:has(.recommended) { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+@media (min-width: 761px) and (max-width: 845px) {
+  .studio-scale { display: none; }
+  .studio-models label { grid-template-columns: 1fr 56px 18px; }
+}
 @media (max-width: 760px) {
   .landing.proof-studio { padding-block: 16px 26px; }
   .studio-setup { width: min(100%, 414px); grid-template-columns: 1fr; gap: 18px; margin-block: 20px; }
@@ -77,9 +87,14 @@
     gap: 4px;
     font-size: clamp(12px, 3.5vw, 14px);
   }
+  .studio-models label:has(.recommended) { grid-column: 1 / -1; }
   .studio-models .model-name img { margin-right: .15em; }
   .studio-models .lucide { width: 15px; }
   .proof-studio .sample-link { margin-top: 6px; }
+}
+@media (max-width: 370px) {
+  .studio-models label { padding-inline: 4px; gap: 2px; }
+  .studio-models .lucide { width: 12px; }
 }
 @media (max-width: 760px) and (max-height: 750px) {
   .landing.proof-studio { padding-block: 8px 12px; }

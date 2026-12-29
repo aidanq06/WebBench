@@ -39,6 +39,7 @@
 .deck-corner img { width: 2.7cqw; height: 2.7cqw; }
 .deck-face svg { width: 95%; }
 .deck-caption { opacity: 0; }
+.deck-caption .recommended { font: 540 1.65cqw/1.35 Inter, sans-serif; padding: .4cqw 1cqw; }
 .deck-card :checked + .deck-face .deck-caption { opacity: 1; transition: opacity .25s; }
 .deck-card input:focus-visible + .deck-face { outline: 2px solid var(--ink); outline-offset: 4px; }
 @media (hover: hover) {

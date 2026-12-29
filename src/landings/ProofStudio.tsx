@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { ModelName, sizeText } from '../components/ModelName'
+import { ModelChoice, recommended, sizeText } from '../components/ModelName'
 import { models } from '../inference'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import { ProofSkills } from './Proof'
@@ -21,9 +21,9 @@ export function ProofStudio(props: LandingProps) {
           {models.map(model => (
             <label key={model.id}>
               <input type="radio" name="model" value={model.id} checked={props.model === model}
-                aria-label={`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download`}
+                aria-label={`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download${recommended(model) ? ', Recommended' : ''}`}
                 onChange={() => props.selectModel(model)} />
-              <ModelName model={model} />
+              <ModelChoice model={model} />
               <span className="studio-scale" aria-hidden="true">
                 <span style={{ width: 100 * model.downloadMB / largestDownload + '%' }} />
               </span>

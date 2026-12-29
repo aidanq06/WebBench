@@ -42,7 +42,8 @@
 }
 .atlas-list label:hover { background: var(--soft); }
 .atlas-list label:has(:checked) .model-name { font-weight: 580; }
-.atlas-list label:has(:checked) span { color: var(--ink); }
+.atlas-list label:has(:checked) span:not(.recommended) { color: var(--ink); }
+.atlas-list .model-choice { padding: 5px 0; }
 .atlas-list label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .atlas-list input:focus-visible { outline: none; }
 .atlas .launch { justify-content: start; }

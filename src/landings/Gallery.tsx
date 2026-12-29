@@ -1,5 +1,5 @@
 import { models } from '../inference'
-import { ModelName } from '../components/ModelName'
+import { ModelChoice } from '../components/ModelName'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Sculpture } from '../components/Sculpture'
 import './gallery.css'
@@ -15,7 +15,7 @@ export function Gallery(props: LandingProps) {
             <input type="radio" name="model" value={model.id} checked={props.model === model}
               onChange={() => props.selectModel(model)} />
             <Sculpture index={index} active={props.model === model} />
-            <ModelName model={model} />
+            <ModelChoice model={model} />
           </label>
         ))}
       </div>

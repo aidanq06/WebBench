@@ -19,6 +19,8 @@
 .exhibits input { position: absolute; opacity: 0; pointer-events: none; }
 .exhibits label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 7px; }
 .exhibits .model-name { font-weight: 450; }
+.exhibits .model-choice { justify-content: center; }
+.exhibits .recommended { position: absolute; bottom: calc(100% + 2px); }
 .exhibits .model-name::after {
   content: '';
   position: absolute;
@@ -49,6 +51,7 @@
     font-size: 14px;
   }
   .exhibits label { gap: 8px; }
+  .exhibits { margin-top: 46px; }
   .exhibits .sculpture { width: min(100%, 14vh, 132px); }
 }
 @media (max-width: 670px) {

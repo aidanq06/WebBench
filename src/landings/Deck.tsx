@@ -1,6 +1,6 @@
 import { memo } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { ProviderMark, sizeText } from '../components/ModelName'
+import { ProviderMark, recommended, sizeText } from '../components/ModelName'
 import { models } from '../inference'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import './deck.css'
@@ -48,14 +48,14 @@ export function Deck(props: LandingProps) {
               rotate: offset * 40 + 'deg',
               zIndex: models.length - Math.abs(distance),
             }}>
-              <input type="radio" name="model" value={item.id} aria-label={item.name + ' ' + item.size}
+              <input type="radio" name="model" value={item.id} aria-label={item.name + ' ' + item.size + (recommended(item) ? ', Recommended' : '')}
                 checked={i === selected} onChange={() => selectModel(item)} />
               <span className="deck-face" aria-hidden="true">
                 <span className="deck-corner" style={{ alignSelf: distance > 0 ? 'end' : 'start' }}>
                   <ProviderMark provider={item.provider} />{item.size}
                 </span>
                 <Engraving index={i} />
-                <span className="deck-caption">{item.name}</span>
+                <span className="deck-caption">{recommended(item) ? <span className="recommended">Recommended</span> : item.name}</span>
               </span>
             </label>
           )

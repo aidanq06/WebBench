@@ -100,6 +100,20 @@ button:active:not(:disabled) { transform: scale(.975); }
 .model-name { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
 .model-name img { width: 1.13em; height: 1.13em; margin-right: .15em; }
 .model-name span { color: var(--muted); }
+.model-choice { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px 10px; }
+.recommended {
+  display: inline-flex;
+  align-items: center;
+  color: light-dark(#165bbb, #91bcff);
+  background: light-dark(#e9f2ff, #74adff20);
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 540;
+  letter-spacing: -.012em;
+  line-height: 1.35;
+  border-radius: 20px;
+  white-space: nowrap;
+}
 .sculpture { display: block; aspect-ratio: 1.06; }
 .board-link { text-decoration: none; }
 .board-state { margin: 60px auto; text-align: center; color: var(--muted); }

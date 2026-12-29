@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
+import { defaultModel, ModelChoice } from '../src/components/ModelName'
 import { defaultLayout, layouts, resolveLayout, showLayoutMenu } from '../src/landings'
 import type { LandingProps } from '../src/landings/controls'
 
@@ -72,6 +73,15 @@ describe('home layouts', () => {
     const html = renderToStaticMarkup(<Landing {...props} />)
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)
     expect(html.match(/<input[^>]*checked=""[^>]*>/g)).toEqual([expect.stringContaining(props.model.id)])
+    expect(html.match(/class="recommended"/g)).toHaveLength(1)
+  })
+
+  it('recommends only Qwen3 0.6B regardless of which model is active', () => {
+    expect(defaultModel.id).toBe('Qwen3-0.6B-q4f32_1-MLC')
+    for (const model of models) {
+      const html = renderToStaticMarkup(<ModelChoice model={model} />)
+      expect(html.includes('Recommended')).toBe(model === defaultModel)
+    }
   })
 
   it('offers the first model after the last stamp in Letter', () => {

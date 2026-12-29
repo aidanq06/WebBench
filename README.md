@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Keep the terminal running and open the address Vite prints in a WebGPU-capable browser. Use localhost or HTTPS. Choose a model and press **Run benchmark** to check compatibility and see the estimated download and GPU memory. **Load model and run** starts loading the model. Qwen3 0.6B has the smallest first download at about 352 MB plus runtime files.
+Keep the terminal running and open the address Vite prints in a WebGPU-capable browser. Use localhost or HTTPS. Choose a model and press **Run benchmark** to check compatibility and see the estimated download and GPU memory. **Load model and run** starts loading the model. Qwen3 0.6B is the default and the only model marked **Recommended**. It has the smallest first download at about 352 MB plus runtime files.
 
 The browser caches the files internally. They won’t appear in your Downloads folder. Stay on the same address and browser to reuse the model and run history. For example, `localhost` and `127.0.0.1` have separate storage. If the site refuses a connection, check the address and port printed by Vite. Opening the HTML file directly cannot run the benchmark.
 
