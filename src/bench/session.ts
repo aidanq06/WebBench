@@ -94,6 +94,7 @@ export function createSession(
           const unavailable = await checkDevice(model)
           if (stopped) return
           if (unavailable) throw new Error(unavailable)
+          update({ kind: 'loading', progress: { fraction: 0, text: 'Starting the local engine…' } })
           await engine.load(model, progress => update({ kind: 'loading', progress }))
         } catch (error) {
           return fail(error)

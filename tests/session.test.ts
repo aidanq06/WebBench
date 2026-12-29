@@ -77,6 +77,7 @@ describe('benchmark sessions', () => {
     const session = createSession(model, [spatial, arithmetic], save)
     await session.start(() => phases.push(session.snapshot().phase))
     expect(checkDevice).toHaveBeenCalledWith(model)
+    expect(phases[0]).toEqual({ kind: 'loading', progress: { fraction: 0, text: 'Starting the local engine…' } })
     expect(phases).toContainEqual({ kind: 'loading', progress })
     expect(phases).toContainEqual({ kind: 'answering', text: 'I moved' })
     expect(JSON.stringify(phases)).not.toContain('<think>')
