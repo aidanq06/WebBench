@@ -25,6 +25,7 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | --- | --- | --- |
 | Gallery | [Choose a sculpture](http://localhost:5173/?layout=gallery) | [Component](src/landings/Gallery.tsx) · [CSS](src/landings/gallery.css) |
 | Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
+| Proof List | [Pick individual tests under each drawing](http://localhost:5173/?layout=proof-list) | [Component](src/landings/ProofList.tsx) · [CSS](src/landings/proof-list.css) |
 | Sentence | [Edit the headline](http://localhost:5173/?layout=sentence) | [Component](src/landings/Sentence.tsx) · [CSS](src/landings/sentence.css) |
 | Letter | [Tap the stamp to change models](http://localhost:5173/?layout=letter) | [Component](src/landings/Letter.tsx) · [CSS](src/landings/letter.css) |
 | Composer | [Build a test set on the waveform](http://localhost:5173/?layout=composer) | [Component](src/landings/Composer.tsx) · [CSS](src/landings/composer.css) |

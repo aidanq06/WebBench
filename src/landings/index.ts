@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { LandingProps } from './controls'
 import { Gallery } from './Gallery'
 import { Proof } from './Proof'
+import { ProofList } from './ProofList'
 import { Sentence } from './Sentence'
 import { Letter } from './Letter'
 import { Composer } from './Composer'
@@ -13,6 +14,7 @@ import './landings.css'
 export const layouts = {
   gallery: { label: 'Gallery', Component: Gallery },
   proof: { label: 'Proof', Component: Proof },
+  'proof-list': { label: 'Proof List', Component: ProofList },
   sentence: { label: 'Sentence', Component: Sentence },
   letter: { label: 'Letter', Component: Letter },
   composer: { label: 'Composer', Component: Composer },

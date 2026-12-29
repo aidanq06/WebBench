@@ -35,3 +35,13 @@
   .proof .launch { display: grid; grid-template-columns: auto auto; border: 0; padding: 0; }
   .proof .launch .btn { grid-column: 1/-1; }
 }
+@media (max-width: 650px) and (max-height: 690px) {
+  .proof.proof-list .launch {
+    display: flex;
+    padding: 4px;
+    border: 1px solid var(--line);
+    gap: 4px;
+  }
+  .proof.proof-list .launch .picker { padding-inline: 8px; }
+  .proof.proof-list .run-suffix { display: none; }
+}

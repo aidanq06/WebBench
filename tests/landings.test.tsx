@@ -28,11 +28,20 @@ describe('home layouts', () => {
     expect(html).not.toContain(tests[4].expected)
   })
 
-  it('distinguishes partial group selections from empty groups', () => {
-    const Proof = layouts.proof.Component
+  it.each(['proof', 'proof-list'] as const)('distinguishes partial and empty groups in %s', key => {
+    const Proof = layouts[key].Component
     const html = renderToStaticMarkup(<Proof {...props} />)
     expect(html.match(/aria-pressed="mixed"/g)).toHaveLength(1)
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(3)
+  })
+
+  it('shows each test in Proof List and protects the last selected one', () => {
+    const List = layouts['proof-list'].Component
+    const html = renderToStaticMarkup(<List {...props} />)
+    const boxes = html.match(/<input type="checkbox"[^>]*>/g) ?? []
+    expect(boxes).toHaveLength(tests.length)
+    for (const test of tests) expect(html).toContain(test.name)
+    expect(boxes.filter(box => box.includes('disabled'))).toEqual([expect.stringContaining('checked')])
   })
 
   it.each(['gallery', 'atlas', 'deck'] as const)('highlights the selected model in %s', key => {

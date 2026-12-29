@@ -39,7 +39,11 @@ export function TestPicker({ selection, openTests }: LandingProps) {
 }
 
 export function Launch({ run }: LandingProps) {
-  return <button className="btn primary" onClick={run}>Run benchmark <ArrowRight /></button>
+  return (
+    <button className="btn primary" aria-label="Run benchmark" onClick={run}>
+      <span>Run<span className="run-suffix"> benchmark</span></span> <ArrowRight />
+    </button>
+  )
 }
 
 export function SampleLink({ sample }: LandingProps) {
