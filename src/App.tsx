@@ -187,7 +187,7 @@ export function App() {
       </Header>
       <main>
         {showAbout && <Suspense fallback={<p className="board-state" role="status">Opening About…</p>}>
-          <About sample={sample} />
+          <About />
         </Suspense>}
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />

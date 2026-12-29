@@ -17,7 +17,7 @@ The browser caches the files internally. They won’t appear in your Downloads f
 
 The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
-Open [About WebBench](http://localhost:5173/#about) from the home page to see how local runs work, try the grader on a spatial question and learn how to compare models. The example uses the benchmark’s answer key and leaves your selected questions and history alone. During a run, **How it works** opens a short guide without leaving the benchmark.
+Open [About WebBench](http://localhost:5173/#about) for a short note on why Aidan built it and a link to his portfolio. During a run, **How it works** opens a short guide without leaving the benchmark.
 
 ## Chat with a local model
 

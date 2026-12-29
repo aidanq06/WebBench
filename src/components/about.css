@@ -1,93 +1,41 @@
 .about-page {
   width: min(88%, 896px);
-  margin: clamp(24px, 5svh, 64px) auto 56px;
-  animation: appear .36s var(--ease);
-}
-.about-intro {
+  margin: auto;
+  padding-block: 48px calc(48px + 9svh);
   display: grid;
   grid-template-columns: 1.38fr 1fr;
   align-items: center;
   gap: 6%;
-  margin-bottom: clamp(42px, 7svh, 78px);
+  animation: appear .36s var(--ease);
 }
-.about-intro h1 { outline: none; font-size: clamp(36px, 5.2vw, 54px); }
-.about-intro p {
-  margin-block: 18px 28px;
-  max-width: 440px;
+.about-page h1 { outline: none; font-size: clamp(36px, 5.2vw, 52px); }
+.about-page p {
+  margin-top: 18px;
   color: var(--muted);
-  font-size: clamp(17px, 2vw, 20px);
-  line-height: 1.48;
-  letter-spacing: -.03em;
+  font-size: clamp(16px, 1.8vw, 18px);
+  line-height: 1.58;
   text-wrap: pretty;
 }
-.about-actions {
-  display: flex;
+.about-page a {
+  display: inline-flex;
   align-items: center;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--muted);
+  gap: 5px;
+  margin-top: 16px;
+  min-height: 44px;
+  font-weight: 510;
+  text-decoration: none;
 }
+.about-page a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.about-page .lucide { width: 16px; transition: transform .25s var(--ease); }
+.about-page a:hover .lucide { transform: translate(2px, -2px); }
 .about-drawing { width: 100%; }
-.about-page section {
-  display: grid;
-  grid-template-columns: 32% 1fr;
-  column-gap: 24px;
-  padding-block: 36px;
-  border-top: 1px solid var(--line);
-}
-.about-page h2 { font-size: 22px; line-height: 1.28; }
-.about-page section p {
-  font-size: 16px;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-.about-page section p + p { margin-top: 16px; }
-.about-page strong { font-weight: 550; }
-.about-page a { text-decoration-color: var(--muted); text-underline-offset: .2em; }
-.about-page a:hover { text-decoration-color: currentColor; }
-.about-example {
-  display: grid;
-  grid-template-columns: 34% 1fr;
-  align-items: center;
-  gap: 14px;
-  margin-top: 24px;
-  padding: 24px 24px 24px 8px;
-  background: var(--soft);
-  border-radius: 20px;
-}
-.about-example .evidence-art { --line: color-mix(in srgb, var(--ink) 18%, transparent); width: 128%; max-width: none; margin-left: -16%; }
-.about-example h3 { font-weight: 485; letter-spacing: -.02em; line-height: 1.45; text-wrap: pretty; }
-.example-choices { display: flex; gap: 8px; margin-top: 16px; }
-.example-choices .plain { min-width: 56px; background: var(--paper); }
-.example-choices .plain:hover { box-shadow: inset 0 0 0 1px var(--muted); }
-.example-choices .plain[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-.example-choices .round { color: var(--muted); }
-.example-choices .round:hover { color: var(--ink); }
-.example-choices .lucide { width: 16px; }
-.example-grade > div { margin-top: 14px; font-size: 14px; animation: appear .3s var(--ease); }
-.example-grade .verdict { display: flex; margin-bottom: 4px; }
-@media (max-width: 820px) {
-  .about-page section { grid-template-columns: 26% 1fr; }
-  .about-page h2 { font-size: 20px; }
-  .about-intro { gap: 3%; }
-  .about-example { gap: 6px; padding-right: 16px; }
-}
 @media (max-width: 690px) {
-  .about-page { max-width: 520px; margin-top: 12px; }
-  .about-intro { display: flex; flex-direction: column-reverse; gap: 21px; text-align: center; }
-  .about-intro p { margin-block: 14px 22px; text-wrap: balance; }
-  .about-actions { justify-content: center; }
+  .about-page {
+    max-width: 440px;
+    padding-block: 16px 48px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 28px;
+  }
   .about-drawing { width: min(66%, 240px); }
-  .about-page section { display: block; padding-block: 28px; }
-  .about-page h2 { margin-bottom: 12px; }
-  .about-page section p { font-size: 15px; }
-}
-@media (max-width: 480px) {
-  .about-example { position: relative; grid-template-columns: 100%; text-align: center; padding: 20px 14px; gap: 18px; }
-  .about-example .evidence-art { width: 215px; margin-inline: auto; }
-  .about-example h3 { text-wrap: balance; }
-  .example-choices, .example-grade .verdict { justify-content: center; }
-  .example-choices .round { position: absolute; top: 8px; right: 8px; }
-  .about-actions { column-gap: 12px; }
 }
