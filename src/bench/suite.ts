@@ -1,5 +1,7 @@
+import type { ReactElement } from 'react'
+
 // Bump the version when changing questions, prompt instructions or scoring.
-export const suiteVersion = 'webbench-v1'
+export const suiteVersion = 'webbench-v2'
 export const groups = ['Reasoning', 'Language', 'Quantitative', 'Practical'] as const
 
 // The walkthrough examples are authored fixtures. Only buildPrompt goes to a model.
@@ -126,7 +128,20 @@ export const tests = [
   },
 ] as const
 
-export type TestCase = (typeof tests)[number]
+type Skill = (typeof tests)[number]
+type Content = {
+  question: string
+  context: string
+  expected: string
+  proof: string
+  demo: { explanation: string; answer: string }
+}
+type Diagram = (revealed: boolean) => ReactElement
+export type VariantFactory = (n: number) => Content & { diagram: Diagram }
+export type TestCase = Pick<Skill, 'id' | 'name' | 'group'> & Content & {
+  variant?: number
+  diagram?: Diagram
+}
 
 // Omit explanations where the format of the entire reply is part of the task.
 const finalLine: Partial<Record<TestCase['id'], string>> = {
@@ -207,7 +222,7 @@ function matches(test: TestCase, answer: string): boolean {
       return amount.replace(/\.0{1,2}$/, '') === expected.slice(1)
     }
     case 'scheduling':
-      return value.replace(/\s*a\.?m$/i, '') === expected.replace(/ AM$/, '')
+      return value.replace(/\s*a\.?m$/i, '').replace(/^0(?=\d:)/, '') === expected.replace(/ AM$/, '')
     case 'spatial':
       return value.toUpperCase() === expected
     default:

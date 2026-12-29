@@ -257,7 +257,7 @@ export function Evidence({ test, revealed }: EvidenceProps) {
     <svg className="evidence-art" viewBox="0 0 220 132" width={220} height={132}
       role="img" aria-label={revealed ? `The reference answer is ${test.expected}. ${test.proof}` : test.context}
       fontSize={13} fill={ink} textAnchor="middle" strokeLinecap="round" strokeLinejoin="round">
-      <Diagram test={test} revealed={revealed} />
+      {test.diagram ? test.diagram(revealed) : <Diagram test={test} revealed={revealed} />}
     </svg>
   )
 }
