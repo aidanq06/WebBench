@@ -116,7 +116,7 @@ button:active:not(:disabled) { transform: scale(.975); }
   white-space: nowrap;
 }
 .sculpture { display: block; aspect-ratio: 1.06; }
-.board-link { text-decoration: none; }
+.board-link, .method-link { text-decoration: none; }
 .board-state { margin: 60px auto; text-align: center; color: var(--muted); }
 .method-link .lucide, .board-link .lucide, .appearance .lucide-sun { display: none; }
 @media (prefers-color-scheme: dark) {

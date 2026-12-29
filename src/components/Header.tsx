@@ -9,7 +9,7 @@ type Props = {
   setLayout: (layout: Layout) => void
   previewMotion?: () => void
   comparing?: boolean
-  about: () => void
+  openMethod: () => void
   history: () => void
   back?: () => void
   sectionBack?: () => void
@@ -88,7 +88,9 @@ export function Header(props: Props) {
         {props.home && <a className="plain board-link chat-link" aria-label="Free chat" title="Free chat" href="#chat"><MessageCircle /><span>Free chat</span></a>}
         {props.home && <a className="plain board-link" aria-label="Question bank" title="Question bank" href="#questions"><BookOpen /><span>Question bank</span></a>}
         {props.home && <a className="plain board-link" aria-label="Leaderboard" href="#leaderboard"><ChartNoAxesColumn /><span>Leaderboard</span></a>}
-        <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>
+        {props.home
+          ? <a className="plain method-link" href="#about" aria-label="About" title="About WebBench"><Info /><span>About</span></a>
+          : <button className="plain method-link" onClick={props.openMethod} aria-label="How it works"><Info /><span>How it works</span></button>}
         {props.home && <button className="round" aria-label="Run history" title="Run history" onClick={props.history}><History /></button>}
         <ThemeButton />
       </nav>

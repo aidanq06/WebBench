@@ -17,6 +17,8 @@ The browser caches the files internally. They won’t appear in your Downloads f
 
 The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
+Open [About WebBench](http://localhost:5173/#about) from the home page to see how local runs work, try the grader on a spatial question and learn how to compare models. The example uses the benchmark’s answer key and leaves your selected questions and history alone. During a run, **How it works** opens a short guide without leaving the benchmark.
+
 ## Chat with a local model
 
 Choose [Free chat](http://localhost:5173/#chat) beside **Question bank**. The model follows your home selection. Use the picker inside the message box to change models at any time between replies, including to continue the same conversation. A model loads when you send the first message. The size beside the picker is the approximate first download. A cached model can load without downloading all its weights again.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, ChevronRight, CircleCheck, Clock3, Cpu, Download } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Clock3, Cpu, Download } from 'lucide-react'
 import { groups, tests, type TestCase } from '../bench/suite'
 import { checkDevice, modelURL, models, type Model } from '../inference'
 import { testLabel } from '../landings/controls'
@@ -100,7 +100,7 @@ export function Prepare({ model, duration, count, close, start, sample, change }
   )
 }
 
-export function Method({ close, sample }: Close & { sample?: () => void }) {
+export function Method({ close }: Close) {
   const test = tests[4]
   const [show, setShow] = useState(false)
   return (
@@ -117,7 +117,6 @@ export function Method({ close, sample }: Close & { sample?: () => void }) {
         {show && <p className="example-proof" role="status">That overlaps Maya’s meeting. The first shared opening starts at 10:45 AM.</p>}
       </div>
       <p>Each final answer earns one point if it matches a fixed key. Some tests also require a specific format. Speed and explanations don’t affect the grade.</p>
-      {sample && <button className="plain method-sample" onClick={sample}><CircleCheck /> Try a scripted sample</button>}
     </Dialog>
   )
 }

@@ -45,7 +45,7 @@ describe('chat sidebar', () => {
 
 describe('free chat', () => {
   it('places chat and the question bank together on the home page', () => {
-    const html = renderToStaticMarkup(<Header home layout={defaultLayout} setLayout={noop} about={noop} history={noop} />)
+    const html = renderToStaticMarkup(<Header home layout={defaultLayout} setLayout={noop} openMethod={noop} history={noop} />)
     expect(html).toContain('aria-label="Free chat"')
     expect(html).toMatch(/href="#chat".*href="#questions"/)
   })

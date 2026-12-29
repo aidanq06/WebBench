@@ -18,9 +18,10 @@ import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
 const QuestionBank = lazy(() => import('./components/QuestionBank'))
+const About = lazy(() => import('./components/About'))
 const Chat = lazy(() => import('./chat/Chat'))
 
-type Panel = 'about' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
+type Panel = 'method' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
 
 function initialChoice<T>(key: string, resolve: (query: string | null, saved: string | null) => T) {
@@ -162,6 +163,7 @@ export function App() {
 
   const showBoard = route === '#leaderboard' && page.kind === 'home'
   const showBank = route === '#questions' && page.kind === 'home'
+  const showAbout = route === '#about' && page.kind === 'home'
   if (route === '#chat' && page.kind === 'home') {
     return (
       <Suspense fallback={<p className="board-state" role="status">Opening chat…</p>}>
@@ -169,20 +171,24 @@ export function App() {
       </Suspense>
     )
   }
-  const showLanding = page.kind === 'home' && !showBoard && !showBank
+  const inSection = showBoard || showBank || showAbout
+  const showLanding = page.kind === 'home' && !inSection
   const studio = layout === 'proof-studio' || layout.startsWith('studio-')
   const preview = studio && showLayoutMenu ? motion : undefined
   return (
     <>
       <Header home={showLanding} layout={layout} setLayout={changeLayout}
         previewMotion={studio ? () => previewMotion('shuffle') : undefined} comparing={!!preview}
-        sectionBack={showBoard || showBank ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
-        about={() => setPanel('about')} history={() => setPanel('history')}>
+        sectionBack={inSection ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
+        openMethod={() => setPanel('method')} history={() => setPanel('history')}>
         {preview ? <MotionPicker motion={preview} select={previewMotion} paused={paused} toggle={() => setPaused(!paused)} />
           : showLayoutMenu && (layout.startsWith('proof') || studio) &&
           <ArtPicker art={art} select={changeArt} browsing={route === '#illustrations'} open={browseArt} close={leaveSection} />}
       </Header>
       <main>
+        {showAbout && <Suspense fallback={<p className="board-state" role="status">Opening About…</p>}>
+          <About sample={sample} />
+        </Suspense>}
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />
         </Suspense>}
@@ -204,7 +210,7 @@ export function App() {
       {panel === 'tests' && <ChooseTests selection={selection} estimate={estimate} close={close} apply={items => { setSelection(items); close() }} />}
       {panel === 'prepare' && <Prepare model={model} duration={duration} count={questions.length}
         close={close} start={() => start(model)} sample={sample} change={() => setPanel('change-model')} />}
-      {panel === 'about' && <Method close={close} sample={page.kind === 'home' ? sample : undefined} />}
+      {panel === 'method' && <Method close={close} />}
       {panel === 'history' && <History runs={history.recent} select={showHistory} close={close}
         clear={() => setHistory(storeHistory([]))} />}
     </>
