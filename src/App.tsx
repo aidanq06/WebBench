@@ -9,7 +9,9 @@ import { Header } from './components/Header'
 import { defaultModel } from './components/ModelName'
 import { Results, History } from './components/Report'
 import { ChooseModel, ChooseTests, Method, Prepare } from './components/SetupDialogs'
-import { layouts, resolveLayout, type Layout } from './landings'
+import { layouts, resolveLayout, showLayoutMenu, type Layout } from './landings'
+import { resolveArt, type Art } from './landings/art'
+import { ArtPicker } from './landings/art/ArtPicker'
 import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
@@ -19,11 +21,18 @@ const Chat = lazy(() => import('./chat/Chat'))
 type Panel = 'about' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
 
-function initialLayout() {
-  const query = new URLSearchParams(location.search).get('layout')
+function initialChoice<T>(key: string, resolve: (query: string | null, saved: string | null) => T) {
   let saved = null
-  try { saved = localStorage.getItem('webbench.layout') } catch { /* optional */ }
-  return resolveLayout(query, saved)
+  try { if (showLayoutMenu) saved = localStorage.getItem('webbench.' + key) } catch { /* optional */ }
+  return resolve(new URLSearchParams(location.search).get(key), saved)
+}
+
+function rememberChoice(key: string, next: string, layout?: Layout) {
+  try { localStorage.setItem('webbench.' + key, next) } catch { /* keep the choice in memory */ }
+  const url = new URL(location.href)
+  if (layout) url.searchParams.set('layout', layout)
+  url.searchParams.set(key, next)
+  window.history.replaceState(null, '', url)
 }
 
 function initialModel() {
@@ -37,7 +46,8 @@ function initialModel() {
 }
 
 export function App() {
-  const [layout, setLayout] = useState(initialLayout)
+  const [layout, setLayout] = useState(() => initialChoice('layout', resolveLayout))
+  const [art, setArt] = useState(() => initialChoice('art', resolveArt))
   const [route, setRoute] = useState(location.hash)
   const [panel, setPanel] = useState<Panel>()
   const [page, setPage] = useState<Page>({ kind: 'home' })
@@ -90,10 +100,18 @@ export function App() {
 
   function changeLayout(next: Layout) {
     setLayout(next)
-    try { localStorage.setItem('webbench.layout', next) } catch { /* keep the choice in memory */ }
-    const url = new URL(location.href)
-    url.searchParams.set('layout', next)
-    window.history.replaceState(null, '', url)
+    rememberChoice('layout', next)
+  }
+
+  function changeArt(next: Art) {
+    setArt(next)
+    rememberChoice('art', next, layout)
+    if (route === '#illustrations') leaveSection()
+  }
+
+  function browseArt() {
+    window.history.replaceState(null, '', '#illustrations')
+    setRoute('#illustrations')
   }
 
   function start(target: Model | null, items = questions) {
@@ -140,7 +158,10 @@ export function App() {
     <>
       <Header home={showLanding} layout={layout} setLayout={changeLayout}
         sectionBack={showBoard || showBank ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
-        about={() => setPanel('about')} history={() => setPanel('history')} />
+        about={() => setPanel('about')} history={() => setPanel('history')}>
+        {showLayoutMenu && (layout.startsWith('proof') || layout.startsWith('studio-')) &&
+          <ArtPicker art={art} select={changeArt} browsing={route === '#illustrations'} open={browseArt} close={leaveSection} />}
+      </Header>
       <main>
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />
@@ -150,7 +171,7 @@ export function App() {
             pick={pickQuestion} openTests={() => setPanel('tests')} remove={id => setSelection(selection.filter(item => item.id !== id))}
             shuffle={shuffle} run={prepare} />
         </Suspense>}
-        {showLanding && <Landing model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
+        {showLanding && <Landing art={art} model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
           save={run => setHistory(storeHistory([run, ...history.recent]))}

@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, In
 import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
 
 type Props = {
+  children?: ReactNode
   home: boolean
   layout: Layout
   setLayout: (layout: Layout) => void
@@ -74,6 +75,7 @@ export function Header(props: Props) {
     <header className="site-head">
       {props.back ? <button className="brand" onClick={props.back}>WebBench</button> : <span className="brand">WebBench</span>}
       {props.home && showLayoutMenu && <LayoutMenu layout={props.layout} setLayout={props.setLayout} />}
+      {props.home && props.children}
       <nav>
         {props.home && <a className="plain board-link chat-link" aria-label="Free chat" title="Free chat" href="#chat"><MessageCircle /><span>Free chat</span></a>}
         {props.home && <a className="plain board-link" aria-label="Question bank" title="Question bank" href="#questions"><BookOpen /><span>Question bank</span></a>}

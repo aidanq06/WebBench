@@ -2,9 +2,9 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import './dialog.css'
 
-type Props = { title: string; close: () => void; wide?: boolean; children: ReactNode }
+type Props = { title: string; close: () => void; wide?: boolean; actions?: ReactNode; children: ReactNode }
 
-export function Dialog({ title, close, wide, children }: Props) {
+export function Dialog({ title, close, wide, actions, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -19,6 +19,7 @@ export function Dialog({ title, close, wide, children }: Props) {
       <div className="sheet-body">
         <div className="row sheet-head">
           <h2 id={titleId}>{title}</h2>
+          {actions}
           <button className="round" aria-label="Close" onClick={close}><X /></button>
         </div>
         {children}

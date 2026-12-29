@@ -1,0 +1,107 @@
+.art-picker, .art-picker button, .art-filters, .art-filters button, .art-caption {
+  display: flex;
+  align-items: center;
+}
+.art-picker {
+  color: var(--muted);
+  font-size: 13px;
+  padding-left: 9px;
+  position: relative;
+}
+.art-picker::before { content: ''; position: absolute; left: 0; height: 16px; border-left: 1px solid var(--line); }
+.art-picker button {
+  min-height: 32px;
+  justify-content: center;
+  border-radius: 10px;
+}
+.art-picker button { width: 28px; }
+.art-picker .art-browse { gap: 7px; width: 120px; }
+.art-picker .lucide { width: 15px; }
+.art-picker .lucide-heart { width: 11px; }
+.art-picker button:hover { color: var(--ink); background: var(--soft); }
+
+.sheet:has(.art-gallery) {
+  width: min(1140px, calc(100% - 56px));
+  max-height: calc(100dvh - 64px);
+  background: var(--paper);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.sheet:has(.art-gallery) .sheet-body { padding: 0 24px 24px; }
+.sheet:has(.art-gallery) .sheet-head {
+  margin: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding: 20px 0;
+}
+.art-filters { margin-left: auto; border-radius: 24px; padding: 3px; background: var(--soft); }
+.art-filters button {
+  font-size: 13px;
+  font-weight: 475;
+  gap: 5px;
+  border-radius: inherit;
+  min-height: 32px;
+  padding: 0 14px;
+  color: var(--muted);
+}
+.art-filters button[aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px #0001; }
+.art-filters span { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.art-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.art-set { position: relative; scroll-margin-top: 80px; }
+.art-choose {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 8px 0;
+  transition: background .2s, border-color .2s, transform .2s var(--ease);
+}
+.art-choose[aria-pressed=true] { border-color: var(--ink); }
+.art-choose:hover { background: color-mix(in srgb, var(--soft) 66%, transparent); }
+.art-samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; }
+.art-samples svg { width: 100%; transition: transform .34s var(--ease); }
+.art-choose:hover .art-samples svg { transform: translateY(-3px); }
+.art-samples svg:nth-child(2) { transition-delay: .035s; }
+.art-samples svg:nth-child(3) { transition-delay: .07s; }
+.art-samples svg:nth-child(4) { transition-delay: .105s; }
+.art-caption { min-height: 49px; gap: 9px; padding-left: 9px; font-size: 14px; font-weight: 510; }
+.art-caption span { font-size: 12px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.art-caption .lucide { width: 15px; stroke-width: 2; }
+.art-set .art-save { position: absolute; right: 7px; bottom: 6px; color: var(--muted); }
+.art-save[aria-pressed=true], .art-save:hover { color: var(--ink); }
+.art-save .lucide { width: 16px; }
+.art-save[aria-pressed=true] .lucide { animation: save-art .38s var(--ease); }
+@keyframes save-art { 40% { transform: scale(1.24); } }
+
+@media (max-width: 1080px) {
+  .art-picker .art-browse { width: 32px; }
+  .art-picker span, .art-picker .lucide-heart { display: none; }
+  .art-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 850px), (max-width: 680px) {
+  .art-picker button:not(.art-browse) { display: none; }
+  .art-picker { padding: 0; }
+  .art-picker::before { display: none; }
+  .art-picker .lucide { width: 17px; }
+  .art-picker .art-browse { min-height: 40px; }
+}
+@media (max-width: 730px) {
+  .sheet:has(.art-gallery) { width: min(470px, calc(100% - 20px)); max-height: calc(100dvh - 20px); }
+  .sheet:has(.art-gallery) .sheet-body { padding: 0 12px 12px; }
+  .sheet:has(.art-gallery) .sheet-head { padding: 12px 0 12px 4px; gap: 4px; }
+  .sheet:has(.art-gallery) h2 { font-size: 19px; }
+  .art-filters button { padding-inline: 10px; }
+  .art-gallery { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (max-width: 470px) {
+  .site-head:has(.art-picker) { gap: 1px; padding-inline: 10px 4px; }
+  .site-head:has(.art-picker) nav > :is(.method-link, .board-link, .round) { width: clamp(28px, 8.45vw, 38px); }
+}
+@media (max-width: 370px) {
+  .art-filters button { padding-inline: 8px; }
+  .art-filters span { display: none; }
+  .art-picker .art-browse { width: 28px; }
+}
