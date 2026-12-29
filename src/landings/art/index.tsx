@@ -34,7 +34,7 @@ export const illustrations = {
 
 export type Art = keyof typeof illustrations
 export const artKeys = Object.keys(illustrations) as Art[]
-export const defaultArt: Art = 'original'
+export const defaultArt: Art = 'fold'
 
 export function isArt(value: unknown): value is Art {
   return typeof value === 'string' && Object.hasOwn(illustrations, value)

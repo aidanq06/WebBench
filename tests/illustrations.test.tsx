@@ -5,12 +5,13 @@ import { artKeys, Illustration, resolveArt } from '../src/landings/art'
 import { ArtPicker } from '../src/landings/art/ArtPicker'
 
 describe('category illustrations', () => {
-  it('prefers a valid link, then a saved set, then the original drawings', () => {
+  it('prefers a valid link, then a saved set, then Fold', () => {
     expect(resolveArt('orbit', 'pixel')).toBe('orbit')
     expect(resolveArt('removed', 'pixel')).toBe('pixel')
     expect(resolveArt('original', 'pixel')).toBe('original')
-    expect(resolveArt('__proto__', 'constructor')).toBe('original')
-    expect(resolveArt(null, null)).toBe('original')
+    expect(resolveArt(null, 'original')).toBe('original')
+    expect(resolveArt('__proto__', 'constructor')).toBe('fold')
+    expect(resolveArt(null, null)).toBe('fold')
   })
 
   it.each(artKeys)('draws four distinct, decorative vectors in %s', art => {
