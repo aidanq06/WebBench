@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, Moon, PanelsTopLeft, Sun } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
 import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
 
 type Props = {
@@ -41,7 +41,7 @@ function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) 
   )
 }
 
-export function Header(props: Props) {
+function ThemeButton() {
   function toggleTheme() {
     const choice = document.documentElement.dataset.theme
     const isDark = choice ? choice === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
@@ -50,19 +50,38 @@ export function Header(props: Props) {
     try { localStorage.setItem('webbench.theme', next) } catch { /* Session only */ }
   }
   return (
+    <button className="round appearance" aria-label="Change theme" title="Change theme" onClick={toggleTheme}>
+      <Moon /><Sun />
+    </button>
+  )
+}
+
+export function SectionHeader({ back, children }: { back: () => void; children?: ReactNode }) {
+  return (
     <header className="site-head">
-      {props.back || props.sectionBack ? <button className="brand" onClick={props.back || props.sectionBack}>WebBench</button> : <span className="brand">WebBench</span>}
+      <button className="brand" onClick={back}>WebBench</button>
+      {children}
+      <nav>
+        <button className="plain section-back" onClick={back} aria-label="Benchmark"><ArrowLeft /><span>Benchmark</span></button>
+        <ThemeButton />
+      </nav>
+    </header>
+  )
+}
+
+export function Header(props: Props) {
+  if (props.sectionBack) return <SectionHeader back={props.sectionBack} />
+  return (
+    <header className="site-head">
+      {props.back ? <button className="brand" onClick={props.back}>WebBench</button> : <span className="brand">WebBench</span>}
       {props.home && showLayoutMenu && <LayoutMenu layout={props.layout} setLayout={props.setLayout} />}
       <nav>
+        {props.home && <a className="plain board-link chat-link" aria-label="Free chat" title="Free chat" href="#chat"><MessageCircle /><span>Free chat</span></a>}
         {props.home && <a className="plain board-link" aria-label="Question bank" title="Question bank" href="#questions"><BookOpen /><span>Question bank</span></a>}
         {props.home && <a className="plain board-link" aria-label="Leaderboard" href="#leaderboard"><ChartNoAxesColumn /><span>Leaderboard</span></a>}
-        {props.sectionBack
-          ? <button className="plain" onClick={props.sectionBack}><ArrowLeft />Benchmark</button>
-          : <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>}
+        <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>
         {props.home && <button className="round" aria-label="Run history" title="Run history" onClick={props.history}><History /></button>}
-        <button className="round appearance" aria-label="Change theme" title="Change theme" onClick={toggleTheme}>
-          <Moon /><Sun />
-        </button>
+        <ThemeButton />
       </nav>
     </header>
   )

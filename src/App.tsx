@@ -14,6 +14,7 @@ import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
 const QuestionBank = lazy(() => import('./components/QuestionBank'))
+const Chat = lazy(() => import('./chat/Chat'))
 
 type Panel = 'about' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
@@ -25,12 +26,22 @@ function initialLayout() {
   return resolveLayout(query, saved)
 }
 
+function initialModel() {
+  if (location.hash === '#chat') {
+    try {
+      const id = sessionStorage.getItem('webbench.chatModel')
+      return models.find(item => item.id === id) ?? defaultModel
+    } catch { /* The browser may block session storage. */ }
+  }
+  return defaultModel
+}
+
 export function App() {
   const [layout, setLayout] = useState(initialLayout)
   const [route, setRoute] = useState(location.hash)
   const [panel, setPanel] = useState<Panel>()
   const [page, setPage] = useState<Page>({ kind: 'home' })
-  const [model, setModel] = useState<Model>(defaultModel)
+  const [model, setModel] = useState<Model>(initialModel)
   const [selection, setSelection] = useState<readonly TestCase[]>(tests)
   const [rotation] = useState(() => createRotation())
   const [pool, setPool] = useState(() => rotation.draw())
@@ -50,6 +61,10 @@ export function App() {
   const sample = () => start(null)
 
   useEffect(() => { window.scrollTo(0, 0) }, [page, layout, route])
+  useEffect(() => {
+    if (route !== '#chat') return
+    try { sessionStorage.setItem('webbench.chatModel', model.id) } catch { /* Session only */ }
+  }, [route, model])
   useEffect(() => {
     function navigate() {
       setRoute(location.hash)
@@ -113,6 +128,13 @@ export function App() {
 
   const showBoard = route === '#leaderboard' && page.kind === 'home'
   const showBank = route === '#questions' && page.kind === 'home'
+  if (route === '#chat' && page.kind === 'home') {
+    return (
+      <Suspense fallback={<p className="board-state" role="status">Opening chat…</p>}>
+        <Chat model={model} selectModel={setModel} back={leaveSection} />
+      </Suspense>
+    )
+  }
   const showLanding = page.kind === 'home' && !showBoard && !showBank
   return (
     <>

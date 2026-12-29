@@ -14,7 +14,7 @@ export function Verdict({ correct }: { correct: boolean }) {
     : <span className="verdict bad"><CircleX />Incorrect</span>
 }
 
-function Reasoning({ text, active }: { text: string; active: boolean }) {
+export function Reasoning({ text, active }: { text: string; active: boolean }) {
   const body = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
   useEffect(() => {

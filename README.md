@@ -17,6 +17,16 @@ The browser caches the files internally. They won’t appear in your Downloads f
 
 The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
+## Chat with a local model
+
+Choose [Free chat](http://localhost:5173/#chat) beside **Question bank**. The model follows your home selection. Use the picker inside the message box to change models at any time between replies, including to continue the same conversation. A model loads when you send the first message. The size beside the picker is the approximate first download. A cached model can load without downloading all its weights again.
+
+Press **Enter** to send or **Shift + Enter** for a new line. The suggestions fill in an editable prompt. You can stop generation, edit your latest message, retry with a different model and copy replies or code. DeepSeek R1’s emitted reasoning appears separately from the answer.
+
+There’s no message quota. Each response uses the latest complete exchanges that fit the local 4,096-token context window, reserving up to 1,536 tokens for the reply. The full transcript stays visible. Stopped replies, failures and reasoning are excluded from future prompts. Chat activity never enters benchmark history or scores.
+
+Use the pencil beside **Free chat** for a new conversation. Open the **Free chat** menu to revisit or delete chats. WebBench uses this tab’s session storage, so a refresh keeps your conversations and closing the tab normally clears them. When browser storage is full or blocked, copy important replies before leaving chat.
+
 ## Explore the question bank
 
 Open [Question bank](http://localhost:5173/#questions) from any home layout. The [bank](src/bench/bank.ts) has 1,200 synthetic questions across 12 tests. Each test has 100 numbered variations. The [generators](src/bench/variants) build the prompt, diagram, answer key and explanation from the same inputs.
