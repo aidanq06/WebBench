@@ -146,6 +146,48 @@
   .sheet p { font-size: 14px; color: var(--muted); line-height: 1.55; }
   .sheet p + p { margin-top: 14px; }
   .sheet strong { font-weight: 500; color: var(--ink); }
+  .sheet:has(.rooms-demo) { width: min(100%, 466px); }
+  .rooms-demo { margin: 19px 0; padding: 19px 0 16px; border-block: 1px solid var(--line); }
+  .rooms-demo h3 { font-size: 19px; letter-spacing: -.03em; margin-bottom: 6px; font-weight: 500; }
+  .rooms-demo .credit { margin-top: 18px; font-size: 12px; }
+  .credit a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .credit a:hover { text-decoration-color: currentColor; }
+  .floorplan { position: relative; width: 104%; margin: 20px -2% 18px; aspect-ratio: 400/142; min-height: 106px; }
+  .floorplan svg { width: 100%; height: 100%; color: var(--muted); }
+  .walls { stroke-width: 2.5; }
+  .fixtures { opacity: .5; }
+  .room {
+    position: absolute;
+    top: 28%;
+    width: 34%;
+    font-size: 13px;
+    letter-spacing: -.01em;
+    display: grid;
+    text-align: center;
+    justify-items: center;
+    gap: 5px;
+  }
+  .bath { left: 12%; }
+  .hall { right: 12%; }
+  .person {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .person::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .verified .person { opacity: 1; transform: none; }
+  .verified .bath .person, .verified .fact { color: var(--good); font-weight: 500; }
+  .demo-check strong { display: block; font-size: 17px; }
+  .verified .demo-check strong { color: var(--bad); }
+  .demo-check button { min-height: 38px; padding: 0 15px; }
+  .demo-check button:hover { opacity: .85; }
+  .verified .demo-check .primary { background: var(--soft); color: var(--ink); }
+  .why { min-height: 3.1em; }
+  .verified + .why { color: var(--ink); }
   .option, .check {
     width: 100%;
     justify-content: flex-start;
@@ -260,6 +302,9 @@
   .wb-app .round { height: 44px; width: 44px; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .wb-app .person { transition: opacity .32s ease, transform .4s cubic-bezier(.15,.85,.25,1); }
+  .wb-app .verified .hall .person { transition-delay: .18s; }
+  .wb-app .verified + .why { animation: wb-appear .32s ease-out; }
   .wb-app .sheet, .wb-app .problem, .wb-app .wb-results { animation: wb-appear .2s ease-out; }
   .wb-app .typing::after { animation: wb-pulse .8s infinite alternate; }
   @keyframes wb-appear { from { opacity: 0; transform: translateY(5px); } }

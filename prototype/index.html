@@ -108,6 +108,37 @@
       <div class="wb-dialog-body"></div>
     </section>
   </div>
+  <template class="grading-example">
+    <p>WebBench checks the model’s final answer against an answer key. You can inspect the evidence behind each grade.</p>
+    <div class="rooms-demo">
+      <h3>Where is Mary?</h3>
+      <p><span class="fact">Mary moved to the bathroom.</span> John went to the hallway.</p>
+      <div class="floorplan" aria-hidden="true">
+        <svg viewBox="0 0 400 142" fill="none" stroke="currentColor" stroke-linejoin="round" preserveAspectRatio="none">
+          <path class="walls" d="M202 87V8H8V134H202V124M202 8H392V134H339M302 134H202"/>
+          <path d="M202 124A37 37 0 0 1 165 87H202M339 134A37 37 0 0 0 302 97V134"/>
+          <g class="fixtures">
+            <rect x="14" y="14" width="34" height="77" rx="3"/>
+            <rect x="18" y="18" width="26" height="69" rx="12"/>
+            <circle cx="31" cy="29" r="2.5"/>
+            <path d="M14 128V103H50V128ZM32 128V119"/>
+            <ellipse cx="32" cy="115" rx="11" ry="7"/>
+            <path d="M211 14H282V32H211ZM246 14V32M211 14L246 32M246 14L211 32M246 14L282 32M282 14L246 32"/>
+            <rect x="364" y="14" width="22" height="79" rx="2"/>
+            <path d="M370 25H380M370 39H380M370 53H380M370 67H380M370 81H380"/>
+          </g>
+        </svg>
+        <div class="room bath">Bathroom<span class="person">Mary</span></div>
+        <div class="room hall">Hallway<span class="person">John</span></div>
+      </div>
+      <div class="row demo-check">
+        <div><span class="subtle">Simulated answer</span><strong>Hallway</strong></div>
+        <button class="primary cursor-interaction" data-action="verify">Check answer</button>
+      </div>
+      <p class="credit"><a href="https://huggingface.co/datasets/facebook/babi_qa" target="_blank" rel="noopener noreferrer">Meta bAbI</a> · Training example · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p>
+    </div>
+    <p class="why" aria-live="polite">The preview uses scripted answers. No model download is required.</p>
+  </template>
 </div>
 <script src="cases.js"></script>
 <script src="demo.js"></script>

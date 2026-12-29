@@ -166,15 +166,20 @@ function mountWebbench(root) {
   }
 
   function about() {
-    sheet('How it works',
-      '<p><strong>Choose a model.</strong> The full WebBench experience would run the model locally in your browser using WebGPU. This preview downloads no weights.</p>' +
-      '<p><strong>Watch each test.</strong> The reasoning summaries, answers and playback speed here are scripted examples. A live run can show only what the model outputs.</p>' +
-      '<p><strong>Inspect the grade.</strong> Each final answer is checked against a known answer. The explanation earns no points. These examples show how grading works and cannot establish model performance.</p>');
+    sheet('How it works', find('.grading-example').innerHTML);
     if (root.id === 'webbench') {
       body.insertAdjacentHTML('beforeend', '<div class="note designs"><p>Landing page designs</p>' +
         ['Gallery', 'Knot', 'Notebook'].map(name =>
           '<a href="#' + name.toLowerCase() + '">' + name + '</a>').join('') + '</div>');
     }
+  }
+
+  function verify() {
+    const revealed = find('.rooms-demo').classList.toggle('verified');
+    action('verify').textContent = revealed ? 'Reset' : 'Check answer';
+    find('.why').textContent = revealed
+      ? 'Incorrect. The first sentence places Mary in the bathroom.'
+      : find('.grading-example').content.querySelector('.why').textContent;
   }
 
   function status(result) {
@@ -294,7 +299,7 @@ function mountWebbench(root) {
 
   const commands = {
     home: () => show('home'),
-    about, models: showModels, tests: showTests, history: showHistory,
+    about, verify, models: showModels, tests: showTests, history: showHistory,
     theme() {
       theme = (theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
       updateSetup();
