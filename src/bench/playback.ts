@@ -1,3 +1,37 @@
+export const gradeDelayMs = 650
+
+// Give the question a beat, then ease into the text. Slow down at
+// punctuation and let long backlogs catch up in small groups.
+function playbackStep(text: string, offset: number) {
+  const remaining = text.length - offset
+  const last = text[offset - 1]
+  const delay = !offset ? 320
+    : last === '\n' ? 230
+    : /[.!?]/.test(last) ? 150
+    : /[,;:]/.test(last) ? 85
+    : offset < 8 ? 75 : 32
+  const count = remaining > 300 ? 3 : remaining > 150 ? 2 : 1
+  return { delay, count }
+}
+
+function advance(text: string, offset: number, count: number) {
+  for (let i = 0; i < count && offset < text.length; i++) {
+    offset += text.codePointAt(offset)! > 0xffff ? 2 : 1
+  }
+  return offset
+}
+
+// A complete reply arriving in one burst sets the lower bound for playback.
+export function typingTimeMs(text: string) {
+  let time = 0, offset = 0
+  while (offset < text.length) {
+    const { delay, count } = playbackStep(text, offset)
+    time += delay
+    offset = advance(text, offset, count)
+  }
+  return time
+}
+
 // WebLLM can deliver a whole sentence between browser paints. Keep just the
 // latest cumulative reply and a cursor, independent of the worker's clock.
 export function createPlayback(show: (text: string) => void, done: () => void) {
@@ -31,26 +65,14 @@ export function createPlayback(show: (text: string) => void, done: () => void) {
     }
 
     if (shown === target) {
-      if (finished) timer = setTimeout(complete, 650)
+      if (finished) timer = setTimeout(complete, gradeDelayMs)
       return
     }
 
-    // Give the question a beat, then ease into the text. Slow down at
-    // punctuation and let long backlogs catch up in small groups.
-    const remaining = target.length - shown.length
-    const delay = !shown ? 320
-      : shown.endsWith('\n') ? 230
-      : /[.!?]$/.test(shown) ? 150
-      : /[,;:]$/.test(shown) ? 85
-      : shown.length < 8 ? 75 : 32
+    const { delay, count } = playbackStep(target, shown.length)
     timer = setTimeout(() => {
       timer = undefined
-      const count = remaining > 300 ? 3 : remaining > 150 ? 2 : 1
-      let end = shown.length
-      for (let i = 0; i < count && end < target.length; i++) {
-        end += target.codePointAt(end)! > 0xffff ? 2 : 1
-      }
-      shown = target.slice(0, end)
+      shown = target.slice(0, advance(target, shown.length, count))
       show(shown)
       schedule()
     }, delay)
