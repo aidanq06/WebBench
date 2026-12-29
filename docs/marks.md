@@ -1,12 +1,12 @@
 # Model logos
 
-The [provider marks](../prototype/marks.js) use three vector files from [Lobe Icons, version 1.107.0](https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0).
+The [React app](../src/assets) and [original prototype](../prototype/marks.js) use three vector files from [Lobe Icons, version 1.107.0](https://www.npmjs.com/package/@lobehub/icons-static-svg/v/1.107.0).
 
 - Qwen uses [qwen-color.svg](https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/qwen-color.svg).
 - Llama uses [meta-color.svg](https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/meta-color.svg).
 - Gemma uses [google-color.svg](https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/google-color.svg).
 
-WebBench embeds the original vectors for offline use. Dark mode lightens Qwen’s blue for contrast. Each mark sits beside a text label, so the SVG is hidden from screen readers. CSS controls the size. Each copy of the Meta mark has unique gradient IDs.
+WebBench bundles the original vectors and their [license](../public/licenses/marks.txt) for offline use. Dark mode lightens Qwen’s blue for contrast. [ModelName](../src/components/ModelName.tsx) displays the images beside text labels with empty alt text. Each Meta image has its own SVG gradient scope.
 
 The marks identify the models’ providers. Each brand belongs to its respective owner.
 

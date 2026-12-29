@@ -1,0 +1,25 @@
+.flourish { width: 96px; margin-bottom: 25px; }
+.flourish path { stroke-dasharray: 1; animation: write .84s var(--ease) both; }
+.flourish path + path { animation-duration: .16s; animation-delay: .69s; }
+@keyframes write { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.sentence h1 { font: 400 clamp(26px, 6.25vw, 58px)/1.5 Georgia, 'Times New Roman', serif; letter-spacing: -.053em; }
+.sentence .picker {
+  align-items: baseline;
+  font: inherit;
+  line-height: 1.21;
+  padding: 0 .12em .04em;
+  border-radius: .14em .14em 0 0;
+  border-bottom: 1.5px solid var(--muted);
+  gap: .15em;
+  min-height: 36px;
+}
+.sentence .picker:hover { border-color: var(--ink); }
+.sentence .picker img { width: .7em; height: .7em; margin-right: .15em; }
+.sentence .picker .lucide { align-self: center; width: .42em; height: .42em; }
+.sentence .picker .lucide:first-child { display: none; }
+.sentence .picker > span { text-transform: lowercase; }
+.sentence .picker .model-name { display: inline; text-transform: none; }
+.sentence .picker .model-name img { vertical-align: baseline; }
+.sentence .picker .model-name span { color: inherit; }
+.sentence .primary { margin-top: 46px; min-height: 49px; font-size: 15px; }

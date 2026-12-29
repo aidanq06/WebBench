@@ -1,0 +1,24 @@
+import type { ComponentType } from 'react'
+import type { LandingProps } from './controls'
+import { Gallery } from './Gallery'
+import { Proof } from './Proof'
+import { Sentence } from './Sentence'
+import './landings.css'
+
+// Add a component here to make it available in the layout menu and by URL.
+export const layouts = {
+  gallery: { label: 'Gallery', Component: Gallery },
+  proof: { label: 'Proof', Component: Proof },
+  sentence: { label: 'Sentence', Component: Sentence },
+} satisfies Record<string, { label: string; Component: ComponentType<LandingProps> }>
+
+export type Layout = keyof typeof layouts
+export const defaultLayout: Layout = 'gallery'
+export const showLayoutMenu = true
+
+export function resolveLayout(query: string | null, saved: string | null): Layout {
+  for (const key of [query, showLayoutMenu ? saved : null]) {
+    if (key && Object.hasOwn(layouts, key)) return key as Layout
+  }
+  return defaultLayout
+}

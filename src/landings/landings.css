@@ -1,0 +1,37 @@
+.landing {
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 4vw 88px;
+  animation: appear .4s var(--ease);
+}
+.subtitle { color: var(--muted); font-size: 16px; margin-top: 10px; text-wrap: balance; }
+.launch { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.picker {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 475;
+  font-size: 14px;
+  min-height: 46px;
+  padding-inline: 17px;
+  border-radius: 32px;
+}
+.picker:hover { background: var(--soft); }
+.launch .picker > .lucide:last-child { display: none; }
+.launch .btn { min-height: 46px; }
+.sample-link { margin-top: 11px; }
+@media (max-width: 540px) {
+  .landing { padding: 24px 5vw 44px; }
+  .subtitle { font-size: 14px; }
+  .launch { gap: 7px; }
+  .launch .picker { font-size: 13px; padding-inline: 12px; gap: 6px; }
+  .launch .btn { padding-inline: 14px; font-size: 13px; gap: 7px; }
+}
+@media (max-width: 350px) {
+  .launch .picker > .lucide { display: none; }
+}

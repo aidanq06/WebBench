@@ -23,6 +23,8 @@
   color: var(--ink);
   background: var(--paper);
 }
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
 * { box-sizing: border-box; }
 body, h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-weight: 510; line-height: 1.16; text-wrap: balance; letter-spacing: -.04em; }
@@ -39,4 +41,83 @@ svg { display: block; }
 ::selection { color: var(--paper); background: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+#root { min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; }
+.row, .site-head, .site-head nav { display: flex; align-items: center; gap: 12px; }
+.row { justify-content: space-between; }
+.site-head { padding: 18px clamp(22px, 4vw, 56px); }
+.site-head nav { margin-left: auto; gap: 4px; }
+.brand { font-size: 19px; font-weight: 580; letter-spacing: -.053em; }
+.layout-trigger { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); padding: 6px; min-height: 40px; font-size: 13px; }
+.layout-trigger .lucide { width: 14px; transition: transform .2s; }
+.layout-trigger[aria-expanded=true] svg { transform: rotate(180deg); }
+.layout-trigger:hover { color: var(--ink); }
+.layout-menu {
+  inset: 63px auto auto calc(clamp(22px, 4vw, 56px) + 93px);
+  padding: 6px;
+  margin: 0;
+  min-width: 172px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 28px #0001, 0 2px 6px #00000008;
+  border-radius: 18px;
+  animation: appear .22s var(--ease);
+}
+.layout-menu > span { display: block; color: var(--muted); font-size: 12px; padding: 8px 11px 5px; }
+.layout-menu .option { font-size: 14px; min-height: 40px; justify-content: space-between; }
+.layout-menu .option .lucide { width: 16px; }
+button { transition: transform .18s var(--ease), background .16s, color .16s, opacity .16s; }
+button:active:not(:disabled) { transform: scale(.975); }
+.btn, .plain, .round, .text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  gap: 8px;
+  font-weight: 475;
+  font-size: 14px;
+  line-height: 1.3;
+  border-radius: 28px;
+  padding: 0 12px;
+}
+.round { width: 38px; padding: 0; }
+.plain:hover:not(:disabled), .round:hover, .soft { background: var(--soft); }
+.btn { padding: 0 21px; gap: 14px; min-height: 44px; font-weight: 510; }
+.primary { background: var(--ink); color: var(--paper); }
+.primary:hover:not(:disabled) { opacity: .85; }
+.primary .lucide-arrow-right { transition: transform .32s var(--ease); }
+.primary:hover .lucide-arrow-right { transform: translateX(3px); }
+.soft:hover { background: var(--line); }
+.text-link { color: var(--muted); font-size: 13px; font-weight: 410; }
+.text-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.model-name { display: inline-flex; align-items: center; gap: .3em; white-space: nowrap; }
+.model-name img { width: 1.13em; height: 1.13em; margin-right: .15em; }
+.model-name span { color: var(--muted); }
+.sculpture { display: block; aspect-ratio: 1.06; }
+.method-link .lucide, .appearance .lucide-sun { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .appearance .lucide-moon { display: none; }
+  :root:not([data-theme]) .appearance .lucide-sun { display: block; }
+  :root:not([data-theme]) { --qwen-filter: brightness(2.4) contrast(.65); }
+}
+:root[data-theme=dark] .appearance .lucide-moon { display: none; }
+:root[data-theme=dark] .appearance .lucide-sun { display: block; }
+:root[data-theme=dark] { --qwen-filter: brightness(2.4) contrast(.65); }
+img.qwen { filter: var(--qwen-filter, none); }
+@keyframes appear { from { transform: translateY(7px); opacity: 0; } }
+@media (pointer: coarse) {
+  button.round, button.plain, button.text-link, .layout-trigger { min-height: 44px; }
+  button.round { width: 44px; }
+}
+@media (max-width: 540px) {
+  .site-head { padding: 12px 10px 12px 18px; gap: 3px; }
+  .brand { font-size: 17px; }
+  .layout-trigger { font-size: 12px; gap: 3px; }
+  .site-head nav { gap: 0; }
+  .method-link span { display: none; }
+  .method-link .lucide { display: block; }
+  .layout-menu { top: 56px; left: 88px; }
 }
