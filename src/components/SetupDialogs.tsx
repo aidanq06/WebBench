@@ -105,6 +105,7 @@ export function Method({ close, sample }: Close & { sample?: () => void }) {
   return (
     <Dialog title="How it works" close={close}>
       <p>WebBench runs the model in your browser with WebGPU. Each test starts fresh. Replies appear at a reading pace, including a short explanation when the task allows it. Typing time doesn’t affect the measured speed.</p>
+      <p>Each run draws one question per selected test. Browse the question bank to choose specific questions. Time estimates adapt to recent runs on this device.</p>
       <div className="example">
         <h3>{test.question}</h3>
         <Evidence test={test} revealed={show} />

@@ -17,6 +17,16 @@ The browser caches the files internally. They won’t appear in your Downloads f
 
 The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
+## Explore the question bank
+
+Open [Question bank](http://localhost:5173/#questions) from any home layout. The [bank](src/bench/bank.ts) has 1,200 synthetic questions across 12 tests. Each test has 100 numbered variations. The [generators](src/bench/variants) build the prompt, diagram, answer key and explanation from the same inputs.
+
+- Search by test, question number or words in the prompt. Drag the ruler, use the arrow keys while it has focus, or roll the dice to jump to another question. Bookmark questions to keep them under **Saved** in this browser.
+- Try an answer or reveal the answer key to see the diagram change. Practice uses the benchmark grader and stays out of your scores and history.
+- **Use in run** selects that question for its test. **In run** lets you review the set before you start. You can choose tests, shuffle questions or switch models from the bank.
+- A run includes one question per selected test. Automatic draws cycle through all 100 variations of each test before repeating. Started runs and scripted samples count toward the rotation. Browsing and practice do not. Bookmarks and rotation stay in browser storage when available.
+- From results, **Same questions** preserves the exact set. Use **Change** in setup to compare a different model. **New questions** draws another set for the same tests.
+
 The [time estimate](src/bench/estimate.ts) includes response playback, grading and Auto-next reading pauses. It excludes model download and setup. It starts with a rough estimate based on model size and example replies. After local runs it uses the median of up to five recent responses to each test on that model. Turning off Auto-next hides the remaining time.
 
 ## Change the home page

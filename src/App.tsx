@@ -13,6 +13,7 @@ import { layouts, resolveLayout, type Layout } from './landings'
 import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
+const QuestionBank = lazy(() => import('./components/QuestionBank'))
 
 type Panel = 'about' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
@@ -26,7 +27,7 @@ function initialLayout() {
 
 export function App() {
   const [layout, setLayout] = useState(initialLayout)
-  const [board, setBoard] = useState(location.hash === '#leaderboard')
+  const [route, setRoute] = useState(location.hash)
   const [panel, setPanel] = useState<Panel>()
   const [page, setPage] = useState<Page>({ kind: 'home' })
   const [model, setModel] = useState<Model>(defaultModel)
@@ -48,19 +49,19 @@ export function App() {
   const openModels = () => setPanel('models')
   const sample = () => start(null)
 
-  useEffect(() => { window.scrollTo(0, 0) }, [page, layout, board])
+  useEffect(() => { window.scrollTo(0, 0) }, [page, layout, route])
   useEffect(() => {
     function navigate() {
-      setBoard(location.hash === '#leaderboard')
+      setRoute(location.hash)
       setPanel(undefined)
     }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
 
-  function leaveBoard() {
+  function leaveSection() {
     window.history.replaceState(null, '', location.pathname + location.search)
-    setBoard(false)
+    setRoute('')
     close()
   }
 
@@ -68,7 +69,7 @@ export function App() {
     // Match the worker's copy to the original catalog entry used by the pickers.
     setModel(models.find(model => model.id === item.id) ?? defaultModel)
     setSelection(tests)
-    leaveBoard()
+    leaveSection()
     prepare()
   }
 
@@ -81,6 +82,7 @@ export function App() {
   }
 
   function start(target: Model | null, items = questions) {
+    if (route) leaveSection()
     close()
     rotation.remember(items)
     setPage({ kind: 'benchmark', request: { model: target, selection: items } })
@@ -96,6 +98,11 @@ export function App() {
     }
   }
 
+  function pickQuestion(test: TestCase) {
+    setPool(pool.map(item => item.id === test.id ? test : item))
+    setSelection(tests.filter(item => selection.includes(item) || item.id === test.id))
+  }
+
   function showHistory(run: LocalRun) {
     setModel(run.model)
     setSelection(tests.filter(item => run.attempts.some(a => a.test.id === item.id)))
@@ -104,17 +111,24 @@ export function App() {
     close()
   }
 
-  const showBoard = board && page.kind === 'home'
+  const showBoard = route === '#leaderboard' && page.kind === 'home'
+  const showBank = route === '#questions' && page.kind === 'home'
+  const showLanding = page.kind === 'home' && !showBoard && !showBank
   return (
     <>
-      <Header home={page.kind === 'home' && !showBoard} layout={layout} setLayout={changeLayout}
-        boardBack={showBoard ? leaveBoard : undefined} back={page.kind === 'report' ? home : undefined}
+      <Header home={showLanding} layout={layout} setLayout={changeLayout}
+        sectionBack={showBoard || showBank ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
         about={() => setPanel('about')} history={() => setPanel('history')} />
       <main>
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />
         </Suspense>}
-        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
+        {showBank && <Suspense fallback={<p className="board-state" role="status">Opening questions…</p>}>
+          <QuestionBank model={model} openModels={openModels} questions={questions} duration={duration}
+            pick={pickQuestion} openTests={() => setPanel('tests')} remove={id => setSelection(selection.filter(item => item.id !== id))}
+            shuffle={shuffle} run={prepare} />
+        </Suspense>}
+        {showLanding && <Landing model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
           save={run => setHistory(storeHistory([run, ...history.recent]))}

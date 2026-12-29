@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, ChartNoAxesColumn, Check, ChevronDown, History, Info, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, Moon, PanelsTopLeft, Sun } from 'lucide-react'
 import { layouts, showLayoutMenu, type Layout } from '../landings'
 
 type Props = {
@@ -9,7 +9,7 @@ type Props = {
   about: () => void
   history: () => void
   back?: () => void
-  boardBack?: () => void
+  sectionBack?: () => void
 }
 
 function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) {
@@ -19,7 +19,7 @@ function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) 
     <>
       <button className="layout-trigger" popoverTarget="layouts" aria-expanded={open}
         aria-label={'Home layout, ' + layouts[layout].label}>
-        {layouts[layout].label}<ChevronDown />
+        <PanelsTopLeft /><span>{layouts[layout].label}</span><ChevronDown />
       </button>
       <div className="layout-menu" popover="auto" id="layouts" ref={menu}
         onToggle={e => setOpen(e.newState === 'open')}>
@@ -45,12 +45,13 @@ export function Header(props: Props) {
   }
   return (
     <header className="site-head">
-      {props.back || props.boardBack ? <button className="brand" onClick={props.back || props.boardBack}>WebBench</button> : <span className="brand">WebBench</span>}
+      {props.back || props.sectionBack ? <button className="brand" onClick={props.back || props.sectionBack}>WebBench</button> : <span className="brand">WebBench</span>}
       {props.home && showLayoutMenu && <LayoutMenu layout={props.layout} setLayout={props.setLayout} />}
       <nav>
+        {props.home && <a className="plain board-link" aria-label="Question bank" title="Question bank" href="#questions"><BookOpen /><span>Question bank</span></a>}
         {props.home && <a className="plain board-link" aria-label="Leaderboard" href="#leaderboard"><ChartNoAxesColumn /><span>Leaderboard</span></a>}
-        {props.boardBack
-          ? <button className="plain" onClick={props.boardBack}><ArrowLeft />Benchmark</button>
+        {props.sectionBack
+          ? <button className="plain" onClick={props.sectionBack}><ArrowLeft />Benchmark</button>
           : <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>}
         {props.home && <button className="round" aria-label="Run history" title="Run history" onClick={props.history}><History /></button>}
         <button className="round appearance" aria-label="Change theme" title="Change theme" onClick={toggleTheme}>

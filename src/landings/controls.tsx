@@ -20,7 +20,7 @@ export function testLabel(count: number) {
   return count + (count === 1 ? ' test' : ' tests')
 }
 
-export function ModelPicker({ model, openModels }: LandingProps) {
+export function ModelPicker({ model, openModels }: Pick<LandingProps, 'model' | 'openModels'>) {
   return (
     <button className="picker" onClick={openModels} aria-haspopup="dialog"
       aria-label={'Choose model, ' + model.name + ' ' + model.size}>
