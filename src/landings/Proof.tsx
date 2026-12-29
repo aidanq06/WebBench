@@ -41,35 +41,56 @@ function Sketch({ group }: { group: TestCase['group'] }) {
   )
 }
 
-export function Proof(props: LandingProps) {
-  const { selection, selectTests } = props
+type SkillProps = Pick<LandingProps, 'selection' | 'selectTests'> & {
+  onPreview?: (group: TestCase['group']) => void
+}
+
+export function ProofSkill({ group, selection, selectTests, onPreview }: SkillProps & { group: TestCase['group'] }) {
+  const count = selection.filter(test => test.group === group).length
+  const total = tests.filter(test => test.group === group).length
+  const full = count === total
+  function toggle() {
+    selectTests(tests.filter(test => test.group === group ? !full : selection.includes(test)))
+  }
+
   return (
-    <div className="landing proof">
-      <h1>What should we test?</h1>
-      <div className="skills">
-        {groups.map(group => {
-          const count = selection.filter(test => test.group === group).length
-          const total = tests.filter(test => test.group === group).length
-          const full = count === total
-          function toggle() {
-            selectTests(tests.filter(test => test.group === group ? !full : selection.includes(test)))
-          }
-          return (
-            <button key={group} aria-pressed={full ? true : count ? 'mixed' : false}
-              disabled={full && count === selection.length} onClick={toggle}>
-              <Sketch group={group} />
-              {group}
-              <span>{count} of {total}</span>
-            </button>
-          )
-        })}
-      </div>
+    <button aria-pressed={full ? true : count ? 'mixed' : false}
+      disabled={full && count === selection.length} onClick={toggle}
+      onFocus={() => onPreview?.(group)} onPointerEnter={() => onPreview?.(group)}>
+      <Sketch group={group} />
+      {group}
+      <span>{count} of {total}</span>
+    </button>
+  )
+}
+
+export function ProofSkills(props: SkillProps) {
+  return (
+    <div className="skills">
+      {groups.map(group => <ProofSkill key={group} group={group} {...props} />)}
+    </div>
+  )
+}
+
+export function ProofLaunch(props: LandingProps) {
+  return (
+    <>
       <div className="launch">
         <ModelPicker {...props} />
         <TestPicker {...props} />
         <Launch {...props} />
       </div>
       <SampleLink {...props} />
+    </>
+  )
+}
+
+export function Proof(props: LandingProps) {
+  return (
+    <div className="landing proof">
+      <h1>What should we test?</h1>
+      <ProofSkills {...props} />
+      <ProofLaunch {...props} />
     </div>
   )
 }
