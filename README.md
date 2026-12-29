@@ -26,8 +26,9 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | Gallery | [Choose a sculpture](http://localhost:5173/?layout=gallery) | [Component](src/landings/Gallery.tsx) · [CSS](src/landings/gallery.css) |
 | Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
 | Sentence | [Edit the headline](http://localhost:5173/?layout=sentence) | [Component](src/landings/Sentence.tsx) · [CSS](src/landings/sentence.css) |
+| Letter | [Tap the stamp to change models](http://localhost:5173/?layout=letter) | [Component](src/landings/Letter.tsx) · [CSS](src/landings/letter.css) |
 
-In [src/landings/index.ts](src/landings/index.ts), change `defaultLayout` from `'gallery'` to `'proof'` or `'sentence'` to change what new visitors see. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
+In [src/landings/index.ts](src/landings/index.ts), set `defaultLayout` to any registered key to change what new visitors see. The default is `'gallery'`. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
 
 To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the component, give it a scoped stylesheet and register it in `layouts`. The menu and URL handling pick it up automatically. [LandingProps and shared controls](src/landings/controls.tsx) connect it to the existing model picker, test picker, run and sample actions. [App](src/App.tsx) owns the setup and navigation. The [base styles](src/styles/base.css) set typography, spacing and light and dark colors.
 

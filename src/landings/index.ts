@@ -3,6 +3,7 @@ import type { LandingProps } from './controls'
 import { Gallery } from './Gallery'
 import { Proof } from './Proof'
 import { Sentence } from './Sentence'
+import { Letter } from './Letter'
 import './landings.css'
 
 // Add a component here to make it available in the layout menu and by URL.
@@ -10,6 +11,7 @@ export const layouts = {
   gallery: { label: 'Gallery', Component: Gallery },
   proof: { label: 'Proof', Component: Proof },
   sentence: { label: 'Sentence', Component: Sentence },
+  letter: { label: 'Letter', Component: Letter },
 } satisfies Record<string, { label: string; Component: ComponentType<LandingProps> }>
 
 export type Layout = keyof typeof layouts

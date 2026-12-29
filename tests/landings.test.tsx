@@ -41,4 +41,10 @@ describe('home layouts', () => {
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)
     expect(html.match(/<input[^>]*checked=""[^>]*>/g)).toEqual([expect.stringContaining(props.model.id)])
   })
+
+  it('offers the first model after the last stamp in Letter', () => {
+    const Letter = layouts.letter.Component
+    const html = renderToStaticMarkup(<Letter {...props} model={models[models.length - 1]} />)
+    expect(html).toContain(`Next model, ${models[0].name} ${models[0].size}`)
+  })
 })

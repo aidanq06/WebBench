@@ -1,0 +1,55 @@
+.landing.letter {
+  width: min(535px, 88%);
+  align-items: flex-start;
+  text-align: left;
+  padding: 24px 0 max(60px, 12svh);
+}
+.letter .salutation {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 28px;
+}
+.letter .postage { width: clamp(102px, 22vw, 136px); }
+.letter .postage svg { transition: transform .4s var(--ease); }
+.letter .postage:hover svg { transform: translateY(-3px) rotate(-5deg); }
+.letter .stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(7deg);
+  animation: affix .42s var(--ease);
+}
+@keyframes affix { from { opacity: 0; transform: translateY(-7px) rotate(-6deg) scale(1.1); } }
+.letter h1,
+.letter p,
+.letter .letter-run {
+  font: 400 clamp(21px, 4.1vw, 26px)/1.44 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.023em;
+  text-wrap: pretty;
+}
+.letter > p { margin-top: 22px; }
+.letter-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+  margin: 22px 0 22px -8px;
+}
+.letter .picker { min-height: 44px; padding: 0 8px; gap: 6px; border-radius: 8px; }
+.letter .picker .lucide { width: 15px; color: var(--muted); }
+.letter .picker .lucide:first-child { display: none; }
+.letter .letter-run {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(21px, 4vw, 24px);
+}
+.letter-run .lucide { width: 1em; height: 1em; transition: transform .3s var(--ease); }
+.letter-run:hover .lucide { transform: translateX(5px); }
+.letter .sample-link { margin: 0; padding: 0; }
+@media (max-width: 390px) {
+  .letter-choices { column-gap: 4px; }
+  .letter .picker { font-size: 13px; }
+}
