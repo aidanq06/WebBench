@@ -41,6 +41,7 @@ To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the comp
 ## How a run works
 
 - [The catalog](src/inference/catalog.ts) lists the exact model builds, estimated file sizes and WebGPU requirements. The worker warms up once and resets chat for every question. It requests up to 160 tokens at temperature zero with a fixed seed.
+- [Model candidates](docs/model-candidates.md) compares download sizes, GPU estimates and benchmark fit for five more providers.
 - [The suite](src/bench/suite.ts) has twelve synthetic tasks in four groups. Each model receives a text prompt. The diagrams illustrate the same inputs and reveal [grading evidence](src/components/Evidence.tsx) after the reply. Six tasks ask for a short explanation. The others require a specific output format.
 - Each task earns one point for a matching answer. Explanation tasks accept a standalone answer or one final line labeled `Answer:` after the explanation. The grader rejects competing answer lines. It accepts selected equivalent forms such as `10:45` and `10:45 AM`. JSON field order is flexible and value types must match. Explanations receive no points.
 - Fast replies appear gradually so you can read the model’s own explanation before the grade appears. **Show answer** skips the remaining playback once generation finishes. Switching tabs or opening **How it works** pauses playback. Reduced motion uses the model’s original streaming speed.
