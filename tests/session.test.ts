@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadHistory, storeHistory } from '../src/bench/history'
 import { createSession, summarize, type LocalRun, type Phase } from '../src/bench/session'
 import { buildPrompt, suiteVersion, tests } from '../src/bench/suite'
-import { checkDevice, createEngine, models } from '../src/inference'
+import { checkDevice, createEngine, deepseek, models } from '../src/inference'
 
 vi.mock(import('../src/inference'), async original => ({
   ...await original(),
@@ -101,6 +101,43 @@ describe('benchmark sessions', () => {
     session.next()
     expect(session.snapshot().phase).toEqual({ kind: 'results', run })
     expect(save).toHaveBeenCalledOnce()
+  })
+
+  it('streams and stores R1 reasoning separately and grades only the final answer', async () => {
+    vi.useFakeTimers()
+    const save = vi.fn<(run: LocalRun) => void>()
+    const phases: Phase[] = []
+    engine.generate.mockImplementationOnce(async (_, stream) => {
+      stream('<think>Answer: C1</th')
+      const output = '<think>Answer: C1</think>Changed direction.\nAnswer: C2'
+      stream(output)
+      return { output, tokens: 22, seconds: 1 }
+    })
+    const session = createSession(deepseek, [spatial], save)
+    await session.start(() => phases.push(session.snapshot().phase))
+    vi.runAllTimers()
+    expect(phases).toContainEqual({ kind: 'answering', reasoning: 'Answer: C1', text: '', ready: true })
+    expect(phases.some(phase => phase.kind === 'answering' && phase.reasoning === 'Ans')).toBe(true)
+    expect(JSON.stringify(phases)).not.toContain('</th')
+    const run = save.mock.calls[0][0]
+    expect(run.attempts[0]).toMatchObject({
+      reasoning: 'Answer: C1', correct: false, answer: 'C2', explanation: 'Changed direction.',
+    })
+    expect(summarize(run.attempts).rate).toBe(22)
+    const data = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: data.get.bind(data), setItem: data.set.bind(data), removeItem: data.delete.bind(data) })
+    storeHistory([run])
+    expect(loadHistory()).toEqual([run])
+  })
+
+  it('gives no credit for a correct value inside unfinished R1 reasoning', async () => {
+    vi.useFakeTimers()
+    const save = vi.fn<(run: LocalRun) => void>()
+    engine.generate.mockResolvedValueOnce({ output: '<think>Answer: C1', tokens: 1024, seconds: 15 })
+    const session = createSession(deepseek, [spatial], save)
+    await session.start(vi.fn())
+    vi.runAllTimers()
+    expect(save.mock.calls[0][0].attempts[0]).toMatchObject({ answer: '', correct: false, reasoning: 'Answer: C1' })
   })
 
   it('holds a fast local answer and its grade across a pause, and skips playback on request', async () => {

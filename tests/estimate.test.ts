@@ -3,7 +3,7 @@ import { estimateTime, readingTimeMs } from '../src/bench/estimate'
 import { createPlayback, gradeDelayMs, typingTimeMs } from '../src/bench/playback'
 import type { LocalRun } from '../src/bench/session'
 import { suiteVersion, tests, type TestCase } from '../src/bench/suite'
-import { models, type Model } from '../src/inference'
+import { deepseek, models, type Model } from '../src/inference'
 
 const [spatial, , ordering] = tests
 const small = models[0], large = models[3]
@@ -58,4 +58,12 @@ it('rounds longer selections and handles minute boundaries', () => {
   expect(estimateTime(small, [])).toBe('0s')
   expect(estimateTime(small, [spatial], [run(54)])).toBe('1 min')
   expect(estimateTime(small, [spatial, ordering], [run(35), run(20, small, ordering)])).toBe('1m 5s')
+})
+
+it('allows extra time for R1 reasoning until there is device history', () => {
+  expect(estimateTime(deepseek, [spatial])).toBe('26s')
+  expect(estimateTime(deepseek, [spatial], [run(5, deepseek)])).toBe('11s')
+  const long = run(5, deepseek)
+  long.attempts[0].reasoning = 'a longer reply '.repeat(60)
+  expect(parseInt(estimateTime(deepseek, [spatial], [long]))).toBeGreaterThan(11)
 })

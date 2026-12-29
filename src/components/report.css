@@ -24,6 +24,24 @@
 .explanation, .stream { margin-top: 15px; white-space: pre-wrap; line-height: 1.65; }
 .explanation { color: var(--muted); border-left: 2px solid var(--line); padding-left: 14px; }
 .cursor { display: inline-block; border-radius: 50%; width: 9px; height: 9px; margin-left: 5px; background: var(--ink); animation: blink .7s infinite alternate; }
+.reasoning { margin-top: 12px; color: var(--muted); font-size: 14px; }
+.reasoning summary { display: flex; align-items: center; gap: 6px; cursor: pointer; min-height: 32px; width: fit-content; }
+.reasoning summary::-webkit-details-marker { display: none; }
+.reasoning summary:hover { color: var(--ink); }
+.reasoning summary .lucide { width: 15px; transition: transform .25s var(--ease); }
+.reasoning[open] summary .lucide { transform: rotate(180deg); }
+.reasoning > div {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  border-left: 2px solid var(--line);
+  max-height: min(24svh, 210px);
+  overflow-y: auto;
+  margin-top: 5px;
+  padding-inline: 14px;
+  scrollbar-width: thin;
+  animation: appear .24s var(--ease);
+}
+.reasoning .cursor { width: 7px; height: 7px; }
 @keyframes blink { to { opacity: .22; } }
 .answer { margin-top: 14px; flex-wrap: wrap; animation: appear .25s var(--ease); }
 .answer strong { font-size: 19px; font-weight: 535; white-space: pre-wrap; }
@@ -35,6 +53,7 @@
 .reference h3 { font-size: 14px; letter-spacing: -.012em; }
 .reference h3 span { color: var(--good); margin-left: 6px; }
 .reference p { color: var(--muted); margin-top: 7px; font-size: 14px; line-height: 1.55; }
+.reference .format-note { font-size: 13px; }
 .controls { border-top: 1px solid var(--line); padding-top: 20px; flex-wrap: wrap; }
 .live .controls { position: sticky; bottom: 0; padding-block: 14px; background: var(--paper); }
 .controls > .plain { margin-left: -12px; }

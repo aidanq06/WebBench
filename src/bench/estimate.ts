@@ -8,10 +8,11 @@ export function readingTimeMs(explanation: string, answer: string) {
   return Math.min(20000, Math.max(5000, words * 250))
 }
 
-function questionTimeMs({ explanation, answer }: TestCase['demo'], generationMs: number) {
+function questionTimeMs({ explanation, answer, reasoning }: TestCase['demo'] & { reasoning?: string }, generationMs: number) {
   const reply = explanation ? explanation + '\nAnswer: ' + answer : answer
+  const playback = reasoning ? '<think>\n' + reasoning + '\n</think>\n' + reply : reply
   // Generation and playback overlap. The grade and Auto-next pauses follow both.
-  return Math.max(generationMs, typingTimeMs(reply)) + gradeDelayMs + readingTimeMs(explanation, answer)
+  return Math.max(generationMs, typingTimeMs(playback)) + gradeDelayMs + readingTimeMs(explanation, answer)
 }
 
 export function estimateMs(model: Model | null, selection: readonly TestCase[], history: readonly LocalRun[] = []) {

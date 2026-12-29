@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
-import { ArrowLeft, ChevronRight, CircleCheck, CircleX, RotateCw, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, ChevronDown, ChevronRight, CircleCheck, CircleX, RotateCw, Trash2 } from 'lucide-react'
 import { summarize, type Attempt, type LocalRun, type Run } from '../bench/session'
-import { buildPrompt, type TestCase } from '../bench/suite'
+import { answerFormat, buildPrompt, type TestCase } from '../bench/suite'
 import type { Model } from '../inference'
 import { Dialog } from './Dialog'
 import { Evidence } from './Evidence'
@@ -14,8 +14,28 @@ export function Verdict({ correct }: { correct: boolean }) {
     : <span className="verdict bad"><CircleX />Incorrect</span>
 }
 
-export function Question({ test, result, model, children }: {
-  test: TestCase; result?: Attempt; model: Model | null; children?: ReactNode
+function Reasoning({ text, active }: { text: string; active: boolean }) {
+  const body = useRef<HTMLDivElement>(null)
+  const follow = useRef(true)
+  useEffect(() => {
+    const panel = body.current
+    if (panel && follow.current) panel.scrollTop = active ? panel.scrollHeight : 0
+  }, [active, text])
+  return (
+    <details className="reasoning" open={active}>
+      <summary>{active ? 'Thinking' : 'Model reasoning'}<ChevronDown /></summary>
+      <div ref={body} tabIndex={0} onScroll={event => {
+        const panel = event.currentTarget
+        follow.current = panel.scrollHeight - panel.scrollTop - panel.clientHeight < 18
+      }}>
+        {text}{active && <span className="cursor" />}
+      </div>
+    </details>
+  )
+}
+
+export function Question({ test, result, model, children, thinking = false, reasoning = result?.reasoning }: {
+  test: TestCase; result?: Attempt; model: Model | null; children?: ReactNode; thinking?: boolean; reasoning?: string
 }) {
   return (
     <>
@@ -33,6 +53,7 @@ export function Question({ test, result, model, children }: {
             ? result.performance.tokens + ' tokens · ' + result.performance.seconds.toFixed(2) + ' s'
             : model ? 'Local output' : 'Scripted'}</span>
         </div>
+        {(thinking || reasoning) && <Reasoning active={thinking} text={reasoning ?? ''} />}
         {result ? <>
           {result.explanation && <p className="explanation">{result.explanation}</p>}
           <div className="row answer" role="status">
@@ -44,6 +65,9 @@ export function Question({ test, result, model, children }: {
           <div className="reference">
             <h3>Answer key <span>{test.expected}</span></h3>
             <p>{test.proof}</p>
+            {!result.correct && <p className="format-note">{model?.provider === 'deepseek' && result.performance?.tokens === model.maxTokens && !result.answer
+              ? 'The model reached its 1,024-token limit before giving a final answer.'
+              : answerFormat(test)}</p>}
           </div>
         </> : children}
       </div>
@@ -65,6 +89,7 @@ export function Results({ run, home, repeat, saved }: ResultsProps) {
       </div>
       <h1>{correct} of {attempts.length} correct</h1>
       {rate !== null && <p className="muted">{rate.toFixed(1)} tokens/s · {seconds.toFixed(1)} s total response time</p>}
+      {model?.provider === 'deepseek' && <p className="muted">Speed includes reasoning. Only final answers count toward accuracy.</p>}
       <div className="scores">
         {attempts.map(attempt => (
           <button key={attempt.test.id} onClick={() => setReview(attempt)} className="option">

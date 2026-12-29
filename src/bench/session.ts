@@ -4,6 +4,7 @@ import { createPlayback } from './playback'
 
 export type Attempt = ReturnType<typeof grade> & {
   test: TestCase
+  reasoning?: string
   performance: Pick<Generation, 'tokens' | 'seconds'> | null
 }
 
@@ -12,12 +13,24 @@ export type LocalRun = Run & { model: Model }
 
 export type Phase =
   | { kind: 'loading'; progress: Progress }
-  | { kind: 'answering'; text: string; ready: boolean }
+  | { kind: 'answering'; text: string; ready: boolean; reasoning?: string }
   | { kind: 'graded'; result: Attempt }
   | { kind: 'results'; run: Run }
   | { kind: 'error'; message: string }
 
 const preparing: Phase = { kind: 'loading', progress: { fraction: 0, text: 'Checking WebGPU…' } }
+
+// Only R1's explicitly delimited model output belongs in the reasoning panel.
+// A partial closing tag can straddle two chunks. The grader reads the final
+// answer separately using visibleOutput, even when the model runs out of tokens.
+function reasoningText(output: string) {
+  if (!output.startsWith('<think>')) return ''
+  const [body, answer] = output.slice('<think>'.length).split('</think>', 2)
+  const marker = body.lastIndexOf('<')
+  const partial = answer === undefined && marker >= 0 && '</think>'.startsWith(body.slice(marker))
+  return (partial ? body.slice(0, marker) : body).replaceAll('<think>', '').trim()
+}
+
 function scriptedReply({ demo: { explanation, answer } }: TestCase) {
   return explanation ? explanation + '\nAnswer: ' + answer : answer
 }
@@ -48,7 +61,8 @@ export function createSession(
 
   function record(test: TestCase, output: string, performance: Attempt['performance']) {
     if (stopped) return
-    const result = { test, ...grade(test, output), performance }
+    const reasoning = model?.provider === 'deepseek' ? reasoningText(output) : ''
+    const result = { test, ...grade(test, output), performance, ...(reasoning && { reasoning }) }
     attempts.push(result)
     if (attempts.length === questions.length) {
       engine?.dispose()
@@ -69,7 +83,17 @@ export function createSession(
     let output = ''
     let performance: Attempt['performance'] = null
     let ready = false
-    const show = (text: string) => update({ kind: 'answering', text, ready })
+    const isR1 = model?.provider === 'deepseek'
+    // Pace R1's reasoning and final response on one timeline. Other models
+    // strip any reasoning tags before their output enters playback.
+    const forPlayback = (raw: string) => isR1 ? raw : visibleOutput(raw)
+    let shown = ''
+    const show = (chunk: string) => {
+      shown = chunk
+      const reasoning = isR1 ? reasoningText(chunk) : ''
+      const text = isR1 ? visibleOutput(chunk) : chunk
+      update({ kind: 'answering', text, ready, ...(reasoning && { reasoning }) })
+    }
     const current = createPlayback(show, () => record(test, output, performance))
     playback = current
     current.pause(paused)
@@ -77,7 +101,7 @@ export function createSession(
     show('')
     try {
       if (engine) {
-        const response = await engine.generate(buildPrompt(test), text => current.push(visibleOutput(text)))
+        const response = await engine.generate(buildPrompt(test), text => current.push(forPlayback(text)))
         if (stopped) return
         output = response.output
         performance = { tokens: response.tokens, seconds: response.seconds }
@@ -85,8 +109,8 @@ export function createSession(
         output = scriptedReply(test)
       }
       ready = true
-      if (phase.kind === 'answering') show(phase.text)
-      current.finish(visibleOutput(output))
+      if (phase.kind === 'answering') show(shown)
+      current.finish(forPlayback(output))
     } catch (error) {
       fail(error)
     }

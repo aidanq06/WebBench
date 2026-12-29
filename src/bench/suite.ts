@@ -161,6 +161,13 @@ export function buildPrompt(test: TestCase): string {
   return [test.context, test.question, instruction].join('\n')
 }
 
+export function answerFormat(test: TestCase) {
+  const label = finalLine[test.id]
+  return label
+    ? 'Give the ' + label + ' alone or put it on a final line starting with “Answer:”.'
+    : 'Return only the requested answer in the specified format.'
+}
+
 // Call with the accumulated response, including while it streams. A partial
 // or truncated thought block never becomes a visible answer.
 export function visibleOutput(raw: string): string {

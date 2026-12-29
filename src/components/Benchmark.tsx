@@ -119,6 +119,7 @@ export function Benchmark({ request, history, modalOpen, home, sample, save, fin
 
   const { index, grades } = view
   const test = selection[index]
+  const thinking = model?.provider === 'deepseek' && phase.kind === 'answering' && !phase.text
   return (
     <div className="report live">
       <div className="row">
@@ -132,8 +133,9 @@ export function Benchmark({ request, history, modalOpen, home, sample, save, fin
           className={i < grades.length ? (grades[i] ? 'pass' : 'miss') : index === i ? 'here' : ''} />)}
       </div>
       <div className="question" key={test.id}>
-        <Question test={test} result={result} model={model}>
-          {phase.kind === 'answering' && <p className="stream">{phase.text}<span className="cursor" /></p>}
+        <Question test={test} result={result} model={model} thinking={thinking}
+          reasoning={phase.kind === 'answering' ? phase.reasoning : result?.reasoning}>
+          {phase.kind === 'answering' && !thinking && <p className="stream">{phase.text}<span className="cursor" /></p>}
         </Question>
       </div>
       <div className="row controls">

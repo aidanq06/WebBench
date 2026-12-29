@@ -30,7 +30,8 @@ function restore(record: ReturnType<typeof serialize>): LocalRun | null {
     if (item.variant !== undefined && (!Number.isInteger(item.variant) || item.variant < 1 || item.variant > perTest)) return null
     const test = item.variant === undefined ? skill : question(skill, item.variant)
     const { answer, correct, explanation, performance } = item
-    attempts.push({ test, answer, correct, explanation, performance })
+    const reasoning = model.provider === 'deepseek' && typeof item.reasoning === 'string' ? item.reasoning : ''
+    attempts.push({ test, answer, correct, explanation, performance, ...(reasoning && { reasoning }) })
   }
   return { model, attempts, completed: record.completed, version: record.version ?? 'webbench-v1' }
 }
