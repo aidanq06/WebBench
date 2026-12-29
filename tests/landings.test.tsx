@@ -28,7 +28,7 @@ describe('home layouts', () => {
     expect(html).not.toContain(tests[4].expected)
   })
 
-  it.each(['proof', 'proof-list'] as const)('distinguishes partial and empty groups in %s', key => {
+  it.each(['proof', 'proof-list', 'proof-preview'] as const)('distinguishes partial and empty groups in %s', key => {
     const Proof = layouts[key].Component
     const html = renderToStaticMarkup(<Proof {...props} />)
     expect(html.match(/aria-pressed="mixed"/g)).toHaveLength(1)
@@ -42,6 +42,16 @@ describe('home layouts', () => {
     expect(boxes).toHaveLength(tests.length)
     for (const test of tests) expect(html).toContain(test.name)
     expect(boxes.filter(box => box.includes('disabled'))).toEqual([expect.stringContaining('checked')])
+  })
+
+  it('previews the selected question without grading in Proof Preview', () => {
+    const Preview = layouts['proof-preview'].Component
+    const html = renderToStaticMarkup(<Preview {...props} />)
+    expect(html).toContain(tests[4].question)
+    expect(html).not.toContain(tests[0].question)
+    expect(html).toContain('evidence-art')
+    expect(html).not.toContain('ev-answer')
+    expect(html.match(/<button[^>]*aria-label="(Previous|Next) question"[^>]*disabled/g)).toHaveLength(2)
   })
 
   it.each(['gallery', 'atlas', 'deck'] as const)('highlights the selected model in %s', key => {

@@ -56,7 +56,7 @@ export function ProofSkill({ group, selection, selectTests, onPreview }: SkillPr
   return (
     <button aria-pressed={full ? true : count ? 'mixed' : false}
       disabled={full && count === selection.length} onClick={toggle}
-      onFocus={() => onPreview?.(group)} onPointerEnter={() => onPreview?.(group)}>
+      onFocus={() => onPreview?.(group)} onPointerMove={onPreview && (() => onPreview(group))}>
       <Sketch group={group} />
       {group}
       <span>{count} of {total}</span>

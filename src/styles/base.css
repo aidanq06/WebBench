@@ -117,7 +117,7 @@ img.qwen { filter: var(--qwen-filter, none); }
   button.round, button.plain, button.text-link, .layout-trigger { min-height: 44px; }
   button.round { width: 44px; }
 }
-@media (max-width: 540px) {
+@media (max-width: 600px) {
   .site-head { padding: 12px 10px 12px 18px; gap: 3px; }
   .brand { font-size: 17px; }
   .layout-trigger { font-size: 12px; gap: 3px; }
@@ -130,4 +130,9 @@ img.qwen { filter: var(--qwen-filter, none); }
 @media (max-width: 370px) {
   .site-head { padding-inline: 10px 4px; }
   .site-head nav > :is(.method-link, .board-link, .round) { width: 33px; }
+}
+@media (max-width: 350px) {
+  .brand { font-size: 16px; }
+  .layout-trigger { font-size: 11px; padding-inline: 1px; gap: 2px; }
+  .layout-trigger .lucide { width: 12px; }
 }

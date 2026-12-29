@@ -3,6 +3,7 @@ import type { LandingProps } from './controls'
 import { Gallery } from './Gallery'
 import { Proof } from './Proof'
 import { ProofList } from './ProofList'
+import { ProofPreview } from './ProofPreview'
 import { Sentence } from './Sentence'
 import { Letter } from './Letter'
 import { Composer } from './Composer'
@@ -15,6 +16,7 @@ export const layouts = {
   gallery: { label: 'Gallery', Component: Gallery },
   proof: { label: 'Proof', Component: Proof },
   'proof-list': { label: 'Proof List', Component: ProofList },
+  'proof-preview': { label: 'Proof Preview', Component: ProofPreview },
   sentence: { label: 'Sentence', Component: Sentence },
   letter: { label: 'Letter', Component: Letter },
   composer: { label: 'Composer', Component: Composer },
