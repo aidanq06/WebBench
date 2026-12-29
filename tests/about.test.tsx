@@ -15,11 +15,13 @@ it('links to About from setup and keeps the in-place guide during a run', () => 
   expect(run).toContain('aria-label="How it works"')
 })
 
-it('introduces the project and links directly to the creator’s portfolio', () => {
+it('tells the story behind WebBench and links directly to the creator’s portfolio', () => {
   const html = renderToStaticMarkup(<About />)
   expect(html).toContain('About WebBench')
   expect(html).toContain('WebGPU')
-  expect(html).toContain('I built WebBench')
+  expect(html).toContain('chatbot')
+  expect(html).toContain('reinforcement learning')
+  expect(html).toContain('benchmarking')
   expect(html.match(/href="[^"]+"/g)).toEqual(['href="https://aidanquach.dev/"'])
   expect(html).not.toContain('<button')
 })

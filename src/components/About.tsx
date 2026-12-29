@@ -16,8 +16,8 @@ export default function About() {
     <article className="about-page">
       <div>
         <h1 ref={heading} tabIndex={-1}>About WebBench</h1>
-        <p>WebBench uses WebGPU to run small language models in your browser so you can compare their speed and accuracy on your own computer.</p>
-        <p>I built WebBench to see how small a model could be and still handle everyday tasks. I wanted to watch it work through each question and check every grade myself.</p>
+        <p>I started WebBench to show off a chatbot with no message limit. With WebGPU, the model runs in your browser on your own computer, so you can chat as much as you like.</p>
+        <p>I first learned about benchmarking while working with a startup that builds reinforcement learning environments. That inspired me to build the benchmark you see here. You can give different models the same questions and compare their speed and accuracy.</p>
         <a href="https://aidanquach.dev/" target="_blank" rel="noopener noreferrer" aria-label="Aidan Quach’s portfolio">
           Aidan Quach <ArrowUpRight aria-hidden="true" />
         </a>
