@@ -19,11 +19,11 @@
   h1 { letter-spacing: -.041em; }
   .subtitle { margin-top: 9px; }
   .forms {
-    width: min(100%, 820px);
+    width: min(100%, 1160px);
     margin: 40px auto 44px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(10px, 2cqw, 25px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(10px, 1.2cqw, 20px);
   }
   .model-form {
     position: relative;
@@ -33,7 +33,7 @@
     align-items: center;
     gap: 17px;
     border-radius: 10px;
-    font-size: 15px;
+    font-size: clamp(13px, 1.32cqw, 15px);
     font-weight: 450;
   }
   .model-form input {
@@ -47,21 +47,21 @@
   .model-form:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 6px; }
   .model-form canvas { width: 100%; aspect-ratio: 1.06; height: auto; opacity: .62; }
   .model-form:is(:hover, :has(input:focus-visible), :has(input:checked)) canvas { opacity: 1; }
-  .caption { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .caption { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding-bottom: 6px; }
+  .caption .wb-mark { width: 1.08em; height: 1.08em; margin-right: 1px; }
   .caption span { color: var(--muted); }
-  .caption::before {
+  .caption::after {
     content: "";
-    margin-right: 3px;
-    width: 13px;
-    height: 13px;
-    border: 1px solid color-mix(in srgb, var(--muted) 55%, transparent);
-    border-radius: 50%;
-  }
-  .model-form:has(input:checked) .caption::before {
-    border-color: var(--ink);
+    position: absolute;
+    bottom: -3px;
+    left: calc(50% - 10px);
+    width: 20px;
+    height: 2px;
+    border-radius: 2px;
     background: var(--ink);
-    box-shadow: inset 0 0 0 3px var(--paper);
+    transform: scaleX(0);
   }
+  .model-form:has(input:checked) .caption::after { transform: scaleX(1); }
   .model-form:has(input:checked) .caption { font-weight: 550; }
   .model-form:has(input:checked) .caption span { color: var(--ink); }
   [data-action="models"] { display: none; }
@@ -100,7 +100,7 @@
   }
   .picker:hover:not(:disabled) { background: none; }
   .field { display: inline; margin-right: auto; color: var(--muted); font-weight: 400; font-size: 14px; }
-  .picker [data-icon="tune"], .picker [data-icon="cube"] { display: none; }
+  .picker [data-icon="tune"] { display: none; }
   .launch .primary { width: 100%; margin-top: 26px; }
   .disclosure { justify-content: center; margin-top: 14px; }
   .notebook { display: block; grid-column: 2; grid-row: 1 / 5; position: relative; }
@@ -133,6 +133,13 @@
   .round .icon { width: 16px; }
 }
 
+@container bench (max-width: 890px) {
+  .wb-app[data-design="gallery"] {
+    .forms { margin: 28px auto; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 600px; gap: 24px 12px; }
+    .model-form { font-size: 14px; gap: 7px; }
+    .model-form canvas { width: min(100%, 116px); }
+  }
+}
 @container bench (max-width: 720px) {
   .wb-app[data-design="notebook"] {
     .wb-home { padding-inline: 5.5%; column-gap: 7%; }
@@ -145,9 +152,6 @@
 @container bench (max-width: 621px) {
   .wb-app .wb-shell { min-height: var(--page-height, 790px); }
   .wb-app[data-design="gallery"] {
-    .forms { margin: 30px auto; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 392px; gap: 23px 12px; }
-    .model-form { font-size: 14px; gap: 7px; }
-    .model-form canvas { width: min(100%, 148px); }
     .launch { width: 100%; gap: 8px; flex-wrap: wrap; }
     .launch .primary { font-size: 14px; padding: 0 14px; gap: 7px; }
     .launch .picker { padding: 0 12px; font-size: 14px; }
@@ -168,6 +172,12 @@
     .page-turn { top: calc(100% + 12px); }
   }
 }
+@container bench (max-width: 470px) {
+  .wb-app[data-design="gallery"] {
+    .forms { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 350px; gap: 17px 10px; }
+    .model-form canvas { width: 94px; }
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .wb-app {
     .launch .primary .icon, .picker [data-icon="down"] { transition: transform .27s cubic-bezier(.17,.77,.19,1); }
@@ -176,7 +186,7 @@
     .model-form canvas { transition: opacity .32s ease, transform .46s cubic-bezier(.15,.84,.26,1); }
     .model-form:has(input:checked) canvas { transform: translateY(-3px) scale(1.05); }
     .model-form:hover canvas { transform: translateY(-4px) scale(1.06); }
-    .caption::before { transition: background .2s ease, box-shadow .2s ease; }
+    .caption::after { transition: transform .25s cubic-bezier(.18,.8,.2,1); }
     .wb-shade { animation: wb-soften .2s ease-out; }
   }
   @keyframes wb-soften { from { opacity: 0; } }

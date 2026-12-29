@@ -71,7 +71,7 @@ function paintForm(ctx, width, height, time, model, dark, pointer) {
         ctx.fill();
       }
     }
-  } else {
+  } else if (model === 3) {
     // A ruled ribbon. Vary the light along the fold as it rolls.
     ctx.rotate(-0.67 + 0.18 * x);
     const phase = 0.38 * sin(time * 0.53) + 0.4 * y;
@@ -88,6 +88,28 @@ function paintForm(ctx, width, height, time, model, dark, pointer) {
         const a = PI * t + phase;
         ctx.lineTo(52 * t + 7 * u * sin(a), 18 * sin(PI * t) + 32 * u * cos(a));
       }
+      ctx.stroke();
+    }
+  } else if (model === 4) {
+    // An inclined ring of elliptical cross sections with a rolling twist.
+    ctx.rotate(-0.64 + x * 0.2);
+    for (let i = 0; i < 80; i++) {
+      const a = turn * i / 80;
+      const b = 1.5 * a + 0.42 * time + y * 0.48;
+      ctx.globalAlpha = 0.65 + 0.32 * sin(a);
+      ctx.beginPath();
+      ctx.ellipse(40 * cos(a), 31 * sin(a), 24, 10, b, 0, turn);
+      ctx.stroke();
+    }
+  } else {
+    // A folded fan of rounded outlines.
+    ctx.rotate(0.27 * x + time * 0.08);
+    for (let i = 0; i < 42; i++) {
+      const a = turn * i / 42;
+      ctx.rotate(turn / 42);
+      const r = 15 + 9 * sin(3 * a + 0.53 * time + y);
+      ctx.beginPath();
+      ctx.roundRect(-r, -55, 2 * r, 54, 9);
       ctx.stroke();
     }
   }

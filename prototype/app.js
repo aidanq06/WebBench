@@ -15,7 +15,6 @@ function mountWebbench(root) {
   const modelName = index => models[index].name + ' ' + models[index].size;
   const countLabel = n => n + (n === 1 ? ' test' : ' tests');
   const glyphs = {
-    cube: 'M12 2 21 7v10l-9 5-9-5V7L12 2Zm0 20V12l9-5M3 7l9 5',
     tune: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
     down: 'm6 9 6 6 6-6',
     right: 'M4 12h16m-7-7 7 7-7 7',
@@ -57,6 +56,7 @@ function mountWebbench(root) {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThumbnail);
 
   function updateSetup() {
+    find('.wb-model-mark').innerHTML = webbenchMark(models[model].provider);
     find('.wb-model-name').textContent = modelName(model);
     find('.wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
     action('models').setAttribute('aria-label', 'Choose model, ' + modelName(model));
@@ -129,7 +129,7 @@ function mountWebbench(root) {
   }
 
   function showModels() {
-    const choices = models.map((item, n) => option('model', n, icon('cube') + modelName(n),
+    const choices = models.map((item, n) => option('model', n, webbenchMark(item.provider) + modelName(n),
       n === model ? icon('check') : '', n === model)).join('');
     sheet('Choose a model', choices +
       '<p class="note">The number in billions (B) describes model size. This preview uses scripted responses for every model.</p>');
@@ -159,7 +159,7 @@ function mountWebbench(root) {
   });
 
   function showHistory() {
-    const entries = history.map((item, n) => option('restore', n, modelName(item.model),
+    const entries = history.map((item, n) => option('restore', n, webbenchMark(models[item.model].provider) + modelName(item.model),
       '<span class="subtle">' + countLabel(item.selected.length) + '</span>' + icon('open')));
     sheet('Run history', entries.length ? entries.join('') + '<p class="note">Last five completed simulations, newest first.</p>'
       : '<p>Your completed sample runs will appear here.</p>');

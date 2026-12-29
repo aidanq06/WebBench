@@ -1,10 +1,12 @@
 // These are editorial examples. They are not measurements of the named models.
 function webbenchDemo(cases) {
   const models = [
-    { name: 'Qwen3', size: '1.7B', misses: ['scheduling', 'analysis', 'format'] },
-    { name: 'Qwen3', size: '4B', misses: ['instructions', 'pattern'] },
-    { name: 'Llama 3.2', size: '1B', misses: ['scheduling', 'code', 'ordering', 'pattern', 'tool'] },
-    { name: 'Llama 3.2', size: '3B', misses: ['ordering', 'analysis', 'memory'] },
+    { name: 'Qwen3', provider: 'qwen', size: '1.7B', misses: ['scheduling', 'analysis', 'format'] },
+    { name: 'Qwen3', provider: 'qwen', size: '4B', misses: ['instructions', 'pattern'] },
+    { name: 'Llama 3.2', provider: 'meta', size: '1B', misses: ['scheduling', 'code', 'ordering', 'pattern', 'tool'] },
+    { name: 'Llama 3.2', provider: 'meta', size: '3B', misses: ['ordering', 'analysis', 'memory'] },
+    { name: 'Gemma 3', provider: 'google', size: '1B', misses: ['analysis', 'tool', 'memory', 'instructions'] },
+    { name: 'Gemma 3', provider: 'google', size: '4B', misses: ['arithmetic', 'code', 'pattern'] },
   ];
   const groups = ['Reasoning', 'Language', 'Quantitative', 'Practical'];
 

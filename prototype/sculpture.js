@@ -1,13 +1,15 @@
 // Sample a tube around a closed curve. Each model has its own shape, with
-// the same point spacing and lighting across all four.
+// the same point spacing and lighting across the collection.
 function knotRenderer() {
   const tau = 2 * Math.PI;
   const { sin, cos } = Math;
   const curves = [
-    [2, 3, 0.87, 0.60, 0.53],
-    [2, 5, 0.66, 0.48, 0.54],
-    [1, 3, 0.49, 0.79, 0.73],
-    [1, 4, 0.43, 0.73, 0.57],
+    [2, 3, 0.87, 0.60, 0.53, 0.73],
+    [2, 5, 0.66, 0.48, 0.54, 1.25],
+    [1, 3, 0.49, 0.79, 0.73, 2.95],
+    [1, 4, 0.43, 0.73, 0.57, 4.65],
+    [1, 5, 0.66, 0.51, 0.48, 0.83],
+    [3, 4, 0.82, 0.41, 0.39, 1.81],
   ];
   let cachedIndex = -1;
   let points;
@@ -45,7 +47,7 @@ function knotRenderer() {
     }
     const phase = time * 0.38;
     const tilt = curves[model][4] + 0.14 * sin(phase) + pointer.y * 0.18;
-    const turn = [0.73, 1.25, 2.95, 4.65][model] + phase * 0.28 + pointer.x * 0.25;
+    const turn = curves[model][5] + phase * 0.28 + pointer.x * 0.25;
     const ca = cos(tilt), sa = sin(tilt), cb = cos(turn), sb = sin(turn);
     const scale = Math.min(width / 7.3, height / 6.85);
     const size = Math.max(0.95, scale / 27);

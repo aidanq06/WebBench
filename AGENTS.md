@@ -3,7 +3,8 @@
 ## Product direction
 
 - Keep Gallery as the default. Use the WebBench name in plain text without a logo.
-- Follow the restraint of OpenAI's consumer interfaces. Keep the palette neutral, use generous spacing, and reserve color for grading evidence. Use motion to clarify focus or a change in state and respect reduced motion.
+- Follow the restraint of OpenAI and Anthropic's consumer interfaces. Keep the palette grayscale with generous spacing. Reserve small accents for provider marks, grading evidence, and special events. Use motion to clarify focus or a change in state and respect reduced motion.
+- Give each landing page experiment its own layout and interaction. Keep the model, test selection, and run action easy to reach.
 - Keep the question, the model's explanation, and the grader's evidence visually distinct. Prefer a synthetic question with a clear diagram over a public question that needs a generic text layout.
 - For public examples, record the source and split. Keep training examples and simulated responses out of measured benchmark scores.
 

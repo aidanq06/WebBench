@@ -112,7 +112,7 @@ function webbenchLanding(root, models, tests) {
       label.className = 'model-form cursor-interaction';
       label.innerHTML = '<input type="radio" class="cursor-interaction" name="' + root.id + '-model" value="' + index + '">' +
         '<canvas aria-hidden="true"></canvas><span class="caption">' +
-        item.name + ' <span>' + item.size + '</span></span>';
+        webbenchMark(item.provider) + item.name + ' <span>' + item.size + '</span></span>';
       find('.forms').append(label);
       return [label.querySelector('canvas'), paintForm, index];
     });
