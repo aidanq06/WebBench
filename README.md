@@ -25,7 +25,9 @@ Press **Enter** to send or **Shift + Enter** for a new line. The suggestions fil
 
 There’s no message quota. Each response uses the latest complete exchanges that fit the local 4,096-token context window, reserving up to 1,536 tokens for the reply. The full transcript stays visible. Stopped replies, failures and reasoning are excluded from future prompts. Chat activity never enters benchmark history or scores.
 
-Use the pencil beside **Free chat** for a new conversation. Open the **Free chat** menu to revisit or delete chats. WebBench uses this tab’s session storage, so a refresh keeps your conversations and closing the tab normally clears them. When browser storage is full or blocked, copy important replies before leaving chat.
+Use **New chat** in the sidebar to start fresh. Search prompts and replies, select a conversation to reopen it, or use its trash icon to delete it. On phones, open the sidebar with the menu button in the upper left.
+
+WebBench uses this tab’s session storage, so a refresh keeps your conversations and closing the tab normally clears them. When browser storage is full or blocked, copy important replies before leaving chat.
 
 ## Explore the question bank
 

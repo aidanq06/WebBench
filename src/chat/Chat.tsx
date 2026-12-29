@@ -1,7 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowDown, ArrowUp, Check, ChevronDown, CodeXml, Feather, Lightbulb, LockKeyhole, Orbit, Pencil, RotateCcw, Shuffle, Square, SquarePen, Trash2, X } from 'lucide-react'
-import { Dialog } from '../components/Dialog'
-import { SectionHeader } from '../components/Header'
+import { ArrowDown, ArrowUp, ChevronDown, CodeXml, Feather, Lightbulb, LockKeyhole, Orbit, Pencil, RotateCcw, Shuffle, Square, X } from 'lucide-react'
+import { ChatLayout } from './ChatLayout'
 import { ModelName, sizeText } from '../components/ModelName'
 import { Reasoning } from '../components/Report'
 import { ChooseModel } from '../components/SetupDialogs'
@@ -32,38 +31,6 @@ type Props = { model: Model; selectModel: (model: Model) => void; back: () => vo
 
 function author(turn: Turn) {
   return models.find(item => item.id === turn.modelId)!
-}
-
-function Chats({ threads, current, choose, remove, close }: {
-  threads: Thread[]; current: number | null; choose: (thread: Thread) => void; remove: (id: number) => void; close: () => void
-}) {
-  const [deleting, setDeleting] = useState<number>()
-  return (
-    <Dialog title="Your chats" close={close}>
-      {threads.length === 0 && <p>Start a conversation and it will appear here.</p>}
-      {threads.map(thread => {
-        const title = thread.turns[0].prompt
-        const last = thread.turns.at(-1)!
-        return (
-          <div className="chat-saved" key={thread.id}>
-            {deleting === thread.id ? <>
-              <span>Delete this chat?</span>
-              <button className="plain" onClick={() => setDeleting(undefined)}>Cancel</button>
-              <button className="plain" onClick={() => remove(thread.id)}>Delete</button>
-            </> : <>
-              <button className="option" aria-pressed={thread.id === current} onClick={() => choose(thread)}>
-                <span><span>{title}</span><small>{author(last).name} · {new Date(thread.updated).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</small></span>
-                {thread.id === current && <Check />}
-              </button>
-              <button className="round" aria-label={'Delete chat, ' + title.slice(0, 50)}
-                title="Delete chat" onClick={() => setDeleting(thread.id)}><Trash2 /></button>
-            </>}
-          </div>
-        )
-      })}
-      <p className="note">Chats stay in this browser tab and are separate from your benchmark history.</p>
-    </Dialog>
-  )
 }
 
 const Exchange = memo(function Exchange({ turn, live = false, progress, retry, edit }: {
@@ -113,7 +80,7 @@ export default function Chat({ model, selectModel, back }: Props) {
   const { active, progress, current, threads } = state
   const turns = priorTurns(state)
   const empty = !turns.length && !active
-  const [panel, setPanel] = useState<'history' | 'model'>()
+  const [choosing, setChoosing] = useState(false)
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState(false)
   const [idea, setIdea] = useState(0)
@@ -177,30 +144,23 @@ export default function Chat({ model, selectModel, back }: Props) {
       chat.release()
       selectModel(next)
     }
-    setPanel(undefined)
+    setChoosing(false)
   }
 
   function open(thread?: Thread) {
-    if (thread?.id === current) {
-      setPanel(undefined)
-      return
-    }
+    if (thread?.id === current) return
     chat.open(thread?.id ?? null)
     if (thread) changeModel(author(thread.turns.at(-1)!))
-    setPanel(undefined)
     compose('')
     bottom()
   }
 
   return (
-    <>
-      <SectionHeader back={back}>
-        <div className="chat-tools">
-          <button className="plain" title="Chat history" aria-label="Free chat, chat history" aria-haspopup="dialog"
-            onClick={() => setPanel('history')}>Free chat <ChevronDown /></button>
-          <button className="round" title="New chat" aria-label="New chat" onClick={() => open()}><SquarePen /></button>
-        </div>
-      </SectionHeader>
+    <ChatLayout back={back} threads={threads} current={current} pending={active?.prompt} choose={open}
+      remove={id => {
+        if (id === current) compose('')
+        chat.remove(id)
+      }}>
       <main className={'chat-page' + (empty ? ' chat-empty' : '')}>
         {empty ? (
           <h1 className="chat-welcome">What’s on your mind?</h1>
@@ -238,7 +198,7 @@ export default function Chat({ model, selectModel, back }: Props) {
                 }
               }} />
             <div className="chat-controls">
-              <button type="button" className="plain chat-model" onClick={() => setPanel('model')} disabled={!!active}
+              <button type="button" className="plain chat-model" onClick={() => setChoosing(true)} disabled={!!active}
                 aria-label={'Choose model, ' + model.name + ' ' + model.size} aria-haspopup="dialog">
                 <ModelName model={model} /><ChevronDown />
               </button>
@@ -267,11 +227,7 @@ export default function Chat({ model, selectModel, back }: Props) {
             : <><LockKeyhole /> Messages stay on this device</>}
         </div>
       </main>
-      {panel === 'model' && <ChooseModel model={model} select={changeModel} close={() => setPanel(undefined)} />}
-      {panel === 'history' && <Chats threads={threads} current={current} choose={open} remove={id => {
-        if (id === current) compose('')
-        chat.remove(id)
-      }} close={() => setPanel(undefined)} />}
-    </>
+      {choosing && <ChooseModel model={model} select={changeModel} close={() => setChoosing(false)} />}
+    </ChatLayout>
   )
 }

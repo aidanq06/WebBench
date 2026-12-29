@@ -59,8 +59,7 @@ function ThemeButton() {
 export function SectionHeader({ back, children }: { back: () => void; children?: ReactNode }) {
   return (
     <header className="site-head">
-      <button className="brand" onClick={back}>WebBench</button>
-      {children}
+      {children ?? <button className="brand" onClick={back}>WebBench</button>}
       <nav>
         <button className="plain section-back" onClick={back} aria-label="Benchmark"><ArrowLeft /><span>Benchmark</span></button>
         <ThemeButton />
