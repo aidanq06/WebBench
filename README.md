@@ -1,18 +1,20 @@
 # WebBench
 
-WebBench is a proposed browser benchmark for small language models. Pick a model, run it locally with WebGPU, and watch it answer questions on your own computer.
+WebBench is an interactive prototype for exploring how small language models handle everyday problems. The goal is to run each model locally in the browser with WebGPU.
 
-The project is in design. There is no runnable benchmark yet.
+## Try the preview
 
-## The experience
+Open [prototype/index.html](prototype/index.html) in a modern browser. No server or package installation is required.
 
-Show one task at a time. Keep the prompt, the model's output, and the evidence for its grade easy to inspect. A first-time visitor should be able to tell why an answer passed or failed without knowing how a language model works.
+Choose a model and press **Run benchmark**. The default run includes all twelve examples across reasoning, language, quantitative skills, and practical tasks. Open **All 12 tests** to choose a subset. Pause a run to inspect a diagram, or select a completed test in the results to review the explanation and grade.
 
-## Proposed first experiment
+The preview uses scripted reasoning summaries and answers. Each grade compares a sample answer with a fixed reference. The preview downloads no model weights, performs no inference, and provides no measurements of real models or hardware.
 
-Give two models the same pair of calendars as text. Ask each for the earliest shared 30-minute opening. Compute the answer in code and draw each proposed meeting on the calendar. If it conflicts with another event, highlight the overlap.
+Run the example checks with `node --test tests/demo.test.cjs`.
 
-Use this experiment to check three things before expanding the benchmark.
+## First live experiment
+
+Give two models the same pair of calendars as text. Ask each for the earliest shared 30-minute opening. Compute the answer in code and draw each proposed meeting on the calendar. Use the results to answer three questions.
 
 - Can the smallest model understand the prompt across several phrasings?
 - Can the grader accept equivalent times and flag ambiguous answers?

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WebBench · Interactive preview</title>
+  <style>body { margin: 0 } #webbench { --page-height: 100svh }</style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="webbench" aria-label="WebBench preview">
+  <div class="wb-shell">
+    <header>
+      <button class="brand" data-action="home" aria-label="WebBench home">
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M2 9v5m4-9v14m4-11v15m4-12v7m4-10v15m4-18v14m4-10v5"/>
+        </svg>WebBench
+      </button>
+      <nav aria-label="Preview">
+        <button class="plain" data-action="about">How it works</button>
+        <button class="round" data-action="history" aria-label="Run history" data-icon="history"></button>
+        <button class="round" data-action="theme" aria-label="Change theme" data-icon="theme"></button>
+      </nav>
+    </header>
+    <section class="wb-home" aria-label="Start a benchmark">
+      <canvas class="sculpture" aria-hidden="true"></canvas>
+      <h1>Benchmark local AI</h1>
+      <p class="subtitle">Watch a model reason through each test in your browser.</p>
+      <div class="launch">
+        <button class="picker" data-action="models" aria-haspopup="dialog">
+          <span data-icon="cube"></span><span id="wb-model-name"></span><span data-icon="down"></span>
+        </button>
+        <div class="divider"></div>
+        <button class="picker" data-action="tests" aria-haspopup="dialog">
+          <span data-icon="tune"></span><span id="wb-test-count"></span><span data-icon="down"></span>
+        </button>
+        <button class="primary" data-action="start">Run benchmark <span data-icon="right"></span></button>
+      </div>
+      <p class="disclosure"><span data-icon="flask"></span>Simulated preview <span>·</span> No download required</p>
+    </section>
+    <section class="wb-run" hidden aria-label="Benchmark run">
+      <div class="row run-top">
+        <button class="test-name" data-action="list"><span id="wb-name"></span><span data-icon="down"></span></button>
+        <span class="subtle" id="wb-position"></span>
+      </div>
+      <div class="steps" aria-hidden="true"></div>
+      <div class="problem">
+        <div>
+          <h2 id="wb-question"></h2>
+          <p id="wb-context"></p>
+        </div>
+        <div class="evidence" aria-hidden="true"></div>
+      </div>
+      <div class="response">
+        <div class="row">
+          <span class="byline"><span data-icon="cube"></span><span id="wb-who"></span></span>
+          <span class="subtle">Simulated output</span>
+        </div>
+        <button class="trace-label" data-action="trace" aria-expanded="true" aria-controls="wb-inference">
+          <span data-icon="spark"></span><span>Reasoning summary</span><span data-icon="down"></span>
+        </button>
+        <div id="wb-inference"></div>
+        <div class="answer" aria-live="polite"></div>
+      </div>
+      <div class="row controls">
+        <button class="plain" data-action="leave"><span data-icon="back"></span><span>End run</span></button>
+        <div class="inline">
+          <button class="plain" data-action="pause"></button>
+          <button class="primary" data-action="next"></button>
+        </div>
+      </div>
+    </section>
+    <section class="wb-results" hidden aria-label="Run results">
+      <div class="row">
+        <span class="byline"><span data-icon="cube"></span><span id="wb-finished"></span></span>
+        <span class="subtle">Simulated results</span>
+      </div>
+      <h2 id="wb-total"></h2>
+      <div id="wb-scores"></div>
+      <div class="row controls">
+        <button data-action="home" class="plain"><span data-icon="back"></span>Change setup</button>
+        <button data-action="start" class="primary">Run again <span data-icon="refresh"></span></button>
+      </div>
+    </section>
+  </div>
+  <div class="wb-shade" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="wb-dialog-title">
+      <div class="row">
+        <h2 id="wb-dialog-title"></h2>
+        <button class="round" data-action="close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="wb-dialog-body"></div>
+    </section>
+  </div>
+</div>
+<script src="cases.js"></script>
+<script src="demo.js"></script>
+<script src="sculpture.js"></script>
+<script src="evidence.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
