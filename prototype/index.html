@@ -7,6 +7,7 @@
   <title>WebBench · Interactive preview</title>
   <style>body { margin: 0 } #webbench { --page-height: 100svh }</style>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="landings.css">
 </head>
 <body>
 <div id="webbench" class="wb-app" aria-label="WebBench preview">
@@ -21,19 +22,40 @@
     </header>
     <section class="wb-home" aria-label="Start a benchmark">
       <canvas class="sculpture" aria-hidden="true"></canvas>
+      <canvas class="landscape" aria-hidden="true"></canvas>
       <h1>Benchmark local AI</h1>
       <p class="subtitle">Watch a model reason through each test in your browser.</p>
+      <div class="forms" role="group" aria-label="Choose a model"></div>
       <div class="launch">
+        <span class="sentence">See how</span>
         <button class="picker" data-action="models" aria-haspopup="dialog">
+          <span class="field">Model</span>
           <span data-icon="cube"></span><span class="wb-model-name"></span><span data-icon="down"></span>
         </button>
         <div class="divider"></div>
+        <span class="sentence">handles</span>
         <button class="picker" data-action="tests" aria-haspopup="dialog">
+          <span class="field">Benchmarks</span>
           <span data-icon="tune"></span><span class="wb-test-count"></span><span data-icon="down"></span>
         </button>
         <button class="primary" data-action="start">Run benchmark <span data-icon="right"></span></button>
       </div>
       <p class="disclosure"><span data-icon="flask"></span>Simulated preview <span>·</span> No download required</p>
+      <aside class="notebook" aria-label="Question preview">
+        <div class="deck">
+          <article aria-live="polite">
+            <div class="folio"><span class="topic"></span><span class="ordinal"></span></div>
+            <div class="figure" aria-hidden="true"></div>
+            <h3></h3>
+            <p></p>
+          </article>
+        </div>
+        <div class="page-turn">
+          <button class="round" data-action="earlier" aria-label="Previous question" data-icon="back"></button>
+          Sample questions
+          <button class="round" data-action="later" aria-label="Next question" data-icon="right"></button>
+        </div>
+      </aside>
     </section>
     <section class="wb-run" hidden aria-label="Benchmark run">
       <div class="row run-top">
@@ -93,6 +115,9 @@
 <script src="cases.js"></script>
 <script src="demo.js"></script>
 <script src="sculpture.js"></script>
+<script src="forms.js"></script>
+<script src="horizon.js"></script>
+<script src="landing.js"></script>
 <script src="evidence.js"></script>
 <script src="app.js"></script>
 </body>

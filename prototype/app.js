@@ -1,3 +1,5 @@
+const previewSetups = { ...window.openai?.widgetState?.privateContent?.designs };
+
 function mountWebbench(root) {
   const find = selector => root.querySelector(selector);
   const action = name => find('[data-action="' + name + '"]');
@@ -8,7 +10,8 @@ function mountWebbench(root) {
   const tests = webbenchCases();
   const all = tests.map(test => test.id);
   const { models, groups, createRun } = webbenchDemo(tests);
-  const draw = webbenchSculpture(find('canvas'));
+  const layout = root.dataset.design;
+  const landing = webbenchLanding(root, models, tests);
   const modelName = index => models[index].name + ' ' + models[index].size;
   const countLabel = n => n + (n === 1 ? ' test' : ' tests');
   const glyphs = {
@@ -50,17 +53,19 @@ function mountWebbench(root) {
 
   function updateSetup() {
     find('.wb-model-name').textContent = modelName(model);
-    find('.wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
+    const allLabel = layout === 'horizon' ? 'all ' : 'All ';
+    find('.wb-test-count').textContent = (selected.length === all.length ? allLabel : '') + countLabel(selected.length);
     action('models').setAttribute('aria-label', 'Choose model, ' + modelName(model));
     action('tests').setAttribute('aria-label', 'Choose benchmarks, ' + countLabel(selected.length) + ' selected');
     root.style.colorScheme = theme;
-    draw(model);
+    landing.update(model, selected);
   }
 
   function save() {
+    previewSetups[layout] = { model, selected, history, theme };
     window.openai?.setWidgetState?.({
-      modelContent: { model: modelName(model), benchmarks: selected },
-      privateContent: { model, selected, history, theme },
+      modelContent: { model: modelName(model), benchmarks: selected, design: layout },
+      privateContent: { designs: previewSetups },
     })?.catch(() => {});
   }
 
@@ -70,21 +75,29 @@ function mountWebbench(root) {
   }
 
   function restore(state) {
-    const data = state?.privateContent;
+    const data = state?.privateContent?.designs?.[layout];
     if (validSetup(data)) {
       model = data.model;
       selected = Array.from(new Set(data.selected));
       history = Array.isArray(data.history) ? data.history.filter(validSetup).slice(0, 5) : [];
       theme = ['light', 'dark'].includes(data.theme) ? data.theme : '';
     }
+    if (data) previewSetups[layout] = data;
     updateSetup();
   }
 
   function show(name) {
     clearInterval(interval);
+    const previous = page;
     page = name;
     for (const id of ['home', 'run', 'results']) find('.wb-' + id).hidden = id !== name;
     if (name === 'home') updateSetup();
+    if (name !== previous && !reduceMotion.matches) {
+      find('.wb-' + name).animate([
+        { opacity: 0, transform: 'translateY(8px)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 320, easing: 'cubic-bezier(.15,.72,.17,1)' });
+    }
   }
 
   function closeSheet() {
@@ -151,6 +164,11 @@ function mountWebbench(root) {
       '<p><strong>Choose a model.</strong> The full WebBench experience would run the model locally in your browser using WebGPU. This preview downloads no weights.</p>' +
       '<p><strong>Watch each test.</strong> The reasoning summaries, answers and playback speed here are scripted examples. A live run can show only what the model outputs.</p>' +
       '<p><strong>Inspect the grade.</strong> Each final answer is checked against a known answer. The explanation earns no points. These examples show how grading works and cannot establish model performance.</p>');
+    if (root.id === 'webbench') {
+      body.insertAdjacentHTML('beforeend', '<div class="note designs"><p>Landing page designs</p>' +
+        ['Horizon', 'Gallery', 'Notebook', 'Knot'].map(name =>
+          '<a href="#' + name.toLowerCase() + '">' + name + '</a>').join('') + '</div>');
+    }
   }
 
   function status(result) {
@@ -203,7 +221,7 @@ function mountWebbench(root) {
     const words = item.reasoning.split(' ');
     const duration = words.length * 145 + 570;
     interval = setInterval(() => {
-      if (paused || !shade.hidden || document.hidden) return;
+      if (paused || !shade.hidden || document.hidden || !root.clientWidth) return;
       elapsed += 50;
       if (graded) {
         if (elapsed >= 4200) advance();
@@ -227,6 +245,10 @@ function mountWebbench(root) {
     find('.answer').innerHTML = '<div class="row"><strong></strong>' + status(item) + '</div><p></p>';
     find('.answer strong').textContent = item.answer;
     find('.answer p').textContent = item.proof + (item.correct ? '' : ' Expected ' + item.test.expected + '.');
+    if (!reduceMotion.matches) {
+      find('.answer').animate([{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+        { duration: 260, easing: 'ease-out' });
+    }
     controls();
   }
 
@@ -273,6 +295,8 @@ function mountWebbench(root) {
       save();
     },
     close: closeSheet,
+    earlier: () => landing.turn(-1),
+    later: () => landing.turn(1),
     model(n) {
       model = n;
       closeSheet();
@@ -333,16 +357,25 @@ function mountWebbench(root) {
   });
 
   if (globalThis.Tweak) {
-    const design = { title: 48, sculpture: 222, corner: 36 };
+    const defaults = { horizon: 62, gallery: 43, notebook: 46, knot: 48 };
+    const design = { title: defaults[layout], sculpture: 222, corner: 36 };
     const tweaks = new Tweak({ container: root, onChange() {
       root.style.setProperty('--hero', design.title + 'px');
       root.style.setProperty('--art-height', design.sculpture + 'px');
       root.style.setProperty('--rounding', design.corner + 'px');
     } });
-    tweaks.addSlider(design, 'title', { label: 'Headline size', min: 34, max: 58, unit: 'px' });
-    tweaks.addSlider(design, 'sculpture', { label: 'Sculpture height', min: 120, max: 255, unit: 'px' });
+    tweaks.addSlider(design, 'title', { label: 'Headline size', min: 34, max: 70, unit: 'px' });
+    if (layout === 'knot') tweaks.addSlider(design, 'sculpture', { label: 'Sculpture height', min: 120, max: 255, unit: 'px' });
     tweaks.addSlider(design, 'corner', { label: 'Control corners', min: 10, max: 36, unit: 'px' });
   }
 }
 
-mountWebbench(document.getElementById('webbench'));
+const standalone = document.getElementById('webbench');
+if (standalone) {
+  const design = location.hash.slice(1);
+  standalone.dataset.design = ['gallery', 'notebook', 'knot'].includes(design) ? design : 'horizon';
+  mountWebbench(standalone);
+  window.addEventListener('hashchange', () => location.reload());
+} else {
+  document.getElementById('wb-landing-studies').querySelectorAll('.wb-app').forEach(mountWebbench);
+}
