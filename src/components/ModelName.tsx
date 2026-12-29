@@ -29,6 +29,10 @@ export function recommended(model: Model) {
   return model.id === defaultModel.id
 }
 
+export function modelDescription(model: Model) {
+  return `${model.name} ${model.size}, ${sizeText(model.downloadMB)} download${recommended(model) ? ', Recommended' : ''}`
+}
+
 export function ModelChoice({ model }: { model: Model }) {
   return (
     <span className="model-choice">

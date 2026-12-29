@@ -1,0 +1,50 @@
+.studio-families {
+  container-type: inline-size;
+  text-align: left;
+  white-space: nowrap;
+}
+.family-row, .family-name, .family-row label, .family-summary, .family-summary span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.family-row { min-height: clamp(56px, 7.5svh, 66px); }
+.family-name { margin-right: auto; gap: 12px; font-weight: 475; }
+.family-name img { width: 19px; height: 19px; }
+.family-row label { position: relative; cursor: pointer; min-height: 44px; }
+.family-row input { position: absolute; opacity: 0; pointer-events: none; }
+.family-size {
+  width: clamp(58px, 17cqi, 68px);
+  line-height: 32px;
+  border-radius: 24px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 475;
+  background: var(--soft);
+  transition: background .18s, color .18s, transform .2s var(--ease);
+}
+.family-row label:hover .family-size { background: var(--line); }
+.family-row label:active .family-size { transform: scale(.95); }
+.family-row input:checked + .family-size { color: var(--paper); background: var(--ink); }
+.family-row input:focus-visible + .family-size { outline: 2px solid var(--ink); outline-offset: 3px; }
+.family-summary {
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.family-summary span:first-child { color: var(--ink); font-weight: 475; }
+.family-summary .lucide { width: 15px; height: 15px; }
+@container (max-width: 340px) {
+  .family-row, .family-row label, .family-summary span { gap: 6px; }
+  .family-name { gap: 8px; font-size: 14px; }
+  .family-row .recommended { padding: 3px 6px; font-size: 10px; }
+  .family-size { width: 17cqi; font-size: 12px; }
+  .family-summary { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .family-row { min-height: 46px; }
+  .family-summary { margin-top: 6px; padding-top: 10px; }
+}

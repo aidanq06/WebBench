@@ -1,0 +1,30 @@
+.focus-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 332px);
+  margin: 0 auto 6px;
+}
+.focus-stage .sculpture { width: min(65%, 27svh, 222px); animation: appear .36s var(--ease); }
+.focus-stage .round { width: 44px; min-height: 44px; color: var(--muted); }
+.focus-stage .round:hover { color: var(--ink); }
+.focus-stage .lucide { width: 21px; height: 21px; }
+.studio-focus .picker { font-size: 22px; letter-spacing: -.04em; font-weight: 510; }
+.studio-focus .picker .lucide { color: var(--muted); }
+.studio-focus .model-name img { margin-right: .2em; }
+.focus-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 4px;
+  min-height: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .focus-stage { width: min(100%, 284px); margin-bottom: 0; }
+  .focus-stage .sculpture { width: min(19svh, 156px); }
+  .studio-focus .picker { font-size: 19px; }
+  .focus-info { margin-top: 0; font-size: 12px; }
+}

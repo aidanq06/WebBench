@@ -1,0 +1,56 @@
+.studio-quiet {
+  width: min(100%, 376px);
+  justify-self: center;
+  container-type: inline-size;
+}
+.studio-quiet label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: clamp(44px, 6.8svh, 55px);
+  padding-inline: 14px;
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 450;
+  cursor: pointer;
+  transition: background .2s;
+}
+.studio-quiet input { position: absolute; opacity: 0; pointer-events: none; }
+.studio-quiet label:has(:focus-visible) { outline: 2px solid var(--ink); }
+.studio-quiet .model-name img { margin-right: .5em; }
+.studio-quiet .model-name { transition: filter .22s; }
+.studio-quiet label:not(:hover) input:not(:checked) + .model-choice .model-name { filter: grayscale(1); }
+.studio-quiet input:checked + .model-choice { font-weight: 550; }
+.quiet-size {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.studio-quiet .lucide { opacity: 0; transform: scale(.65); transition: opacity .18s, transform .28s var(--ease); }
+.studio-quiet :checked ~ .quiet-size, .studio-quiet :checked ~ .lucide { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .studio-quiet label:hover { background: var(--soft); }
+  .studio-quiet label:hover .quiet-size { opacity: 1; }
+}
+@container (max-width: 350px) {
+  .studio-quiet label { padding-inline: 7px; gap: 6px; font-size: 14px; }
+  .studio-quiet .model-choice { column-gap: 6px; }
+  .studio-quiet .recommended { padding-inline: 6px; font-size: 10px; }
+  .quiet-size { font-size: 12px; }
+}
+@media (max-width: 760px) {
+  .studio-quiet label { min-height: 44px; }
+}
+@media (max-width: 760px) and (min-height: 771px) and (max-height: 920px) {
+  .proof-studio:has(.studio-quiet) .skills { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .proof-studio:has(.studio-quiet) .skills button { font-size: clamp(11px, 3.2vw, 14px); }
+  .proof-studio:has(.studio-quiet) .skills span { font-size: 11px; gap: 4px; }
+}
+@media (max-width: 760px) and (max-height: 670px) {
+  .studio-quiet label { min-height: 40px; }
+}

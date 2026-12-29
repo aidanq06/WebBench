@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, Moon, PanelsTopLeft, Sun } from 'lucide-react'
-import { layouts, showLayoutMenu, type Layout } from '../landings'
+import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
 
 type Props = {
   home: boolean
@@ -15,21 +15,27 @@ type Props = {
 function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) {
   const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  const label = (Object.hasOwn(studioSelectors, layout) ? 'Studio · ' : '') + layouts[layout].label
+  function option(key: Layout) {
+    return (
+      <button key={key} className="option" aria-pressed={key === layout} onClick={() => {
+        setLayout(key)
+        menu.current?.hidePopover()
+      }}>{layouts[key].label}{key === layout && <Check />}</button>
+    )
+  }
   return (
     <>
       <button className="layout-trigger" popoverTarget="layouts" aria-expanded={open}
-        aria-label={'Home layout, ' + layouts[layout].label}>
-        <PanelsTopLeft /><span>{layouts[layout].label}</span><ChevronDown />
+        aria-label={'Home layout, ' + label}>
+        <PanelsTopLeft /><span>{label}</span><ChevronDown />
       </button>
       <div className="layout-menu" popover="auto" id="layouts" ref={menu}
         onToggle={e => setOpen(e.newState === 'open')}>
-        <span>Home layout</span>
-        {(Object.keys(layouts) as Layout[]).map(key => (
-          <button key={key} className="option" aria-pressed={key === layout} onClick={() => {
-            setLayout(key)
-            menu.current?.hidePopover()
-          }}>{layouts[key].label}{key === layout && <Check />}</button>
-        ))}
+        <span>Proof Studio selectors</span>
+        <div className="layout-selectors">{(Object.keys(studioSelectors) as Layout[]).map(option)}</div>
+        <span>Home layouts</span>
+        {(Object.keys(layouts) as Layout[]).filter(key => !Object.hasOwn(studioSelectors, key)).map(option)}
       </div>
     </>
   )

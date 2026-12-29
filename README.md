@@ -33,6 +33,17 @@ The [time estimate](src/bench/estimate.ts) includes response playback, grading a
 
 Use the menu beside **WebBench**. Switching layouts preserves the model and test selection. To share a layout, copy its URL.
 
+The **Proof Studio selectors** section in that menu changes just the model picker. Choose [Proof Studio](http://localhost:5173/?layout=proof-studio) under **Home layouts** to restore the original download comparison.
+
+| Selector | Interaction |
+| --- | --- |
+| [Quiet](http://localhost:5173/?layout=studio-quiet) | Scan all seven models. Select or hover over a row to see its download size. |
+| [Families](http://localhost:5173/?layout=studio-families) | Pick a size beside each model family. Gemma includes the version alongside the parameter count. |
+| [Dial](http://localhost:5173/?layout=studio-dial) | Tap a nearby model, use the arrow keys or swipe vertically on the active row. |
+| [Focus](http://localhost:5173/?layout=studio-focus) | Step through the sculptures with the arrows or open the full list from the model name. |
+
+Each [selector](src/landings/studio) shares the [Proof Studio layout](src/landings/ProofStudio.tsx). Register a new picker with `studioWith` in [studioSelectors](src/landings/index.ts).
+
 | Layout | Try it locally | Edit the design |
 | --- | --- | --- |
 | Gallery | [Choose a sculpture](http://localhost:5173/?layout=gallery) | [Component](src/landings/Gallery.tsx) · [CSS](src/landings/gallery.css) |

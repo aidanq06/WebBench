@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
-import { defaultModel, ModelChoice } from '../src/components/ModelName'
-import { defaultLayout, layouts, resolveLayout, showLayoutMenu } from '../src/landings'
+import { defaultModel, ModelChoice, sizeText } from '../src/components/ModelName'
+import { defaultLayout, layouts, resolveLayout, showLayoutMenu, studioSelectors } from '../src/landings'
 import type { LandingProps } from '../src/landings/controls'
 
 const noop = () => {}
@@ -31,6 +31,43 @@ describe('home layouts', () => {
     expect(html).toContain('Try a sample without downloading')
     expect(html).toContain(props.model.name)
     expect(html).not.toContain(tests[4].expected)
+  })
+
+  it.each(Object.entries(studioSelectors))('opens %s with the chosen model and skills', (key, { Component }) => {
+    expect(resolveLayout(key, 'gallery')).toBe(key)
+    for (const model of models) {
+      const html = renderToStaticMarkup(<Component {...props} model={model} />)
+      expect(html).toContain('What should we test?')
+      expect(html).toContain('aria-pressed="mixed"')
+      expect(html).toContain(sizeText(model.downloadMB))
+      const selected = html.match(/<input[^>]*checked=""[^>]*>/g)
+      if (selected) {
+        expect(selected).toEqual([expect.stringContaining(model.id)])
+      } else {
+        expect(html).toContain(`Choose model, ${model.name} ${model.size}`)
+      }
+    }
+  })
+
+  it.each(['studio-quiet', 'studio-families', 'studio-dial'] as const)('labels all models and recommends only the smallest Qwen in %s', key => {
+    const Landing = layouts[key].Component
+    const html = renderToStaticMarkup(<Landing {...props} />)
+    const options = html.match(/<input type="radio"[^>]*>/g) ?? []
+    expect(options).toHaveLength(models.length)
+    expect(options.filter(option => option.includes('Recommended'))).toEqual([expect.stringContaining(defaultModel.id)])
+    for (const model of models) {
+      expect(options).toContainEqual(expect.stringContaining(`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download`))
+    }
+  })
+
+  it.each(['studio-focus', 'studio-dial'] as const)('keeps the badge with the current model in %s', key => {
+    const Landing = layouts[key].Component
+    for (const model of models) {
+      const html = renderToStaticMarkup(<Landing {...props} model={model} />)
+      expect(html.includes('class="recommended"')).toBe(model === defaultModel)
+      expect(html).toContain('Previous model')
+      expect(html).toContain('Next model')
+    }
   })
 
   it.each(['proof', 'proof-list', 'proof-preview', 'proof-studio'] as const)('distinguishes partial and empty groups in %s', key => {
@@ -68,7 +105,7 @@ describe('home layouts', () => {
     expect(html).not.toContain(planned.proof)
   })
 
-  it.each(['gallery', 'atlas', 'deck', 'proof-studio'] as const)('highlights the selected model in %s', key => {
+  it.each(['gallery', 'atlas', 'deck', 'proof-studio', 'studio-quiet', 'studio-families'] as const)('highlights the selected model in %s', key => {
     const Landing = layouts[key].Component
     const html = renderToStaticMarkup(<Landing {...props} />)
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)

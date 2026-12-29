@@ -1,0 +1,80 @@
+.studio-dial {
+  --step: clamp(44px, 6svh, 50px);
+  --space: 15px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+.studio-dial .round { color: var(--muted); }
+.studio-dial .round:hover { color: var(--ink); }
+.dial-track {
+  width: 100%;
+  height: calc(5 * var(--step) + 2 * var(--space));
+  display: grid;
+  place-items: center;
+  overflow: clip;
+}
+.dial-track label {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--step);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .4s var(--ease), opacity .26s;
+}
+.dial-track label[data-distance="2"] { opacity: .56; pointer-events: auto; }
+.dial-track label[data-distance="1"] { opacity: .77; pointer-events: auto; }
+.dial-track label:not([data-distance="0"]) .model-name span { color: inherit; }
+.dial-track label[data-distance="0"] {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: default;
+  touch-action: pan-x pinch-zoom;
+}
+.dial-track input { position: absolute; opacity: 0; pointer-events: none; }
+.dial-title {
+  display: flex;
+  border-radius: 9px;
+  font-size: clamp(23px, 2.65vw, 27px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+  transform: scale(.62);
+  transition: transform .4s var(--ease), filter .25s;
+  filter: grayscale(1);
+}
+.dial-track input:focus-visible + .dial-title { outline: 2px solid var(--ink); outline-offset: 5px; }
+.dial-track [data-distance="1"] .dial-title { transform: scale(.76); }
+.dial-track [data-distance="0"] .dial-title {
+  transform: translateY(calc(-1 * var(--space)));
+  filter: none;
+}
+.dial-detail {
+  position: absolute;
+  top: calc(50% + 10px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 21px;
+  pointer-events: none;
+  animation: dial-reveal .2s .12s backwards;
+}
+@keyframes dial-reveal { from { opacity: 0; } }
+.dial-announcement { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) {
+  .dial-track label:hover { opacity: 1; }
+  .dial-track label:hover .dial-title { filter: none; }
+}
+@media (max-width: 760px) {
+  .studio-dial { --step: 42px; --space: 13px; }
+  .studio-dial .round { position: absolute; right: 0; z-index: 1; }
+  .studio-dial .round:first-child { bottom: calc(50% + 12px); }
+  .studio-dial .round:last-child { top: calc(50% + 12px); }
+  .dial-title { font-size: clamp(21px, 6vw, 24px); }
+}
