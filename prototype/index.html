@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>WebBench · Interactive preview</title>
-  <style>body { margin: 0 } #webbench { --page-height: 100svh }</style>
+  <style>body { margin: 0 } .wb-app { --page-height: 100svh } .wb-app[hidden] { display: none }</style>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="landings.css">
+  <link rel="stylesheet" href="studies.css">
 </head>
 <body>
 <div id="webbench" class="wb-app" aria-label="WebBench preview">
@@ -15,7 +16,7 @@
     <header>
       <button class="brand" data-action="home" aria-label="WebBench home">WebBench</button>
       <nav aria-label="Preview">
-        <button class="plain" data-action="about">How it works</button>
+        <button class="plain" data-action="about" aria-label="How it works"><span>How it works</span><span data-icon="info"></span></button>
         <button class="round" data-action="history" aria-label="Run history" data-icon="history"></button>
         <button class="round" data-action="theme" aria-label="Change theme" data-icon="theme"></button>
       </nav>
@@ -145,6 +146,9 @@
 <script src="marks.js"></script>
 <script src="sculpture.js"></script>
 <script src="forms.js"></script>
+<script src="prints.js"></script>
+<script src="illustrations.js"></script>
+<script src="studies.js"></script>
 <script src="landing.js"></script>
 <script src="evidence.js"></script>
 <script src="app.js"></script>

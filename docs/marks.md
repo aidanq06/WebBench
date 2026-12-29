@@ -6,7 +6,7 @@ The [provider marks](../prototype/marks.js) use three vector files from [Lobe Ic
 - Llama uses [meta-color.svg](https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/meta-color.svg).
 - Gemma uses [google-color.svg](https://unpkg.com/@lobehub/icons-static-svg@1.107.0/icons/google-color.svg).
 
-WebBench embeds the original paths and colors for offline use. Each mark sits beside a text label, so the SVG is hidden from screen readers. CSS controls the size. Each copy of the Meta mark has unique gradient IDs.
+WebBench embeds the original vectors for offline use. Dark mode lightens Qwen’s blue for contrast. Each mark sits beside a text label, so the SVG is hidden from screen readers. CSS controls the size. Each copy of the Meta mark has unique gradient IDs.
 
 The marks identify the models’ providers. Each brand belongs to its respective owner.
 

@@ -1,4 +1,5 @@
 .wb-app {
+  .wb-shell { min-height: var(--page-height, 664px); }
   .wb-home { position: relative; isolation: isolate; }
   .model-thumb { width: 28px; height: 28px; margin-left: -3px; }
   .field, .notebook, .forms { display: none; }
@@ -8,8 +9,31 @@
     .launch .primary { min-height: 46px; }
     .picker { min-height: 42px; }
   }
-  .designs a { display: inline-block; color: var(--ink); padding: 9px 12px 0 0; font-size: 14px; }
-  .designs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .design-switch {
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: -.012em;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    margin-right: auto;
+    min-height: 36px;
+  }
+  .design-switch:hover { color: var(--ink); }
+  [data-icon="info"] { display: none; }
+  .wb-mark path[fill="#082dff"] { fill: light-dark(#082dff, #6c81ff); }
+  &.mono-marks .wb-mark { filter: grayscale(1); }
+}
+
+@container bench (max-width: 490px) {
+  .wb-app .design-switch { font-size: 12px; width: 72px; margin-left: 4px; }
+}
+@container bench (max-width: 383px) {
+  .wb-app:has(.design-switch) {
+    nav .plain { width: 36px; padding: 0; }
+    [data-action="about"] span:first-child { display: none; }
+    [data-icon="info"] { display: inline-flex; }
+  }
 }
 
 /* Select the artwork itself to change the model. */
@@ -149,8 +173,10 @@
     article h3 { font-size: 18px; }
   }
 }
+@container bench (max-width: 670px) {
+  .wb-app .wb-shell { min-height: var(--page-height, 815px); }
+}
 @container bench (max-width: 621px) {
-  .wb-app .wb-shell { min-height: var(--page-height, 790px); }
   .wb-app[data-design="gallery"] {
     .launch { width: 100%; gap: 8px; flex-wrap: wrap; }
     .launch .primary { font-size: 14px; padding: 0 14px; gap: 7px; }

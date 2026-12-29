@@ -11,10 +11,15 @@ function mountWebbench(root) {
   const all = tests.map(test => test.id);
   const { models, groups, createRun } = webbenchDemo(tests);
   const layout = root.dataset.design;
-  const landing = webbenchLanding(root, models, tests);
+  const study = webbenchStudies[layout];
+  const landing = study
+    ? webbenchStudy(root, models, tests, groups, n => commands.model(n), selectTests)
+    : webbenchLanding(root, models, tests);
   const modelName = index => models[index].name + ' ' + models[index].size;
   const countLabel = n => n + (n === 1 ? ' test' : ' tests');
   const glyphs = {
+    search: 'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14m5 12 6 6',
+    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 8v5m0-9v.5',
     tune: 'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0m6 10a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
     down: 'm6 9 6 6 6-6',
     right: 'M4 12h16m-7-7 7 7-7 7',
@@ -51,7 +56,10 @@ function mountWebbench(root) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function updateThumbnail() {
-    if (page !== 'home') landing.thumbnail(find('.wb-' + page + ' .model-thumb'), run.modelIndex);
+    if (page === 'home') return;
+    const byline = find('.wb-' + page + ' .byline');
+    if (study) byline.firstElementChild.outerHTML = webbenchMark(models[run.modelIndex].provider);
+    else landing.thumbnail(byline.firstElementChild, run.modelIndex);
   }
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThumbnail);
 
@@ -167,11 +175,6 @@ function mountWebbench(root) {
 
   function about() {
     sheet('How it works', find('.grading-example').innerHTML);
-    if (root.id === 'webbench') {
-      body.insertAdjacentHTML('beforeend', '<div class="note designs"><p>Landing page designs</p>' +
-        ['Gallery', 'Knot', 'Notebook'].map(name =>
-          '<a href="#' + name.toLowerCase() + '">' + name + '</a>').join('') + '</div>');
-    }
   }
 
   function verify() {
@@ -297,6 +300,12 @@ function mountWebbench(root) {
       option('jump', n, item.test.name, status(item) + icon('open'))).join('');
   }
 
+  function selectTests(ids) {
+    selected = all.filter(id => ids.includes(id));
+    closeSheet();
+    updateSetup();
+    save();
+  }
   const commands = {
     home: () => show('home'),
     about, verify, models: showModels, tests: showTests, history: showHistory,
@@ -319,13 +328,7 @@ function mountWebbench(root) {
       body.querySelectorAll('input').forEach(input => { input.checked = on; });
       checkCount();
     },
-    apply() {
-      const ids = checked();
-      selected = all.filter(id => ids.includes(id));
-      closeSheet();
-      updateSetup();
-      save();
-    },
+    apply: () => selectTests(checked()),
     restore(n) {
       model = history[n].model;
       selected = history[n].selected.slice();
@@ -352,7 +355,7 @@ function mountWebbench(root) {
       action('trace').setAttribute('aria-expanded', String(!trace.hidden));
     },
   };
-  find('.forms').addEventListener('change', event => {
+  find('.forms')?.addEventListener('change', event => {
     if (event.target.type === 'radio') commands.model(Number(event.target.value));
   });
   root.addEventListener('click', event => {
@@ -372,13 +375,15 @@ function mountWebbench(root) {
 
   if (globalThis.Tweak) {
     const defaults = { gallery: 40, notebook: 46, knot: 48 };
-    const design = { title: defaults[layout], sculpture: 222, corner: 36 };
+    const design = { title: study?.title ?? defaults[layout], sculpture: 222, corner: 36, color: true };
     const tweaks = new Tweak({ container: root, onChange() {
       root.style.setProperty('--hero', design.title + 'px');
       root.style.setProperty('--art-height', design.sculpture + 'px');
       root.style.setProperty('--rounding', design.corner + 'px');
+      root.classList.toggle('mono-marks', !design.color);
     } });
-    tweaks.addSlider(design, 'title', { label: 'Headline size', min: 34, max: 70, unit: 'px' });
+    tweaks.addToggle(design, 'color', { label: 'Color logos' });
+    if (design.title) tweaks.addSlider(design, 'title', { label: 'Headline size', min: 28, max: 76, unit: 'px' });
     if (layout === 'knot') tweaks.addSlider(design, 'sculpture', { label: 'Sculpture height', min: 120, max: 255, unit: 'px' });
     tweaks.addSlider(design, 'corner', { label: 'Control corners', min: 10, max: 36, unit: 'px' });
   }
@@ -386,10 +391,34 @@ function mountWebbench(root) {
 
 const standalone = document.getElementById('webbench');
 if (standalone) {
-  const design = location.hash.slice(1);
-  standalone.dataset.design = ['notebook', 'knot'].includes(design) ? design : 'gallery';
-  mountWebbench(standalone);
-  window.addEventListener('hashchange', () => location.reload());
+  // Keep each setup and in-progress simulation intact while comparing layouts.
+  const designs = ['gallery', ...Object.keys(webbenchStudies), 'knot', 'notebook'];
+  const template = standalone.cloneNode(true);
+  const views = new Map();
+  function switchDesign() {
+    const hash = location.hash.slice(1);
+    const design = designs.includes(hash) ? hash : 'gallery';
+    for (const [key, view] of views) view.hidden = key !== design;
+    if (views.has(design)) return;
+    const view = views.size ? template.cloneNode(true) : standalone;
+    view.id = 'webbench-' + design;
+    view.dataset.design = design;
+    const picker = document.createElement('select');
+    picker.className = 'design-switch';
+    picker.setAttribute('aria-label', 'Landing page design');
+    for (const key of designs) picker.add(new Option(key[0].toUpperCase() + key.slice(1), key));
+    picker.value = design;
+    picker.addEventListener('change', () => {
+      location.hash = picker.value;
+      picker.value = design;
+    });
+    view.querySelector('.brand').after(picker);
+    views.set(design, view);
+    if (!view.isConnected) standalone.parentElement.append(view);
+    mountWebbench(view);
+  }
+  switchDesign();
+  window.addEventListener('hashchange', switchDesign);
 } else {
   document.getElementById('wb-landing-studies').querySelectorAll('.wb-app').forEach(mountWebbench);
 }
