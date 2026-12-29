@@ -1,7 +1,10 @@
-(() => {
-  const root = document.getElementById('webbench');
+function mountWebbench(root) {
   const find = selector => root.querySelector(selector);
   const action = name => find('[data-action="' + name + '"]');
+  find('.wb-inference').id = root.id + '-inference';
+  action('trace').setAttribute('aria-controls', find('.wb-inference').id);
+  find('.wb-dialog-title').id = root.id + '-dialog-title';
+  find('.sheet').setAttribute('aria-labelledby', find('.wb-dialog-title').id);
   const tests = webbenchCases();
   const all = tests.map(test => test.id);
   const { models, groups, createRun } = webbenchDemo(tests);
@@ -42,12 +45,12 @@
   let reviewing = false;
   let paused = false;
   const shade = find('.wb-shade');
-  const body = find('#wb-dialog-body');
+  const body = find('.wb-dialog-body');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   function updateSetup() {
-    find('#wb-model-name').textContent = modelName(model);
-    find('#wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
+    find('.wb-model-name').textContent = modelName(model);
+    find('.wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
     action('models').setAttribute('aria-label', 'Choose model, ' + modelName(model));
     action('tests').setAttribute('aria-label', 'Choose benchmarks, ' + countLabel(selected.length) + ' selected');
     root.style.colorScheme = theme;
@@ -93,7 +96,7 @@
 
   function sheet(title, html, wide = false) {
     returnFocus = document.activeElement;
-    find('#wb-dialog-title').textContent = title;
+    find('.wb-dialog-title').textContent = title;
     find('.sheet').classList.toggle('wide', wide);
     body.innerHTML = html;
     shade.hidden = false;
@@ -180,18 +183,18 @@
     graded = false;
     const item = run.results[n];
     const test = item.test;
-    find('#wb-name').textContent = test.name;
-    find('#wb-position').textContent = (n + 1) + ' of ' + run.results.length;
+    find('.wb-name').textContent = test.name;
+    find('.wb-position').textContent = (n + 1) + ' of ' + run.results.length;
     find('.steps').innerHTML = run.results.map((_, j) =>
       '<span class="' + (n === j ? 'current' : run.seen.has(j) ? 'done' : '') + '"></span>').join('');
-    find('#wb-question').textContent = test.question;
-    find('#wb-context').textContent = test.context;
-    find('#wb-context').classList.toggle('code', test.id === 'code');
+    find('.wb-question').textContent = test.question;
+    find('.wb-context').textContent = test.context;
+    find('.wb-context').classList.toggle('code', test.id === 'code');
     find('.evidence').innerHTML = webbenchEvidence(item, false);
-    find('#wb-who').textContent = modelName(run.modelIndex);
+    find('.wb-who').textContent = modelName(run.modelIndex);
     find('.answer').replaceChildren();
-    find('#wb-inference').classList.add('typing');
-    find('#wb-inference').textContent = '';
+    find('.wb-inference').classList.add('typing');
+    find('.wb-inference').textContent = '';
     if (run.seen.has(index)) grade();
     controls();
     if (reviewing) return;
@@ -208,7 +211,7 @@
         grade();
       } else {
         const end = reduceMotion.matches ? words.length : Math.ceil(elapsed / 145);
-        find('#wb-inference').textContent = words.slice(0, end).join(' ');
+        find('.wb-inference').textContent = words.slice(0, end).join(' ');
       }
     }, 50);
   }
@@ -218,8 +221,8 @@
     graded = true;
     elapsed = 0;
     run.seen.add(index);
-    find('#wb-inference').textContent = item.reasoning;
-    find('#wb-inference').classList.remove('typing');
+    find('.wb-inference').textContent = item.reasoning;
+    find('.wb-inference').classList.remove('typing');
     find('.evidence').innerHTML = webbenchEvidence(item, true);
     find('.answer').innerHTML = '<div class="row"><strong></strong>' + status(item) + '</div><p></p>';
     find('.answer strong').textContent = item.answer;
@@ -255,9 +258,9 @@
   function results() {
     show('results');
     const count = run.results.filter(item => item.correct).length;
-    find('#wb-finished').textContent = modelName(run.modelIndex);
-    find('#wb-total').textContent = count + ' of ' + run.results.length + ' correct';
-    find('#wb-scores').innerHTML = run.results.map((item, n) =>
+    find('.wb-finished').textContent = modelName(run.modelIndex);
+    find('.wb-total').textContent = count + ' of ' + run.results.length + ' correct';
+    find('.wb-scores').innerHTML = run.results.map((item, n) =>
       option('jump', n, item.test.name, status(item) + icon('open'))).join('');
   }
 
@@ -309,7 +312,7 @@
       present(n);
     },
     trace() {
-      const trace = find('#wb-inference');
+      const trace = find('.wb-inference');
       trace.hidden = !trace.hidden;
       action('trace').setAttribute('aria-expanded', String(!trace.hidden));
     },
@@ -340,4 +343,6 @@
     tweaks.addSlider(design, 'sculpture', { label: 'Sculpture height', min: 120, max: 255, unit: 'px' });
     tweaks.addSlider(design, 'corner', { label: 'Control corners', min: 10, max: 36, unit: 'px' });
   }
-})();
+}
+
+mountWebbench(document.getElementById('webbench'));
