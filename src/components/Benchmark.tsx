@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play, RotateCw } from 'lucide-react'
 import { createSession, type LocalRun, type Run } from '../bench/session'
 import type { TestCase } from '../bench/suite'
 import { models, type Model } from '../inference'
@@ -23,6 +23,7 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
   const { model, selection } = request
   const [view, setView] = useState<ReturnType<Session['snapshot']>>()
   const [automatic, setAutomatic] = useState(true)
+  const [retry, setRetry] = useState(0)
   const session = useRef<Session | null>(null)
   const complete = useEffectEvent(save)
   const showResults = useEffectEvent(finish)
@@ -37,7 +38,7 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
       else setView(snapshot)
     })
     return () => active.stop()
-  }, [model, selection])
+  }, [model, selection, retry])
 
   const phase = view?.phase
   useEffect(() => { window.scrollTo(0, 0) }, [view?.index])
@@ -65,8 +66,9 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
       <p role="alert">{phase.message}</p>
       <div className="row">
         <button className="plain" onClick={home}><ArrowLeft />Back to setup</button>
-        <button className="btn primary" onClick={sample}>Try a sample</button>
+        <button className="btn primary" onClick={() => setRetry(value => value + 1)}><RotateCw />Retry run</button>
       </div>
+      <button className="text-link" onClick={sample}>Try a sample without downloading</button>
     </div>
   )
   if (phase.kind === 'loading' || phase.kind === 'results') {
@@ -75,8 +77,8 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
       <div className="run-status">
         <Sculpture active index={models.indexOf(model)} />
         <ModelName model={model} />
-        <progress aria-label="Model setup" value={phase.progress.fraction} max={1} />
-        <p role="status">{phase.progress.text} · {Math.round(100 * phase.progress.fraction)}%</p>
+        <progress aria-label="Model setup" value={phase.progress.fraction || undefined} max={1} />
+        <p role="status">{phase.progress.text}{phase.progress.fraction > 0 && ' · ' + Math.round(100 * phase.progress.fraction) + '%'}</p>
         <button className="plain" onClick={home}>Cancel</button>
       </div>
     )

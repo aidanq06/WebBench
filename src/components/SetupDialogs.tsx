@@ -76,15 +76,15 @@ export function Prepare({ model, close, start, sample, change }: PrepareProps) {
           <div className="row"><span><Download />First download</span>≈ {sizeText(model.downloadMB)}</div>
           <div className="row"><span><Cpu />Estimated GPU memory</span>≈ {sizeText(model.vramMB)}</div>
         </div>
-        <p>Your browser downloads the <a href={'https://huggingface.co/mlc-ai/' + model.id} target="_blank"
-          rel="noreferrer">model files</a> and runtime, then reuses cached files when available. Answers and results stay on this device.</p>
+        <p>Starting the run downloads any missing <a href={'https://huggingface.co/mlc-ai/' + model.id} target="_blank"
+          rel="noreferrer">model files</a> into this browser’s cache. Progress appears here. Answers and results stay on this device.</p>
       </>}
       <div className="dialog-actions">
         {issue ? (
           <button className="btn primary" onClick={sample}>Try a sample <ArrowRight /></button>
         ) : (
           <button className="btn primary" disabled={issue === undefined} onClick={start}>
-            {issue === undefined ? 'Checking WebGPU…' : 'Start local run'} <ArrowRight />
+            {issue === undefined ? 'Checking WebGPU…' : 'Load model and run'} <ArrowRight />
           </button>
         )}
         <button className="plain" onClick={close}>Cancel</button>

@@ -18,15 +18,27 @@ export type Reply =
 export function createEngine() {
   let worker: Worker | undefined
   let pending: ((error: Error) => void) | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   let stopped = false
   const abort = () => new DOMException('Run stopped', 'AbortError')
 
   function dispose(reason: Error = abort()) {
+    clearTimeout(timer)
     stopped = true
     worker?.terminate()
     worker = undefined
     pending?.(reason)
     pending = undefined
+  }
+
+  // A worker may stall while importing its bundle or waiting for a remote
+  // file. Reset on activity rather than imposing a total model download limit.
+  function watchLoad(starting: boolean) {
+    clearTimeout(timer)
+    timer = setTimeout(() => dispose(new Error(starting
+      ? 'The local engine didn’t start. Check that WebBench is still running and reload this page.'
+      : 'No setup progress for three minutes. Check your connection and retry. Cached files can be reused.'
+    )), starting ? 45_000 : 180_000)
   }
 
   function request<T>(command: Command, handle: (reply: Reply, done: (value: T) => void) => void) {
@@ -35,21 +47,32 @@ export function createEngine() {
       if (pending) throw new Error('Wait for the current request to finish.')
       if (command.type === 'load') {
         if (worker) throw new Error('A model is already loaded.')
-        worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-        worker.onerror = () => dispose(new Error('The local engine stopped. Reload the page or try a smaller model.'))
+        try {
+          worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+        } catch {
+          throw new Error('This browser couldn’t start a worker. Open WebBench in a regular browser tab over HTTPS or localhost.')
+        }
+        worker.onerror = () => dispose(new Error('The local engine stopped. Check that WebBench is running, then reload this page.'))
         worker.onmessageerror = () => dispose(new Error('The local engine returned an unreadable message.'))
       }
       if (!worker) throw new Error('Load a model before starting a test.')
       pending = reject
       worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-        if (stopped) return
+        if (stopped || !pending) return
         if (data.type === 'error') return dispose(new Error(data.message))
+        if (data.type === 'progress') watchLoad(false)
         handle(data, value => {
+          clearTimeout(timer)
           pending = undefined
           resolve(value)
         })
       }
-      worker.postMessage(command)
+      if (command.type === 'load') watchLoad(true)
+      try {
+        worker.postMessage(command)
+      } catch {
+        dispose(new Error('Couldn’t reach the local engine. Reload this page and try again.'))
+      }
     })
   }
 

@@ -8,6 +8,7 @@ vi.mock('@mlc-ai/web-llm', async importOriginal => ({
 }))
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.clearAllMocks()
 })
@@ -46,9 +47,23 @@ it('checks device compatibility before any model loading', async () => {
   expect(CreateMLCEngine).not.toHaveBeenCalled()
 })
 
-it('terminates pending downloads and ignores late progress on cancellation', async () => {
+it('releases the setup dialog if the browser hangs checking WebGPU', async () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('isSecureContext', true)
+  vi.stubGlobal('navigator', { gpu: { requestAdapter: () => new Promise(() => {}) } })
+  const pending = checkDevice()
+  await vi.advanceTimersByTimeAsync(15_000)
+  expect(await pending).toMatch(/didn’t finish checking WebGPU/)
+})
+
+function stubWorker() {
   const thread = { terminate: vi.fn(), postMessage: vi.fn(), onmessage: (_event: { data: Reply }) => {} }
   vi.stubGlobal('Worker', class { constructor() { return thread } })
+  return thread
+}
+
+it('terminates pending downloads and ignores late progress on cancellation', async () => {
+  const thread = stubWorker()
   const engine = createEngine()
   const progress = vi.fn()
   const pending = engine.load(models[0], progress)
@@ -60,7 +75,36 @@ it('terminates pending downloads and ignores late progress on cancellation', asy
   expect(thread.terminate).toHaveBeenCalledOnce()
 })
 
-it('warms up once, resets context and streams cumulative text with measured token counts', async () => {
+it('reports an engine that fails to start and a download that stops progressing', async () => {
+  vi.useFakeTimers()
+  const thread = stubWorker()
+  const startup = createEngine().load(models[0], vi.fn())
+  vi.advanceTimersByTime(45_000)
+  await expect(startup).rejects.toThrow(/didn’t start/)
+  const download = createEngine().load(models[0], vi.fn())
+  const update = () => thread.onmessage({ data: { type: 'progress', value: { fraction: .4, text: 'Loading' } } })
+  update()
+  vi.advanceTimersByTime(170_000)
+  update()
+  vi.advanceTimersByTime(170_000)
+  expect(thread.terminate).toHaveBeenCalledOnce()
+  vi.advanceTimersByTime(10_000)
+  await expect(download).rejects.toThrow(/No setup progress/)
+  expect(thread.terminate).toHaveBeenCalledTimes(2)
+})
+
+it('removes the setup timer when the engine is ready', async () => {
+  vi.useFakeTimers()
+  const thread = stubWorker()
+  const engine = createEngine()
+  const pending = engine.load(models[0], vi.fn())
+  thread.onmessage({ data: { type: 'ready' } })
+  await pending
+  expect(vi.getTimerCount()).toBe(0)
+  engine.dispose()
+})
+
+async function workerScope() {
   stubGPU()
   const replies: Reply[] = []
   const scope = {
@@ -68,19 +112,54 @@ it('warms up once, resets context and streams cumulative text with measured toke
     onmessage: async (_event: { data: Command }) => {},
   }
   vi.stubGlobal('self', scope)
+  vi.stubGlobal('caches', { open: vi.fn().mockResolvedValue({}) })
+  vi.resetModules()
+  await import('../src/inference/worker')
+  return { scope, replies }
+}
+
+it('falls back to IndexedDB and explains Cache.add network failures', async () => {
+  const { scope, replies } = await workerScope()
+  vi.stubGlobal('caches', { open: vi.fn().mockRejectedValue(new Error('Access denied')) })
+  vi.stubGlobal('indexedDB', {})
+  vi.mocked(CreateMLCEngine).mockRejectedValueOnce(new TypeError("Failed to execute 'add' on 'Cache': Request failed"))
+  await scope.onmessage({ data: { type: 'load', model: models[0] } })
+  expect(vi.mocked(CreateMLCEngine).mock.calls[0][1]?.appConfig?.cacheBackend).toBe('indexeddb')
+  expect(replies.at(-1)).toMatchObject({ type: 'error', message: expect.stringContaining('Hugging Face') })
+})
+
+it('explains blocked browser storage before starting any downloads', async () => {
+  const { scope, replies } = await workerScope()
+  vi.stubGlobal('caches', { open: vi.fn().mockRejectedValue(new DOMException('Access denied', 'SecurityError')) })
+  vi.stubGlobal('indexedDB', undefined)
+  await scope.onmessage({ data: { type: 'load', model: models[0] } })
+  expect(CreateMLCEngine).not.toHaveBeenCalled()
+  expect(replies.at(-1)).toMatchObject({ type: 'error', message: expect.stringContaining('Allow site data') })
+})
+
+it('reports setup progress, warms up once, resets context and streams cumulative text with token counts', async () => {
+  const { scope, replies } = await workerScope()
   const resetChat = vi.fn()
   const create = vi.fn().mockResolvedValueOnce({}).mockResolvedValue([
     { choices: [{ delta: { content: 'Answer' } }] },
     { choices: [{ delta: { content: ': C1' } }] },
     { choices: [], usage: { completion_tokens: 4 } },
   ])
-  vi.mocked(CreateMLCEngine).mockResolvedValue({
-    resetChat,
-    chat: { completions: { create } },
-  } as unknown as Awaited<ReturnType<typeof CreateMLCEngine>>)
+  vi.mocked(CreateMLCEngine).mockImplementationOnce(async (_, config) => {
+    const report = config!.initProgressCallback!
+    report({ text: 'Start to fetch params', progress: 0, timeElapsed: 0 })
+    report({ text: 'Fetching param cache[2/8]', progress: .25, timeElapsed: 3 })
+    report({ text: 'Loading model from cache[1/8]', progress: .125, timeElapsed: 7 })
+    report({ text: 'Loading GPU shader modules[4/4]', progress: 1, timeElapsed: 9 })
+    return { resetChat, chat: { completions: { create } } } as unknown as Awaited<ReturnType<typeof CreateMLCEngine>>
+  })
 
-  await import('../src/inference/worker')
   await scope.onmessage({ data: { type: 'load', model: models[0] } })
+  const progress = replies.filter(reply => reply.type === 'progress').map(reply => reply.value)
+  expect(progress[0].fraction).toBe(0)
+  expect(progress.at(-1)?.fraction).toBe(1)
+  expect(progress.some(p => p.text.includes('2 of 8 files'))).toBe(true)
+  expect(progress.every((p, i) => !i || p.fraction >= progress[i - 1].fraction)).toBe(true)
   expect(replies.at(-1)).toEqual({ type: 'ready' })
   for (const prompt of ['First', 'Second']) {
     await scope.onmessage({ data: { type: 'generate', prompt } })

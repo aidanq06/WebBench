@@ -16,7 +16,19 @@ export type Model = (typeof models)[number]
 export async function checkDevice(model?: Model): Promise<string | null> {
   if (!globalThis.isSecureContext) return 'Open WebBench over HTTPS or on localhost to use WebGPU.'
   if (!navigator.gpu) return 'WebGPU is unavailable. Try a recent version of Chrome or Edge with hardware acceleration enabled.'
-  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let adapter: GPUAdapter | null | 'timeout'
+  try {
+    adapter = await Promise.race([
+      navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }),
+      new Promise<'timeout'>(resolve => { timer = setTimeout(() => resolve('timeout'), 15_000) }),
+    ])
+  } catch {
+    adapter = null
+  } finally {
+    clearTimeout(timer)
+  }
+  if (adapter === 'timeout') return 'The browser didn’t finish checking WebGPU. Restart it or try Chrome or Edge.'
   if (!adapter) return 'No WebGPU adapter was found. Enable hardware acceleration and restart your browser.'
   const limits = adapter.limits
   if (limits.maxComputeWorkgroupStorageSize < 32768 || limits.maxStorageBuffersPerShaderStage < 10 ||

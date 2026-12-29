@@ -1,4 +1,4 @@
-import { CreateMLCEngine, type MLCEngine } from '@mlc-ai/web-llm'
+import { CreateMLCEngine, prebuiltAppConfig, type AppConfig, type MLCEngine } from '@mlc-ai/web-llm'
 import { checkDevice, type Model } from './catalog'
 import type { Command, Reply } from './index'
 
@@ -6,19 +6,40 @@ const send = (reply: Reply) => self.postMessage(reply)
 const progress = (fraction: number, text: string) => send({ type: 'progress', value: { fraction, text } })
 let session: { engine: MLCEngine; model: Model } | undefined
 
+// Some browsers allow WebGPU and IndexedDB in a worker but deny CacheStorage.
+// Pick one backend before WebLLM starts so a retry can reuse partial downloads.
+async function storageConfig(): Promise<AppConfig> {
+  try {
+    await caches.open('webllm/config')
+    return prebuiltAppConfig
+  } catch {
+    if (!globalThis.indexedDB) throw new DOMException('Browser storage unavailable', 'SecurityError')
+    return { ...prebuiltAppConfig, cacheBackend: 'indexeddb' }
+  }
+}
+
 async function load(model: Model) {
+  progress(0, 'Checking the GPU in the local engine')
   const issue = await checkDevice(model)
   if (issue) return send({ type: 'error', message: issue })
 
+  progress(0, 'Opening browser storage')
+  const appConfig = await storageConfig()
+  // WebLLM downloads the config, runtime and tokenizer before it emits its
+  // first progress event. Show an indeterminate state until that event.
+  progress(0, 'Loading model settings and runtime')
   const engine = await CreateMLCEngine(model.id, {
+    appConfig,
     initProgressCallback(report) {
-      // WebLLM reports each phase from 0 to 1. Reserve the final 25% of the
-      // estimated progress for GPU transfer, shader compilation and warmup.
+      // WebLLM reports 0 to 1 separately for shards, transfer and shaders.
       const { progress: ratio, text } = report
-      if (text.startsWith('Loading model')) progress(.75 + .15 * ratio, 'Loading weights into GPU memory')
+      if (text.startsWith('Start')) progress(.05, 'Checking model files')
+      else if (text.startsWith('Fetching')) {
+        const files = text.match(/\[(\d+)\/(\d+)\]/)
+        const count = files ? ' · ' + files[1] + ' of ' + files[2] + ' files' : ''
+        progress(.05 + .7 * ratio, 'Downloading model weights' + count)
+      } else if (text.startsWith('Loading model')) progress(.75 + .15 * ratio, 'Loading weights into GPU memory')
       else if (text.startsWith('Loading GPU')) progress(.9 + .08 * ratio, 'Preparing the GPU')
-      else if (text.startsWith('Fetching')) progress(.75 * ratio, 'Downloading model weights')
-      else if (text.startsWith('Start')) progress(0, 'Checking the model cache')
     },
   })
   progress(.98, 'Warming up the model')
@@ -68,8 +89,15 @@ function describeError(error: unknown) {
   if (/quota|storage space/i.test(message)) {
     return 'There isn’t enough browser storage for this model. Free up space or choose a smaller model.'
   }
-  if (/fetch|network|download|HTTP/i.test(message)) {
-    return 'Couldn’t download the model or its runtime. Check your connection and try again.'
+  if (/securityerror|notallowederror|caches is not defined|indexeddb is not defined|access to storage/i.test(message)) {
+    return 'The browser blocked storage for model files. Allow site data for WebBench and retry in a regular browser window.'
+  }
+  // Cache.add() wraps HTTP errors as "Request failed" in Chromium.
+  if (/fetch|network|download|HTTP|request failed|load failed|cache\.add/i.test(message)) {
+    return 'Couldn’t download the model or runtime. Check your connection and access to Hugging Face and raw.githubusercontent.com, then retry.'
+  }
+  if (/WebAssembly|CompileError/i.test(message)) {
+    return 'The browser couldn’t load the WebAssembly runtime. Try a current version of Chrome or Edge with WebAssembly enabled.'
   }
   if (/device lost|memory|buffer|GPU/i.test(message)) {
     return 'The GPU couldn’t run this model. Close other GPU-heavy apps or choose a smaller model.'

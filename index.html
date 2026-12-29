@@ -15,6 +15,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      if (location.protocol === 'file:') {
+        const root = document.getElementById('root')
+        root.style.cssText = 'max-width:32rem;margin:20vh auto;padding:24px;font:16px/1.6 system-ui'
+        root.innerHTML = '<h1>WebBench</h1><p>Start <code>npm run dev</code> in the project folder, then open the address printed in your terminal. WebGPU needs a local server to load models.</p><a href="http://localhost:5173/">Open WebBench on localhost</a>'
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
