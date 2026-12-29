@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react'
+import { ArrowRight, Check, ChevronRight, CircleCheck, Cpu, Download } from 'lucide-react'
+import { groups, tests, type TestCase } from '../bench/suite'
+import { checkDevice, models, type Model } from '../inference'
+import { testLabel } from '../landings/controls'
+import { Dialog } from './Dialog'
+import { Evidence } from './Evidence'
+import { ModelName, sizeText } from './ModelName'
+
+type Close = { close: () => void }
+
+export function ChooseModel({ model, select, close }: Close & { model: Model; select: (m: Model) => void }) {
+  return (
+    <Dialog title="Choose a model" close={close}>
+      {models.map(item => (
+        <button key={item.id} className="option" onClick={() => select(item)} aria-pressed={model === item}>
+          <ModelName model={item} />
+          <span className="end">{sizeText(item.downloadMB)}</span>
+          <Check style={{ visibility: model === item ? 'visible' : 'hidden' }} />
+        </button>
+      ))}
+      <p className="note">Sizes show the approximate first download. B stands for billions of parameters.</p>
+    </Dialog>
+  )
+}
+
+type ChooseTestsProps = Close & { selection: readonly TestCase[]; apply: (tests: readonly TestCase[]) => void }
+
+export function ChooseTests({ selection, apply, close }: ChooseTestsProps) {
+  const [draft, setDraft] = useState(selection)
+  const full = draft.length === tests.length
+  return (
+    <Dialog title="Choose benchmarks" close={close} wide>
+      <div className="groups">
+        {groups.map(group => (
+          <fieldset key={group}>
+            <legend>{group}</legend>
+            {tests.filter(test => test.group === group).map(test => (
+              <label className="test-choice" key={test.id}>
+                <input type="checkbox" checked={draft.includes(test)} onChange={e => setDraft(e.target.checked
+                  ? [...draft, test] : draft.filter(item => item !== test))} />
+                {test.name}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
+      <div className="row note">
+        <button className="plain" onClick={() => setDraft(full ? [] : tests)}>{full ? 'Clear all' : 'Select all'}</button>
+        <button className="btn primary" disabled={!draft.length} onClick={() => apply(tests.filter(t => draft.includes(t)))}>
+          Use {testLabel(draft.length)}
+        </button>
+      </div>
+    </Dialog>
+  )
+}
+
+type PrepareProps = Close & { model: Model; start: () => void; sample: () => void; change: () => void }
+
+export function Prepare({ model, close, start, sample, change }: PrepareProps) {
+  const [issue, setIssue] = useState<string | null>()
+  useEffect(() => {
+    let active = true
+    checkDevice(model).then(problem => { if (active) setIssue(problem) })
+      .catch(() => { if (active) setIssue('Unable to check this device for WebGPU support.') })
+    return () => { active = false }
+  }, [model])
+
+  return (
+    <Dialog title={issue ? 'WebGPU unavailable' : 'Run on this device'} close={close}>
+      <button className="option model-option" onClick={change}>
+        <ModelName model={model} /><span className="end">Change</span><ChevronRight />
+      </button>
+      {issue ? <p className="issue" role="alert">{issue}</p> : <>
+        <div className="specs">
+          <div className="row"><span><Download />First download</span>≈ {sizeText(model.downloadMB)}</div>
+          <div className="row"><span><Cpu />Estimated GPU memory</span>≈ {sizeText(model.vramMB)}</div>
+        </div>
+        <p>Your browser downloads the <a href={'https://huggingface.co/mlc-ai/' + model.id} target="_blank"
+          rel="noreferrer">model files</a> and runtime, then reuses cached files when available. Answers and results stay on this device.</p>
+      </>}
+      <div className="dialog-actions">
+        {issue ? (
+          <button className="btn primary" onClick={sample}>Try a sample <ArrowRight /></button>
+        ) : (
+          <button className="btn primary" disabled={issue === undefined} onClick={start}>
+            {issue === undefined ? 'Checking WebGPU…' : 'Start local run'} <ArrowRight />
+          </button>
+        )}
+        <button className="plain" onClick={close}>Cancel</button>
+      </div>
+    </Dialog>
+  )
+}
+
+export function Method({ close, sample }: Close & { sample?: () => void }) {
+  const test = tests[4]
+  const [show, setShow] = useState(false)
+  return (
+    <Dialog title="How it works" close={close}>
+      <p>WebBench uses WebGPU to run one model in your browser. Each test starts fresh. You’ll see the reply as it arrives, including a short explanation when the task allows it.</p>
+      <div className="example">
+        <h3>{test.question}</h3>
+        <Evidence test={test} revealed={show} />
+        <div className="row">
+          <span>Sample answer <strong>10:30 AM</strong></span>
+          <button className="btn soft" onClick={() => setShow(!show)}>{show ? 'Reset' : 'Check answer'}</button>
+        </div>
+        {show && <p className="example-proof" role="status">That overlaps Maya’s meeting. The first shared opening starts at 10:45 AM.</p>}
+      </div>
+      <p>Each final answer earns one point if it matches a fixed key. Some tests also require a specific format. Speed and explanations don’t affect the grade.</p>
+      {sample && <button className="plain method-sample" onClick={sample}><CircleCheck /> Try a scripted sample</button>}
+    </Dialog>
+  )
+}

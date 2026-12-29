@@ -1,0 +1,119 @@
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { createSession, type LocalRun, type Run } from '../bench/session'
+import type { TestCase } from '../bench/suite'
+import { models, type Model } from '../inference'
+import { Sculpture } from './Sculpture'
+import { ModelName } from './ModelName'
+import { Question } from './Report'
+
+export type Request = { model: Model | null; selection: readonly TestCase[] }
+type Props = {
+  request: Request
+  modalOpen: boolean
+  home: () => void
+  sample: () => void
+  save: (run: LocalRun) => void
+  finish: (run: Run) => void
+}
+
+type Session = ReturnType<typeof createSession>
+
+export function Benchmark({ request, modalOpen, home, sample, save, finish }: Props) {
+  const { model, selection } = request
+  const [view, setView] = useState<ReturnType<Session['snapshot']>>()
+  const [automatic, setAutomatic] = useState(true)
+  const session = useRef<Session | null>(null)
+  const complete = useEffectEvent(save)
+  const showResults = useEffectEvent(finish)
+
+  useEffect(() => {
+    const active = createSession(model, selection, complete)
+    session.current = active
+    setView(active.snapshot())
+    void active.start(() => {
+      const snapshot = active.snapshot()
+      if (snapshot.phase.kind === 'results') showResults(snapshot.phase.run)
+      else setView(snapshot)
+    })
+    return () => active.stop()
+  }, [model, selection])
+
+  const phase = view?.phase
+  useEffect(() => { window.scrollTo(0, 0) }, [view?.index])
+  useEffect(() => {
+    if (phase?.kind !== 'graded' || !automatic || modalOpen) return
+    const words = (phase.result.explanation + ' ' + phase.result.answer).trim().split(/\s+/).length
+    const readingTime = Math.min(20000, Math.max(5000, words * 250))
+    let timer: ReturnType<typeof setTimeout>
+    function schedule() {
+      clearTimeout(timer)
+      if (!document.hidden) timer = setTimeout(() => session.current?.next(), readingTime)
+    }
+    schedule()
+    document.addEventListener('visibilitychange', schedule)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', schedule)
+    }
+  }, [phase, automatic, modalOpen])
+
+  if (!view || !phase) return null
+  if (phase.kind === 'error') return (
+    <div className="run-status">
+      <h1>Couldn’t finish the run</h1>
+      <p role="alert">{phase.message}</p>
+      <div className="row">
+        <button className="plain" onClick={home}><ArrowLeft />Back to setup</button>
+        <button className="btn primary" onClick={sample}>Try a sample</button>
+      </div>
+    </div>
+  )
+  if (phase.kind === 'loading' || phase.kind === 'results') {
+    if (!model || phase.kind !== 'loading') return null
+    return (
+      <div className="run-status">
+        <Sculpture active index={models.indexOf(model)} />
+        <ModelName model={model} />
+        <progress aria-label="Model setup" value={phase.progress.fraction} max={1} />
+        <p role="status">{phase.progress.text} · {Math.round(100 * phase.progress.fraction)}%</p>
+        <button className="plain" onClick={home}>Cancel</button>
+      </div>
+    )
+  }
+
+  const { index, grades } = view
+  const test = selection[index]
+  const result = phase.kind === 'graded' ? phase.result : undefined
+  return (
+    <div className="report live">
+      <div className="row">
+        <span>{test.name}</span>
+        <span className="muted">{index + 1} of {selection.length}</span>
+      </div>
+      <div className="steps" aria-hidden="true">
+        {selection.map((item, i) => <span key={item.id}
+          className={i < grades.length ? (grades[i] ? 'pass' : 'miss') : index === i ? 'here' : ''} />)}
+      </div>
+      <div className="question" key={test.id}>
+        <Question test={test} result={result} model={model}>
+          {phase.kind === 'answering' && <p className="stream">{phase.text}<span className="cursor" /></p>}
+        </Question>
+      </div>
+      <div className="row controls">
+        <button className="plain" onClick={home}><ArrowLeft />End run</button>
+        <div className="actions">
+          <button className="plain auto" aria-pressed={automatic} onClick={() => setAutomatic(!automatic)}
+            title={automatic ? 'Stay on this question after grading' : 'Continue automatically after grading'}>
+            {automatic ? <Pause /> : <Play />}Auto-next
+          </button>
+          {result ? <button className="btn primary" onClick={() => session.current?.next()}>
+            {index === selection.length - 1 ? 'View results' : 'Next test'}<ArrowRight />
+          </button> : !model && <button className="btn primary" onClick={() => session.current?.reveal()}>
+            Show answer<ArrowRight />
+          </button>}
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,59 @@
+body:has(.sheet[open]) { overflow: hidden; }
+.sheet {
+  width: min(434px, calc(100% - 28px));
+  max-height: calc(100dvh - 32px);
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 0;
+  box-shadow: 0 10px 70px #0001;
+  animation: appear .24s var(--ease);
+}
+.sheet.wide { width: min(580px, calc(100% - 28px)); }
+.sheet::backdrop { background: light-dark(#14141532, #08080880); backdrop-filter: blur(6px); }
+.sheet-body { padding: 20px 24px 24px; }
+.sheet-head { margin: 0 -6px 16px 0; }
+.sheet p, .sheet .note, .specs { color: var(--muted); font-size: 14px; line-height: 1.58; }
+.sheet .note { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; }
+.sheet strong { color: var(--ink); font-weight: 520; }
+.option, .test-choice {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 10px 11px;
+  min-height: 48px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.option[aria-pressed=true], .option:hover, .test-choice:hover { background: var(--soft); }
+.end { margin-left: auto; color: var(--muted); font-size: 13px; }
+.groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 12px; }
+.groups fieldset { border: none; padding: 0; margin: 0; min-width: 0; }
+.groups legend { padding: 0 8px 4px; font-size: 13px; color: var(--muted); }
+.test-choice { font-size: 14px; padding: 6px 8px; min-height: 39px; }
+.test-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.dialog-actions { display: grid; gap: 5px; margin: 22px 0 -8px; }
+.model-option { background: var(--soft); margin-top: 4px; padding-inline: 14px; }
+.specs { display: grid; gap: 10px; margin-block: 18px; }
+.specs .row { color: var(--ink); font-variant-numeric: tabular-nums; }
+.specs span { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); }
+.issue { margin-top: 18px; }
+.example { margin-block: 18px; padding-block: 18px; border-block: 1px solid var(--line); }
+.example .evidence-art { margin-block: 15px; width: 200px; max-width: 100%; }
+.example .row span { font-size: 13px; color: var(--muted); }
+.example strong { display: block; font-size: 16px; }
+.example-proof { margin-top: 14px; animation: appear .32s var(--ease); }
+.sheet .method-sample { margin: 10px 0 -8px -12px; }
+@media (max-width: 500px) {
+  .sheet-body { padding: 16px; }
+  .sheet-head { position: sticky; top: 0; margin-top: -16px; background: var(--surface); padding-block: 10px; z-index: 1; }
+  .sheet { scroll-padding-block: 68px; }
+  .groups { grid-template-columns: 1fr; gap: 9px; }
+  .test-choice { min-height: 44px; }
+  .sheet .note.row { position: sticky; bottom: -1px; background: var(--surface); padding-block: 10px; }
+  .sheet .option { font-size: 14px; gap: 7px; }
+}

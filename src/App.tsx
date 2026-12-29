@@ -1,3 +1,80 @@
+import { useEffect, useState } from 'react'
+import { loadHistory, storeHistory } from './bench/history'
+import type { LocalRun, Run } from './bench/session'
+import { tests, type TestCase } from './bench/suite'
+import { Benchmark, type Request } from './components/Benchmark'
+import { Header } from './components/Header'
+import { defaultModel } from './components/ModelName'
+import { Results, History } from './components/Report'
+import { ChooseModel, ChooseTests, Method, Prepare } from './components/SetupDialogs'
+import { layouts, resolveLayout, type Layout } from './landings'
+import type { Model } from './inference'
+
+type Panel = 'about' | 'models' | 'tests' | 'prepare' | 'history'
+type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
+
+function initialLayout() {
+  const query = new URLSearchParams(location.search).get('layout')
+  let saved = null
+  try { saved = localStorage.getItem('webbench.layout') } catch { /* optional */ }
+  return resolveLayout(query, saved)
+}
+
 export function App() {
-  return <main><h1>WebBench</h1></main>
+  const [layout, setLayout] = useState(initialLayout)
+  const [panel, setPanel] = useState<Panel>()
+  const [page, setPage] = useState<Page>({ kind: 'home' })
+  const [model, setModel] = useState<Model>(defaultModel)
+  const [selection, setSelection] = useState<readonly TestCase[]>(tests)
+  const [history, setHistory] = useState(() => ({ recent: loadHistory(), saved: true }))
+  const Landing = layouts[layout].Component
+  const close = () => setPanel(undefined)
+  const home = () => setPage({ kind: 'home' })
+  const prepare = () => setPanel('prepare')
+  const openModels = () => setPanel('models')
+  const sample = () => start(null)
+
+  useEffect(() => { window.scrollTo(0, 0) }, [page, layout])
+
+  function changeLayout(next: Layout) {
+    setLayout(next)
+    try { localStorage.setItem('webbench.layout', next) } catch { /* keep the choice in memory */ }
+    const url = new URL(location.href)
+    url.searchParams.set('layout', next)
+    window.history.replaceState(null, '', url)
+  }
+
+  function start(target: Model | null) {
+    close()
+    setPage({ kind: 'benchmark', request: { model: target, selection } })
+  }
+
+  function showHistory(run: LocalRun) {
+    setModel(run.model)
+    setSelection(run.attempts.map(attempt => attempt.test))
+    setPage({ kind: 'report', run })
+    close()
+  }
+
+  return (
+    <>
+      <Header home={page.kind === 'home'} layout={layout} setLayout={changeLayout}
+        back={page.kind === 'report' ? home : undefined} about={() => setPanel('about')} history={() => setPanel('history')} />
+      <main>
+        {page.kind === 'home' && <Landing model={model} selectModel={setModel} selection={selection}
+          selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
+        {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample}
+          save={run => setHistory(storeHistory([run, ...history.recent]))}
+          finish={run => setPage({ kind: 'report', run })} />}
+        {page.kind === 'report' && <Results run={page.run} saved={history.saved} home={home} repeat={page.run.model ? prepare : sample} />}
+      </main>
+      {panel === 'models' && <ChooseModel model={model} close={close} select={next => { setModel(next); close() }} />}
+      {panel === 'tests' && <ChooseTests selection={selection} close={close} apply={items => { setSelection(items); close() }} />}
+      {panel === 'prepare' && <Prepare model={model} close={close} start={() => start(model)} sample={sample}
+        change={page.kind === 'report' ? () => { home(); openModels() } : openModels} />}
+      {panel === 'about' && <Method close={close} sample={page.kind === 'home' ? sample : undefined} />}
+      {panel === 'history' && <History runs={history.recent} select={showHistory} close={close}
+        clear={() => setHistory(storeHistory([]))} />}
+    </>
+  )
 }
