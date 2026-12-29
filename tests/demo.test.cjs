@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const cases = require('../prototype/cases.js')();
+const diagram = require('../prototype/evidence.js');
 const { models, groups, createRun } = require('../prototype/demo.js')(cases);
 const ids = cases.map(item => item.id);
 
@@ -35,4 +36,16 @@ test('the right scripted answers are used for each model', () => {
     const missed = results.filter(item => !item.correct).map(item => item.test.id);
     assert.deepEqual(missed.sort(), [...model.misses].sort());
   });
+});
+
+test('diagrams reveal grading evidence only after a response', () => {
+  for (const item of cases) {
+    const pass = { test: item, correct: true, answer: item.expected };
+    const miss = { test: item, correct: false, answer: item.alternative.answer };
+    const prompt = diagram(pass, false);
+    assert.match(prompt, /<text /, item.id);
+    assert.equal(prompt, diagram(miss, false), item.id);
+    assert.notEqual(prompt, diagram(pass, true), item.id);
+    assert.notEqual(prompt, diagram(miss, true), item.id);
+  }
 });
