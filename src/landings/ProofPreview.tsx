@@ -11,7 +11,7 @@ export function ProofPreview(props: LandingProps) {
   // Keep the same question when an earlier test is removed in the picker.
   const [current, setCurrent] = useState(selection[0])
   const index = Math.max(0, selection.indexOf(current))
-  const test = selection[index]
+  const test = (props.questions ?? selection)[index]
 
   function preview(group: TestCase['group']) {
     const first = selection.find(item => item.group === group)
@@ -20,7 +20,7 @@ export function ProofPreview(props: LandingProps) {
 
   function choose(next: readonly TestCase[]) {
     const added = next.find(item => !selection.includes(item))
-    setCurrent(added ?? (next.includes(test) ? test : next[0]))
+    setCurrent(added ?? (next.includes(selection[index]) ? selection[index] : next[0]))
     props.selectTests(next)
   }
 

@@ -51,7 +51,7 @@ export function Question({ test, result, model, children }: {
   )
 }
 
-type ResultsProps = { run: Run; home: () => void; repeat: () => void; saved: boolean }
+type ResultsProps = { run: Run; home: () => void; repeat: (fresh: boolean) => void; saved: boolean }
 
 export function Results({ run, home, repeat, saved }: ResultsProps) {
   const [review, setReview] = useState<Attempt>()
@@ -74,9 +74,10 @@ export function Results({ run, home, repeat, saved }: ResultsProps) {
           </button>
         ))}
       </div>
-      <div className="row controls">
+      <div className="row controls report-actions">
         <button className="plain" onClick={home}><ArrowLeft /> Change setup</button>
-        <button className="btn primary" onClick={repeat}>{model ? 'Run again' : 'Replay sample'} <RotateCw /></button>
+        <button className="plain" onClick={() => repeat(false)}><RotateCw />Same questions</button>
+        <button className="btn primary" onClick={() => repeat(true)}>New questions <ChevronRight /></button>
       </div>
       {review && <Dialog title={review.test.name} close={() => setReview(undefined)} wide>
         <Question model={model} test={review.test} result={review} />

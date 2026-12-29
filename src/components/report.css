@@ -52,6 +52,12 @@
 .prompt summary { cursor: pointer; }
 .prompt p { white-space: pre-wrap; margin-top: 12px; overflow-wrap: anywhere; }
 .history-rows { margin: 14px 0; }
+.report-actions .plain + .plain { margin-left: auto; }
+@media (max-width: 580px) {
+  .report .report-actions { justify-content: center; }
+  .report .report-actions .plain { margin: 0; }
+  .report-actions .btn { width: 100%; margin-top: 6px; }
+}
 .when { display: block; margin-top: 4px; }
 @media (max-width: 690px) {
   .report { width: min(90vw, 450px); padding-block: 20px 32px; }

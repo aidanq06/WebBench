@@ -7,6 +7,7 @@ export type LandingProps = {
   model: Model
   selectModel: (model: Model) => void
   selection: readonly TestCase[]
+  questions?: readonly TestCase[]
   duration?: string
   selectTests: (tests: readonly TestCase[]) => void
   openModels: () => void

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { loadHistory, storeHistory } from './bench/history'
+import { createRotation, selectQuestions } from './bench/bank'
 import { estimateTime } from './bench/estimate'
 import type { LocalRun, Run } from './bench/session'
 import { tests, type TestCase } from './bench/suite'
@@ -13,7 +14,7 @@ import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
 
-type Panel = 'about' | 'models' | 'tests' | 'prepare' | 'history'
+type Panel = 'about' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
 
 function initialLayout() {
@@ -30,12 +31,19 @@ export function App() {
   const [page, setPage] = useState<Page>({ kind: 'home' })
   const [model, setModel] = useState<Model>(defaultModel)
   const [selection, setSelection] = useState<readonly TestCase[]>(tests)
+  const [rotation] = useState(() => createRotation())
+  const [pool, setPool] = useState(() => rotation.draw())
+  const questions = selectQuestions(pool, selection)
   const [history, setHistory] = useState(() => ({ recent: loadHistory(), saved: true }))
-  const estimate = (skills: readonly TestCase[]) => estimateTime(model, skills, history.recent)
+  const estimate = (skills: readonly TestCase[]) => estimateTime(model, selectQuestions(pool, skills), history.recent)
   const duration = estimate(selection)
   const Landing = layouts[layout].Component
   const close = () => setPanel(undefined)
-  const home = () => setPage({ kind: 'home' })
+  const shuffle = () => setPool(rotation.draw(pool))
+  function home() {
+    shuffle()
+    setPage({ kind: 'home' })
+  }
   const prepare = () => setPanel('prepare')
   const openModels = () => setPanel('models')
   const sample = () => start(null)
@@ -72,14 +80,26 @@ export function App() {
     window.history.replaceState(null, '', url)
   }
 
-  function start(target: Model | null) {
+  function start(target: Model | null, items = questions) {
     close()
-    setPage({ kind: 'benchmark', request: { model: target, selection } })
+    rotation.remember(items)
+    setPage({ kind: 'benchmark', request: { model: target, selection: items } })
+  }
+
+  function repeat(run: Run, fresh: boolean) {
+    const next = fresh ? rotation.draw(pool) : pool
+    setPool(next)
+    if (!run.model) start(null, selectQuestions(next, selection))
+    else {
+      setPage({ kind: 'home' })
+      prepare()
+    }
   }
 
   function showHistory(run: LocalRun) {
     setModel(run.model)
-    setSelection(run.attempts.map(attempt => attempt.test))
+    setSelection(tests.filter(item => run.attempts.some(a => a.test.id === item.id)))
+    setPool(pool.map(item => run.attempts.find(a => a.test.id === item.id)?.test ?? item))
     setPage({ kind: 'report', run })
     close()
   }
@@ -94,17 +114,18 @@ export function App() {
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />
         </Suspense>}
-        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection} duration={duration}
+        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
           save={run => setHistory(storeHistory([run, ...history.recent]))}
           finish={run => setPage({ kind: 'report', run })} />}
-        {page.kind === 'report' && <Results run={page.run} saved={history.saved} home={home} repeat={page.run.model ? prepare : sample} />}
+        {page.kind === 'report' && <Results run={page.run} saved={history.saved} home={home} repeat={fresh => repeat(page.run, fresh)} />}
       </main>
-      {panel === 'models' && <ChooseModel model={model} close={close} select={next => { setModel(next); close() }} />}
+      {(panel === 'models' || panel === 'change-model') && <ChooseModel model={model} close={close}
+        select={next => { setModel(next); setPanel(panel === 'change-model' ? 'prepare' : undefined) }} />}
       {panel === 'tests' && <ChooseTests selection={selection} estimate={estimate} close={close} apply={items => { setSelection(items); close() }} />}
-      {panel === 'prepare' && <Prepare model={model} duration={duration} count={selection.length} close={close} start={() => start(model)} sample={sample}
-        change={page.kind === 'report' ? () => { home(); openModels() } : openModels} />}
+      {panel === 'prepare' && <Prepare model={model} duration={duration} count={questions.length}
+        close={close} start={() => start(model)} sample={sample} change={() => setPanel('change-model')} />}
       {panel === 'about' && <Method close={close} sample={page.kind === 'home' ? sample : undefined} />}
       {panel === 'history' && <History runs={history.recent} select={showHistory} close={close}
         clear={() => setHistory(storeHistory([]))} />}

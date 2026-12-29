@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
 import { defaultLayout, layouts, resolveLayout, showLayoutMenu } from '../src/landings'
@@ -55,6 +56,15 @@ describe('home layouts', () => {
     expect(html).toContain('evidence-art')
     expect(html).not.toContain('ev-answer')
     expect(html.match(/<button[^>]*aria-label="(Previous|Next) question"[^>]*disabled/g)).toHaveLength(2)
+  })
+
+  it('previews the chosen variant when the test has been customized', () => {
+    const Preview = layouts['proof-preview'].Component
+    const planned = question(tests[4], 1)
+    const html = renderToStaticMarkup(<Preview {...props} questions={[planned]} />)
+    expect(html).toContain(planned.question)
+    expect(html).not.toContain(tests[4].question)
+    expect(html).not.toContain(planned.proof)
   })
 
   it.each(['gallery', 'atlas', 'deck', 'proof-studio'] as const)('highlights the selected model in %s', key => {

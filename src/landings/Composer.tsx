@@ -11,12 +11,6 @@ const presets = [
   { label: 'Everyday tasks', Icon: BriefcaseBusiness, items: tests.filter(test => test.group === 'Practical') },
 ]
 
-// Each question gets a segment, with one bar per word scaled by its length.
-const segments = tests.map(test => ({
-  test,
-  words: test.question.replace(/\?$/, '').split(' '),
-}))
-
 export function Composer(props: LandingProps) {
   const { selection, selectTests } = props
   const [preview, setPreview] = useState<TestCase>()
@@ -30,7 +24,9 @@ export function Composer(props: LandingProps) {
       </p>
       <div className="composer-box">
         <div className="composer-wave" role="group" aria-label="Toggle individual tests">
-          {segments.map(({ test, words }, index) => {
+          {tests.map((test, index) => {
+            const question = props.questions?.find(item => item.id === test.id) ?? test
+            const words = question.question.replace(/\?$/, '').split(' ')
             const selected = selection.includes(test)
             const locked = selected && selection.length === 1
             return (
