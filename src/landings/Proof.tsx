@@ -2,13 +2,17 @@ import { groups, tests, type TestCase } from '../bench/suite'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Illustration } from './art'
 import { FacetTurn } from './art/FacetTurn'
+import { useGesture } from './motion/sequence'
 import './proof.css'
 
 type SkillProps = Pick<LandingProps, 'selection' | 'selectTests' | 'art' | 'motion' | 'motionPaused'> & {
   onPreview?: (group: TestCase['group']) => void
 }
 
-export function ProofSkill({ group, art, selection, selectTests, onPreview, motion, motionPaused }: SkillProps & { group: TestCase['group'] }) {
+export function ProofSkill({ group, art, selection, selectTests, onPreview, motion, motionPaused, turnOnce }: SkillProps & {
+  group: TestCase['group']
+  turnOnce?: boolean
+}) {
   const count = selection.filter(test => test.group === group).length
   const total = tests.filter(test => test.group === group).length
   const full = count === total
@@ -21,8 +25,8 @@ export function ProofSkill({ group, art, selection, selectTests, onPreview, moti
       disabled={full && count === selection.length} onClick={toggle}
       onFocus={() => onPreview?.(group)} onPointerMove={onPreview && (() => onPreview(group))}>
       <Illustration group={group} art={art}>
-        {group === 'Quantitative' && (motion === 'turn' || motion === 'drift')
-          ? <FacetTurn continuous={motion === 'drift'} paused={motionPaused} />
+        {group === 'Quantitative' && (turnOnce || motion === 'turn' || motion === 'drift')
+          ? <FacetTurn once={turnOnce} continuous={motion === 'drift'} paused={motionPaused} />
           : null}
       </Illustration>
       {group}
@@ -32,9 +36,10 @@ export function ProofSkill({ group, art, selection, selectTests, onPreview, moti
 }
 
 export function ProofSkills(props: SkillProps) {
+  const gesture = useGesture(props.motion, props.selection, props.motionPaused)
   return (
-    <div className="skills">
-      {groups.map(group => <ProofSkill key={group} group={group} {...props} />)}
+    <div className="skills" data-gesture={gesture}>
+      {groups.map(group => <ProofSkill key={group} group={group} {...props} turnOnce={gesture === 'Quantitative'} />)}
     </div>
   )
 }

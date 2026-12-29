@@ -49,7 +49,9 @@ Proof layouts start with **Fold**. Select the grid icon next to the layout menu 
 
 Use the hearts to save favorites in this browser. Choose **Saved** and open one of your favorites to cycle through the shortlist when you have at least two. Choose **All** to return to every set. The selected set and layout travel together in links like [Fold with Dial](http://localhost:5173/?layout=studio-dial&art=fold). To add a set or change the default, edit the [illustration registry](src/landings/art/index.tsx).
 
-Select **Preview Fold motion** from the layout menu in Proof Studio to [compare animation studies](http://localhost:5173/?layout=studio-dial&art=fold&motion=turn). Use the arrows to step through them or select the name for the full list. Pause freezes a frame and **Still** gives you a static reference. Closing the preview restores your artwork. Motion previews live in the URL and respect the system’s reduced motion setting.
+In Proof Studio, Fold animates one selected category at a time. The crane flies, a letter rises from its envelope, the solid turns and the map traces a route. Each gets one turn per shuffle, with a short pause between animations. The drawings stay still when reduced motion is enabled.
+
+Select **Preview Fold motion** from the layout menu to [compare animation studies](http://localhost:5173/?layout=studio-dial&art=fold&motion=shuffle). Use the arrows to step through them or select the name for the full list. Pause freezes a frame and **Still** gives you a static reference. Closing the preview restores your artwork. The preview choice stays in the URL.
 
 The **Proof Studio selectors** section in that menu changes just the model picker. Choose [Proof Studio](http://localhost:5173/?layout=proof-studio) under **Home layouts** to restore the original download comparison.
 

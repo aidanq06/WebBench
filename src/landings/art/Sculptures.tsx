@@ -33,7 +33,7 @@ export function Fold({ group }: ArtProps) {
         <g className="art-lift">
           <g className="fold-trail-letter">
             <path d="M43 29H107V85H43Z" fill={paper} />
-            <path d="M54 40H72M54 49H95M54 55H93M54 61H81" />
+            <path className="fold-writing" d="M54 40H72M54 49H95M54 55H93M54 61H81" />
             <path d="M43 29V85H107V29L101 79H49Z" fill={ink} opacity={.08} stroke="none" />
           </g>
         </g>
@@ -66,6 +66,8 @@ export function Fold({ group }: ArtProps) {
         <path d="M25 64 58 49 92 63 125 48M25 84 58 69 92 83 125 68M42 31V92M108 31V92"
           strokeOpacity={.25} />
         <path className="fold-trail-route" d="M37 78 52 57 76 77 101 55" strokeDasharray="3 4" strokeWidth={2} />
+        <path className="fold-route-ink" d="M37 78 52 57 76 77 101 55" pathLength="100" strokeDasharray="100" strokeWidth={3} />
+        <ellipse className="fold-route-pulse" cx="103" cy="55" rx="19" ry="9" strokeWidth="2" />
         <circle cx={37} cy={78} r={3.5} fill={ink} />
         <g className="art-lift">
           <g className="fold-trail-pin">

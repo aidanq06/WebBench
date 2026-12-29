@@ -175,7 +175,7 @@ export function App() {
   return (
     <>
       <Header home={showLanding} layout={layout} setLayout={changeLayout}
-        previewMotion={studio ? () => previewMotion('turn') : undefined} comparing={!!preview}
+        previewMotion={studio ? () => previewMotion('shuffle') : undefined} comparing={!!preview}
         sectionBack={showBoard || showBank ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
         about={() => setPanel('about')} history={() => setPanel('history')}>
         {preview ? <MotionPicker motion={preview} select={previewMotion} paused={paused} toggle={() => setPaused(!paused)} />
@@ -191,7 +191,7 @@ export function App() {
             pick={pickQuestion} openTests={() => setPanel('tests')} remove={id => setSelection(selection.filter(item => item.id !== id))}
             shuffle={shuffle} run={prepare} />
         </Suspense>}
-        {showLanding && <Landing art={preview ? 'fold' : art} motion={preview} motionPaused={paused || !!panel}
+        {showLanding && <Landing art={preview ? 'fold' : art} motion={preview} motionPaused={paused || !!panel || route === '#illustrations'}
           model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}

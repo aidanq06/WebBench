@@ -1,14 +1,19 @@
 /* Wing hinges follow the two oblique creases of the original crane. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion="flight"] :is(.fold-crane, .fold-trail-near, .fold-trail-far) {
+  :is([data-motion="flight"], [data-gesture="Reasoning"]) :is(.fold-crane, .fold-trail-near, .fold-trail-far) {
     animation-duration: 5.6s;
     animation-iteration-count: infinite;
     animation-timing-function: cubic-bezier(.44, 0, .28, 1);
     animation-play-state: var(--motion-play, running);
   }
-  [data-motion="flight"] .fold-crane { transform-origin: 75px 72px; animation-name: take-flight; }
-  [data-motion="flight"] .fold-trail-near { transform-origin: 54px 77px; animation-name: near-wing; }
-  [data-motion="flight"] .fold-trail-far { transform-origin: 64px 73px; animation-name: far-wing; }
+  [data-gesture="Reasoning"] :is(.fold-crane, .fold-trail-near, .fold-trail-far) {
+    animation-duration: 3.9s;
+    animation-delay: -.27s;
+    animation-iteration-count: 1;
+  }
+  :is([data-motion="flight"], [data-gesture="Reasoning"]) .fold-crane { transform-origin: 75px 72px; animation-name: take-flight; }
+  :is([data-motion="flight"], [data-gesture="Reasoning"]) .fold-trail-near { transform-origin: 54px 77px; animation-name: near-wing; }
+  :is([data-motion="flight"], [data-gesture="Reasoning"]) .fold-trail-far { transform-origin: 64px 73px; animation-name: far-wing; }
 }
 @keyframes take-flight {
   0%, 7%, 51%, 100% { transform: translate(0, 0) rotate(0deg); }
