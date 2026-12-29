@@ -4,6 +4,9 @@ import { ModelChoice, modelDescription, sizeText } from '../components/ModelName
 import { models } from '../inference'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import { ProofSkills } from './Proof'
+import { Divider } from './motion/Divider'
+import './art/paper-trail.css'
+import './motion/flight.css'
 import './proof-studio.css'
 
 const largestDownload = Math.max(...models.map(model => model.downloadMB))
@@ -36,9 +39,12 @@ export function studioWith(Selector: ComponentType<LandingProps>) {
     return (
       <div className="landing proof proof-studio proof-compact">
         <h1>What should we test?</h1>
-        <div className="studio-setup">
+        <div className="studio-setup" data-motion={props.motion} data-paused={props.motionPaused || undefined}>
           <ProofSkills {...props} />
-          <div className="studio-panel"><Selector {...props} /></div>
+          <div className="studio-panel">
+            {props.motion && <Divider motion={props.motion} />}
+            <Selector {...props} />
+          </div>
         </div>
         <div className="launch studio-launch">
           <TestPicker {...props} />

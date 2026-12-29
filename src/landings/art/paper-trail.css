@@ -1,0 +1,60 @@
+/* The four drawings share a clock. Each gesture finishes before the next begins. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="trail"] svg[data-art="fold"] [class^="fold-trail-"] {
+    transform-box: view-box;
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(.43, 0, .26, 1);
+    animation-play-state: var(--motion-play, running);
+  }
+  [data-motion="trail"] .fold-trail-far {
+    transform-origin: 64px 73px;
+    animation-name: fold-far;
+  }
+  [data-motion="trail"] .fold-trail-near {
+    transform-origin: 54px 77px;
+    animation-name: fold-near;
+  }
+  [data-motion="trail"] .fold-trail-letter {
+    transform-origin: 75px 76px;
+    animation-name: fold-letter;
+  }
+  [data-motion="trail"] .fold-trail-turn {
+    transform-origin: 75px 60px;
+    animation-name: fold-turn;
+  }
+  [data-motion="trail"] .fold-trail-route { animation-name: fold-route; }
+  [data-motion="trail"] .fold-trail-pin {
+    transform-origin: 103px 55px;
+    animation-name: fold-pin;
+  }
+}
+
+/* The rotation axes follow the two creases so neither wing detaches. */
+@keyframes fold-far {
+  0%, 3.5%, 14%, 100% { transform: rotate3d(25, -6, 0, 0deg); }
+  8% { transform: rotate3d(25, -6, 0, -39deg); }
+}
+@keyframes fold-near {
+  0%, 4%, 15%, 100% { transform: rotate3d(34, -11, 0, 0deg); }
+  9% { transform: rotate3d(34, -11, 0, 54deg); }
+}
+@keyframes fold-letter {
+  0%, 22%, 36%, 100% { transform: translateY(0) rotate(0deg); }
+  27%, 30% { transform: translateY(-12px) rotate(4deg); }
+}
+@keyframes fold-turn {
+  0%, 43% { transform: rotate(0deg); }
+  59%, 100% { transform: rotate(360deg); }
+}
+/* Four complete dash periods leave the route unchanged across the loop seam. */
+@keyframes fold-route {
+  0%, 66% { stroke-dashoffset: 0; stroke-width: 2; }
+  71% { stroke-width: 3.25; }
+  76%, 100% { stroke-dashoffset: -28; stroke-width: 2; }
+}
+@keyframes fold-pin {
+  0%, 71%, 81%, 100% { transform: translateY(0) rotate(0deg); }
+  74% { transform: translateY(-3px) rotate(-11deg); }
+  77% { transform: translateY(1px) rotate(3deg); }
+}

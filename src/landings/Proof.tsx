@@ -1,13 +1,14 @@
 import { groups, tests, type TestCase } from '../bench/suite'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Illustration } from './art'
+import { FacetTurn } from './art/FacetTurn'
 import './proof.css'
 
-type SkillProps = Pick<LandingProps, 'selection' | 'selectTests' | 'art'> & {
+type SkillProps = Pick<LandingProps, 'selection' | 'selectTests' | 'art' | 'motion' | 'motionPaused'> & {
   onPreview?: (group: TestCase['group']) => void
 }
 
-export function ProofSkill({ group, art, selection, selectTests, onPreview }: SkillProps & { group: TestCase['group'] }) {
+export function ProofSkill({ group, art, selection, selectTests, onPreview, motion, motionPaused }: SkillProps & { group: TestCase['group'] }) {
   const count = selection.filter(test => test.group === group).length
   const total = tests.filter(test => test.group === group).length
   const full = count === total
@@ -19,7 +20,11 @@ export function ProofSkill({ group, art, selection, selectTests, onPreview }: Sk
     <button aria-pressed={full ? true : count ? 'mixed' : false}
       disabled={full && count === selection.length} onClick={toggle}
       onFocus={() => onPreview?.(group)} onPointerMove={onPreview && (() => onPreview(group))}>
-      <Illustration group={group} art={art} />
+      <Illustration group={group} art={art}>
+        {group === 'Quantitative' && (motion === 'turn' || motion === 'drift')
+          ? <FacetTurn continuous={motion === 'drift'} paused={motionPaused} />
+          : null}
+      </Illustration>
       {group}
       <span>{count} of {total}</span>
     </button>

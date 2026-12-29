@@ -1,0 +1,89 @@
+.divider-art {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: calc(.5px - clamp(24px, 4vw, 50px));
+  transform: translate(-50%, -50%);
+  width: 36px;
+  background: var(--paper);
+  box-shadow: 0 0 0 12px var(--paper);
+  color: color-mix(in srgb, var(--ink) 78%, var(--paper));
+}
+@media (max-width: 760px) {
+  .divider-art {
+    left: 50%;
+    top: -5px;
+    width: 22px;
+    box-shadow: none;
+  }
+}
+.divider-art :is(.iris-wheel, .fan-leaf, .sand-glass) {
+  transform-origin: 24px 24px;
+}
+.divider-art * {
+  animation-timing-function: cubic-bezier(.6, 0, .15, 1);
+  animation-duration: 4.6s;
+  animation-iteration-count: infinite;
+  animation-play-state: var(--motion-play, running);
+}
+
+.iris-wheel { animation-name: iris-turn; }
+.iris-blade { animation-name: iris-open; transform-origin: 26px 7px; }
+@keyframes iris-turn {
+  0%, 9% { transform: rotate(0deg); }
+  48%, 100% { transform: rotate(135deg); }
+}
+@keyframes iris-open {
+  0%, 8%, 48%, 100% { transform: rotate(0deg); }
+  25%, 30% { transform: rotate(24deg); }
+}
+
+.divider-art .orbit-dot {
+  transform-origin: center;
+  transform-box: fill-box;
+  offset-path: path("M4 27.33 A22 8 0 1 0 44 20.67 A22 8 0 1 0 4 27.33 Z");
+  animation-name: orbit-path;
+  animation-duration: 5.3s;
+  animation-timing-function: cubic-bezier(.45, 0, .55, 1);
+}
+@keyframes orbit-path {
+  0%, 6% { offset-distance: 0%; opacity: 1; }
+  34% { opacity: 1; }
+  38%, 41% { opacity: 0; }
+  45% { opacity: 1; }
+  65%, 100% { offset-distance: 100%; opacity: 1; }
+}
+
+.sand-glass { animation-name: flip-glass; }
+.sand-top, .sand-bottom, .sand-stream { animation-timing-function: linear; }
+.sand-bottom { animation-name: drain; transform-origin: 24px 27px; }
+.sand-top { animation-name: fill-glass; transform-origin: 24px 10px; }
+.sand-stream { animation-name: pour; }
+@keyframes flip-glass {
+  0%, 8% { transform: rotate(0deg); }
+  29%, 100% { transform: rotate(180deg); }
+}
+@keyframes drain {
+  0%, 28% { transform: scale(1); }
+  78%, 100% { transform: scale(0); }
+}
+@keyframes fill-glass {
+  0%, 30% { transform: scaleY(0); }
+  81%, 100% { transform: scaleY(1); }
+}
+@keyframes pour {
+  0%, 24%, 79%, 100% { opacity: 0; }
+  27%, 76% { opacity: 1; }
+  to { stroke-dashoffset: -96; }
+}
+
+.fan-leaf { animation-name: fan-twist; }
+@keyframes fan-twist {
+  0%, 5% { transform: rotate(0); }
+  28%, 48% { transform: rotate(90deg); }
+  72%, 100% { transform: rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sand-top, .sand-stream { opacity: 0; }
+}

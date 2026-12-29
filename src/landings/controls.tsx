@@ -3,9 +3,12 @@ import { ModelName } from '../components/ModelName'
 import { tests, type TestCase } from '../bench/suite'
 import type { Model } from '../inference'
 import type { Art } from './art'
+import type { Motion } from './motion/studies'
 
 export type LandingProps = {
   art?: Art
+  motion?: Motion
+  motionPaused?: boolean
   model: Model
   selectModel: (model: Model) => void
   selection: readonly TestCase[]

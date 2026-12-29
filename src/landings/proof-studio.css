@@ -1,4 +1,5 @@
 .landing.proof-studio { padding-block: 24px 52px; }
+.studio-setup[data-paused] { --motion-play: paused; }
 .studio-setup {
   width: min(100%, 916px);
   display: grid;
@@ -98,11 +99,11 @@
   .studio-models .lucide { width: 12px; }
 }
 @media (max-width: 760px) and (min-height: 771px) and (max-height: 860px) {
-  .proof-studio .studio-setup:has(.studio-panel > :not(.studio-models)) {
+  .proof-studio .studio-setup:has(.studio-panel > :not(.studio-models, .divider-art)) {
     margin-block: 14px;
     gap: 12px;
   }
-  .studio-setup:has(.studio-panel > :not(.studio-models)) .skills svg { width: min(85%, 12svh); }
+  .studio-setup:has(.studio-panel > :not(.studio-models, .divider-art)) .skills svg { width: min(85%, 12svh); }
 }
 @media (max-width: 760px) and (max-height: 750px) {
   .landing.proof-studio { padding-block: 8px 12px; }

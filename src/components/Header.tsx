@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
+import { Aperture, ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
 import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
 
 type Props = {
@@ -7,13 +7,15 @@ type Props = {
   home: boolean
   layout: Layout
   setLayout: (layout: Layout) => void
+  previewMotion?: () => void
+  comparing?: boolean
   about: () => void
   history: () => void
   back?: () => void
   sectionBack?: () => void
 }
 
-function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) {
+function LayoutMenu({ layout, setLayout, previewMotion }: Pick<Props, 'layout' | 'setLayout' | 'previewMotion'>) {
   const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const label = (Object.hasOwn(studioSelectors, layout) ? 'Studio · ' : '') + layouts[layout].label
@@ -33,6 +35,10 @@ function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) 
       </button>
       <div className="layout-menu" popover="auto" id="layouts" ref={menu}
         onToggle={e => setOpen(e.newState === 'open')}>
+        {previewMotion && <button className="option" onClick={() => {
+          menu.current?.hidePopover()
+          previewMotion()
+        }}>Preview Fold motion<Aperture /></button>}
         <span>Proof Studio selectors</span>
         <div className="layout-selectors">{(Object.keys(studioSelectors) as Layout[]).map(option)}</div>
         <span>Home layouts</span>
@@ -74,8 +80,10 @@ export function Header(props: Props) {
   return (
     <header className="site-head">
       {props.back ? <button className="brand" onClick={props.back}>WebBench</button> : <span className="brand">WebBench</span>}
-      {props.home && showLayoutMenu && <LayoutMenu layout={props.layout} setLayout={props.setLayout} />}
+      {props.home && showLayoutMenu && !props.comparing && <LayoutMenu {...props} />}
       {props.home && props.children}
+      {props.home && showLayoutMenu && !props.comparing && props.previewMotion &&
+        <button className="motion-entry" onClick={props.previewMotion}><Aperture />Motion</button>}
       <nav>
         {props.home && <a className="plain board-link chat-link" aria-label="Free chat" title="Free chat" href="#chat"><MessageCircle /><span>Free chat</span></a>}
         {props.home && <a className="plain board-link" aria-label="Question bank" title="Question bank" href="#questions"><BookOpen /><span>Question bank</span></a>}

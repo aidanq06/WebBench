@@ -12,6 +12,8 @@ import { ChooseModel, ChooseTests, Method, Prepare } from './components/SetupDia
 import { layouts, resolveLayout, showLayoutMenu, type Layout } from './landings'
 import { resolveArt, type Art } from './landings/art'
 import { ArtPicker } from './landings/art/ArtPicker'
+import { MotionPicker } from './landings/motion/MotionPicker'
+import { resolveMotion, type Motion } from './landings/motion/studies'
 import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
@@ -48,6 +50,8 @@ function initialModel() {
 export function App() {
   const [layout, setLayout] = useState(() => initialChoice('layout', resolveLayout))
   const [art, setArt] = useState(() => initialChoice('art', resolveArt))
+  const [motion, setMotion] = useState(() => resolveMotion(new URLSearchParams(location.search).get('motion')))
+  const [paused, setPaused] = useState(false)
   const [route, setRoute] = useState(location.hash)
   const [panel, setPanel] = useState<Panel>()
   const [page, setPage] = useState<Page>({ kind: 'home' })
@@ -114,6 +118,18 @@ export function App() {
     setRoute('#illustrations')
   }
 
+  // Motion studies live in the link and leave the saved artwork untouched.
+  function previewMotion(next?: Motion) {
+    const url = new URL(location.href)
+    if (next) {
+      url.searchParams.set('layout', layout)
+      url.searchParams.set('motion', next)
+    } else url.searchParams.delete('motion')
+    window.history.replaceState(null, '', url)
+    setPaused(false)
+    setMotion(next)
+  }
+
   function start(target: Model | null, items = questions) {
     if (route) leaveSection()
     close()
@@ -154,12 +170,16 @@ export function App() {
     )
   }
   const showLanding = page.kind === 'home' && !showBoard && !showBank
+  const studio = layout === 'proof-studio' || layout.startsWith('studio-')
+  const preview = studio && showLayoutMenu ? motion : undefined
   return (
     <>
       <Header home={showLanding} layout={layout} setLayout={changeLayout}
+        previewMotion={studio ? () => previewMotion('turn') : undefined} comparing={!!preview}
         sectionBack={showBoard || showBank ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
         about={() => setPanel('about')} history={() => setPanel('history')}>
-        {showLayoutMenu && (layout.startsWith('proof') || layout.startsWith('studio-')) &&
+        {preview ? <MotionPicker motion={preview} select={previewMotion} paused={paused} toggle={() => setPaused(!paused)} />
+          : showLayoutMenu && (layout.startsWith('proof') || studio) &&
           <ArtPicker art={art} select={changeArt} browsing={route === '#illustrations'} open={browseArt} close={leaveSection} />}
       </Header>
       <main>
@@ -171,7 +191,8 @@ export function App() {
             pick={pickQuestion} openTests={() => setPanel('tests')} remove={id => setSelection(selection.filter(item => item.id !== id))}
             shuffle={shuffle} run={prepare} />
         </Suspense>}
-        {showLanding && <Landing art={art} model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
+        {showLanding && <Landing art={preview ? 'fold' : art} motion={preview} motionPaused={paused || !!panel}
+          model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
           save={run => setHistory(storeHistory([run, ...history.recent]))}
