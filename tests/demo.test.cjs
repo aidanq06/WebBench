@@ -1,0 +1,38 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const cases = require('../prototype/cases.js')();
+const { models, groups, createRun } = require('../prototype/demo.js')(cases);
+const ids = cases.map(item => item.id);
+
+test('each benchmark appears once in one of four groups', () => {
+  assert.equal(new Set(ids).size, 12);
+  for (const group of groups) {
+    assert.equal(cases.filter(item => item.group === group).length, 3);
+  }
+});
+
+test('each example has a matching answer and a distinct failure with evidence', () => {
+  for (const item of cases) {
+    assert.equal(item.answer, item.expected, item.id);
+    assert.notEqual(item.alternative.answer, item.expected, item.id);
+    for (const response of [item, item.alternative]) {
+      assert.ok(response.reasoning.length && response.proof && response.answer);
+    }
+  }
+});
+
+test('a custom run preserves test order and never adds a duplicate', () => {
+  const run = createRun(0, ['scheduling', 'spatial', 'spatial']);
+  assert.deepEqual(run.ids, ['spatial', 'scheduling']);
+  assert.deepEqual(run.results.map(item => item.correct), [true, false]);
+  assert.equal(run.results[1].answer, '10:30 AM');
+  assert.equal(run.results[1].test.expected, '10:45 AM');
+});
+
+test('the right scripted answers are used for each model', () => {
+  models.forEach((model, index) => {
+    const { results } = createRun(index, ids);
+    const missed = results.filter(item => !item.correct).map(item => item.test.id);
+    assert.deepEqual(missed.sort(), [...model.misses].sort());
+  });
+});
