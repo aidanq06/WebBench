@@ -29,6 +29,7 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | Letter | [Tap the stamp to change models](http://localhost:5173/?layout=letter) | [Component](src/landings/Letter.tsx) · [CSS](src/landings/letter.css) |
 | Composer | [Build a test set on the waveform](http://localhost:5173/?layout=composer) | [Component](src/landings/Composer.tsx) · [CSS](src/landings/composer.css) |
 | Atlas | [Compare estimated GPU memory](http://localhost:5173/?layout=atlas) | [Component](src/landings/Atlas.tsx) · [CSS](src/landings/atlas.css) |
+| Deck | [Choose an engraved model card](http://localhost:5173/?layout=deck) | [Component](src/landings/Deck.tsx) · [CSS](src/landings/deck.css) |
 
 In [src/landings/index.ts](src/landings/index.ts), set `defaultLayout` to any registered key to change what new visitors see. The default is `'gallery'`. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
 

@@ -5,10 +5,14 @@ import google from '../assets/google.svg'
 
 const marks = { qwen, meta, google }
 
+export function ProviderMark({ provider }: Pick<Model, 'provider'>) {
+  return <img src={marks[provider]} alt="" width={17} height={17} className={provider} />
+}
+
 export function ModelName({ model }: { model: Model }) {
   return (
     <span className="model-name">
-      <img src={marks[model.provider]} alt="" width={17} height={17} className={model.provider} />
+      <ProviderMark provider={model.provider} />
       {model.name} <span>{model.size}</span>
     </span>
   )

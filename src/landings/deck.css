@@ -1,0 +1,67 @@
+.deck-fan {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 710px, 89svh);
+  aspect-ratio: 2;
+  container-type: inline-size;
+  user-select: none;
+}
+.deck-card {
+  width: 25%;
+  aspect-ratio: 5 / 7;
+  position: absolute;
+  translate: -50% 0;
+  transition: translate .45s var(--ease);
+  cursor: pointer;
+  animation: deal .58s var(--ease) both;
+}
+@keyframes deal {
+  from { left: 50%; top: 25%; rotate: 0deg; }
+}
+.deck-card input { position: absolute; opacity: 0; pointer-events: none; }
+.deck-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 1.9cqw;
+  padding: 2cqw;
+  background: light-dark(#f9f9f6, #292928);
+  border: 1px solid light-dark(#0002, #fff3);
+  box-shadow: 0 2px 4px #0001, 0 6px 20px #0001;
+  font: 2.5cqw Georgia, serif;
+  letter-spacing: -.035em;
+  transition: transform .45s var(--ease), box-shadow .4s, background .4s;
+}
+.deck-corner { font: 550 1.95cqw Inter, sans-serif; display: flex; align-items: center; gap: .72cqw; }
+.deck-corner img { width: 2.7cqw; height: 2.7cqw; }
+.deck-face svg { width: 95%; }
+.deck-caption { opacity: 0; }
+.deck-card :checked + .deck-face .deck-caption { opacity: 1; transition: opacity .25s; }
+.deck-card input:focus-visible + .deck-face { outline: 2px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) {
+  .deck-card:hover:not(:has(:checked)) .deck-face { transform: translateY(-7%); }
+}
+.deck-card:has(:checked) { translate: -50% -24%; }
+.deck-card :checked + .deck-face {
+  background: light-dark(#fff, #393938);
+  box-shadow: 0 2px 4px #0001, 0 12px 30px #0002;
+}
+.deck-title { display: flex; align-items: center; gap: 14px; margin-top: 40px; }
+.deck-title h1 { font-size: clamp(25px, 4vw, 33px); min-width: 6.6em; }
+.deck-title h1 span { color: var(--muted); font-weight: 400; }
+.deck-title .round { color: var(--muted); }
+.deck-title .round:hover { color: var(--ink); }
+.deck p { margin: 7px 0 32px; font-size: 14px; color: var(--muted); }
+.deck .picker { background: var(--soft); }
+.deck .picker:hover { background: var(--line); }
+@media (max-width: 540px) {
+  .deck-fan { width: 104%; }
+  .deck-corner { font-size: 2.45cqw; gap: .5cqw; }
+  .deck-corner img { width: 3cqw; height: 3cqw; }
+  .deck-caption { font-size: 3cqw; }
+  .deck-title { margin-top: 32px; gap: 10px; }
+  .deck p { font-size: 13px; }
+}

@@ -35,7 +35,7 @@ describe('home layouts', () => {
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(3)
   })
 
-  it.each(['gallery', 'atlas'] as const)('highlights the selected model in %s', key => {
+  it.each(['gallery', 'atlas', 'deck'] as const)('highlights the selected model in %s', key => {
     const Landing = layouts[key].Component
     const html = renderToStaticMarkup(<Landing {...props} />)
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)
