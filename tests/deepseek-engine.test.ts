@@ -12,6 +12,8 @@ function stubLoaders() {
   const vocabulary = ['prompt', 'Check ', 'the path.\n', '</think>', '\n', 'Answer: ', 'C1', '']
   const tokenizer = Object.assign(vi.fn((input: string) => ({ input_ids: input })), {
     apply_chat_template: vi.fn(([message]) => message.content + '<assistant>'),
+    encode: (input: string) => Array.from(input),
+    eos_token_id: 7,
     decode: (ids: bigint[]) => ids.map(id => vocabulary[Number(id)]).join(''),
   })
   const generate = vi.fn()
@@ -80,6 +82,29 @@ it('keeps an unfinished reasoning block open and never duplicates a template pre
   expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({ input_ids: '<assistant><think>\n' }))
   expect(result.output).toBe('<think>\nC1')
   expect(result.tokens).toBe(1)
+})
+
+it('uses the R1 template for recent turns and signals when chat history and output are shortened', async () => {
+  const { generate, tokenizer } = stubLoaders()
+  await loadDeepSeek(vi.fn())
+  generate.mockImplementation(({ streamer, max_new_tokens }: { streamer: TextStreamer; max_new_tokens: number }) => {
+    streamer.put([[0n]])
+    streamer.put([Array(max_new_tokens).fill(1n)])
+    streamer.end()
+  })
+  const result = await generateDeepSeek([
+    { role: 'user', content: 'First' }, { role: 'assistant', content: 'a'.repeat(3000) },
+    { role: 'user', content: 'Second' }, { role: 'assistant', content: 'Second reply' },
+    { role: 'user', content: 'Follow up' },
+  ], vi.fn())
+  expect(tokenizer.apply_chat_template).toHaveBeenLastCalledWith([
+    { role: 'user', content: 'Second' }, { role: 'assistant', content: 'Second reply' },
+    { role: 'user', content: 'Follow up' },
+  ], { tokenize: false, add_generation_prompt: true })
+  expect(generate).toHaveBeenLastCalledWith(expect.objectContaining({
+    max_new_tokens: 1536, do_sample: true, temperature: .6,
+  }))
+  expect(result).toMatchObject({ tokens: 1536, truncated: true, contextTrimmed: true })
 })
 
 it('propagates model loading errors without a hosted or CPU retry', async () => {

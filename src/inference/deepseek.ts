@@ -2,7 +2,8 @@ import { AutoModelForCausalLM, AutoTokenizer, env, TextStreamer, type PreTrained
 import mjs from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url'
 import wasm from '../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url'
 import { deepseek } from './catalog'
-import type { Generation, Progress } from './index'
+import { chatWindow } from './chat'
+import type { ChatMessage, Generation, Progress } from './index'
 
 // Each run owns a dedicated worker. Terminating it releases the session and
 // cancels downloads, including those started before the model was available.
@@ -43,11 +44,14 @@ export async function loadDeepSeek(progress: (value: Progress) => void): Promise
   progress({ fraction: 1, text: 'Ready' })
 }
 
-export async function generateDeepSeek(prompt: string, emit: (text: string) => void): Promise<Generation> {
+export async function generateDeepSeek(prompt: string | ChatMessage[], emit: (text: string) => void): Promise<Generation> {
   if (!session) throw new Error('No model loaded')
   const { tokenizer, model } = session
+  const input = typeof prompt === 'string'
+    ? { messages: [{ role: 'user' as const, content: prompt }], maxTokens: deepseek.maxTokens }
+    : await chatWindow(prompt, text => tokenizer.encode(text, { add_special_tokens: false }).length)
   const start = performance.now()
-  const chat = tokenizer.apply_chat_template([{ role: 'user', content: prompt }], {
+  const chat = tokenizer.apply_chat_template(input.messages, {
     tokenize: false, add_generation_prompt: true,
   })
   if (typeof chat !== 'string') throw new Error('Invalid DeepSeek chat template')
@@ -58,16 +62,26 @@ export async function generateDeepSeek(prompt: string, emit: (text: string) => v
   const inputs = tokenizer(chat.replace(/<think>\s*$/, '') + prefix, { add_special_tokens: false })
   let output = prefix
   let tokens = 0
+  let ended = false
   const streamer = new TextStreamer(tokenizer, {
     skip_prompt: true, skip_special_tokens: true,
-    token_callback_function: ids => { tokens += ids.length },
+    token_callback_function: ids => {
+      tokens += ids.length
+      ended = Number(ids.at(-1)) === tokenizer.eos_token_id
+    },
     callback_function: text => {
       output += text
       emit(output)
     },
   })
-  await model.generate({ ...inputs, streamer, do_sample: false, max_new_tokens: deepseek.maxTokens })
+  const sampling = typeof prompt === 'string' ? { do_sample: false } : { do_sample: true, temperature: .6, top_k: 40 }
+  await model.generate({ ...inputs, streamer, ...sampling, max_new_tokens: input.maxTokens })
   const seconds = (performance.now() - start) / 1000
   if (!tokens) throw new Error('Incomplete generation')
-  return { output, tokens, seconds }
+  const result: Generation = { output, tokens, seconds }
+  if (typeof prompt !== 'string') {
+    if (tokens >= input.maxTokens && !ended) result.truncated = true
+    if (input.messages.length < prompt.length) result.contextTrimmed = true
+  }
+  return result
 }

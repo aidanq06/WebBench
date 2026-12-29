@@ -1,10 +1,11 @@
 import type { AppConfig, MLCEngine } from '@mlc-ai/web-llm'
 import { checkDevice, maxTokens, type Model } from './catalog'
-import type { Command, Generation, Reply } from './index'
+import { ChatInputError, chatWindow, tooLong } from './chat'
+import type { ChatMessage, Command, Generation, Reply } from './index'
 
 const send = (reply: Reply) => self.postMessage(reply)
 const progress = (fraction: number, text: string) => send({ type: 'progress', value: { fraction, text } })
-type Generate = (prompt: string, emit: (text: string) => void) => Promise<Generation>
+type Generate = (prompt: string | ChatMessage[], emit: (text: string) => void) => Promise<Generation>
 let generate: Generate | undefined
 
 // Some browsers allow WebGPU and IndexedDB in a worker but deny CacheStorage.
@@ -69,23 +70,29 @@ async function loadWebLLM(model: Model) {
   return engine
 }
 
-async function generateWebLLM(engine: MLCEngine, model: Model, prompt: string, emit: (text: string) => void) {
-  await engine.resetChat()
+async function generateWebLLM(engine: MLCEngine, model: Model, prompt: string | ChatMessage[], emit: (text: string) => void) {
+  // WebLLM reuses its cache only if the supplied history exactly matches.
+  // Measured benchmark questions always start in isolation.
+  if (typeof prompt === 'string') await engine.resetChat()
+  const input = typeof prompt === 'string'
+    ? { messages: [{ role: 'user' as const, content: prompt }], maxTokens: maxTokens(model) }
+    : await chatWindow(prompt, async text => (await engine.tokenize(text)).length)
   const start = performance.now()
   const stream = await engine.chat.completions.create({
-    messages: [{ role: 'user', content: prompt }],
-    temperature: 0,
-    seed: 42,
-    top_p: 1,
-    repetition_penalty: 1,
-    max_tokens: maxTokens(model),
+    messages: input.messages,
+    ...(typeof prompt === 'string'
+      ? { temperature: 0, seed: 42, top_p: 1, repetition_penalty: 1 }
+      : { temperature: .65, top_p: .9, repetition_penalty: 1.05 }),
+    max_tokens: input.maxTokens,
     extra_body: model.provider === 'qwen' ? { enable_thinking: false } : undefined,
     stream: true,
     stream_options: { include_usage: true },
   })
   let output = ''
   let tokens: number | undefined
+  let truncated = false
   for await (const chunk of stream) {
+    if (chunk.choices[0]?.finish_reason === 'length') truncated = true
     const text = chunk.choices[0]?.delta.content
     if (text) {
       output += text
@@ -95,10 +102,17 @@ async function generateWebLLM(engine: MLCEngine, model: Model, prompt: string, e
   }
   const seconds = (performance.now() - start) / 1000
   if (tokens === undefined) throw new Error('Incomplete generation')
-  return { output, tokens, seconds }
+  const result: Generation = { output, tokens, seconds }
+  if (typeof prompt !== 'string') {
+    if (truncated) result.truncated = true
+    if (input.messages.length < prompt.length) result.contextTrimmed = true
+  }
+  return result
 }
 
 function describeError(error: unknown) {
+  if (error instanceof ChatInputError) return error.message
+  if (error instanceof Error && error.name === 'ContextWindowSizeExceededError') return tooLong
   const message = String(error)
   if (/quota|storage space/i.test(message)) {
     return 'There isn’t enough browser storage for this model. Free up space or choose a smaller model.'
@@ -124,7 +138,8 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
     if (data.type === 'load') await load(data.model)
     else {
       if (!generate) throw new Error('No model loaded')
-      const value = await generate(data.prompt, text => send({ type: 'text', value: text }))
+      const prompt = data.type === 'chat' ? data.messages : data.prompt
+      const value = await generate(prompt, text => send({ type: 'text', value: text }))
       send({ type: 'result', value })
     }
   } catch (error) {

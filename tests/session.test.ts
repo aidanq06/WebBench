@@ -25,6 +25,7 @@ type Engine = ReturnType<typeof createEngine>
 const engine = {
   load: vi.fn<Engine['load']>(),
   generate: vi.fn<Engine['generate']>(),
+  chat: vi.fn<Engine['chat']>(),
   dispose: vi.fn<Engine['dispose']>(),
 }
 
@@ -78,6 +79,7 @@ describe('benchmark sessions', () => {
     const session = createSession(model, [spatial, arithmetic], save)
     await session.start(() => phases.push(session.snapshot().phase))
     expect(checkDevice).toHaveBeenCalledWith(model)
+    expect(engine.chat).not.toHaveBeenCalled()
     expect(phases[0]).toEqual({ kind: 'loading', progress: { fraction: 0, text: 'Starting the local engine…' } })
     expect(phases).toContainEqual({ kind: 'loading', progress })
     expect(session.snapshot()).toMatchObject({ phase: { kind: 'answering', ready: true }, grades: [] })

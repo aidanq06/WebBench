@@ -3,9 +3,11 @@ import type { Model } from './catalog'
 export { checkDevice, deepseek, maxTokens, models, modelURL, type Model } from './catalog'
 
 export type Progress = { fraction: number; text: string }
-export type Generation = { output: string; tokens: number; seconds: number }
+export type Generation = { output: string; tokens: number; seconds: number; truncated?: boolean; contextTrimmed?: boolean }
+export type ChatMessage = { role: 'user' | 'assistant'; content: string }
 
-export type Command = { type: 'load'; model: Model } | { type: 'generate'; prompt: string }
+type Completion = { type: 'generate'; prompt: string } | { type: 'chat'; messages: ChatMessage[] }
+export type Command = { type: 'load'; model: Model } | Completion
 export type Reply =
   | { type: 'progress'; value: Progress }
   | { type: 'ready' }
@@ -13,7 +15,7 @@ export type Reply =
   | { type: 'result'; value: Generation }
   | { type: 'error'; message: string }
 
-// One worker and one outstanding request per run. Termination also cancels
+// One worker and one outstanding request per engine. Termination also cancels
 // pending downloads, even if WebLLM has not returned an engine handle yet.
 export function createEngine() {
   let worker: Worker | undefined
@@ -55,7 +57,7 @@ export function createEngine() {
         worker.onerror = () => dispose(new Error('The local engine stopped. Check that WebBench is running, then reload this page.'))
         worker.onmessageerror = () => dispose(new Error('The local engine returned an unreadable message.'))
       }
-      if (!worker) throw new Error('Load a model before starting a test.')
+      if (!worker) throw new Error('Load a model before sending a prompt.')
       pending = reject
       worker.onmessage = ({ data }: MessageEvent<Reply>) => {
         if (stopped || !pending) return
@@ -76,6 +78,13 @@ export function createEngine() {
     })
   }
 
+  function complete(command: Completion, onText: (output: string) => void) {
+    return request<Generation>(command, (reply, done) => {
+      if (reply.type === 'text') onText(reply.value)
+      if (reply.type === 'result') done(reply.value)
+    })
+  }
+
   return {
     load(model: Model, onProgress: (value: Progress) => void) {
       return request<void>({ type: 'load', model }, (reply, done) => {
@@ -84,10 +93,10 @@ export function createEngine() {
       })
     },
     generate(prompt: string, onText: (output: string) => void) {
-      return request<Generation>({ type: 'generate', prompt }, (reply, done) => {
-        if (reply.type === 'text') onText(reply.value)
-        if (reply.type === 'result') done(reply.value)
-      })
+      return complete({ type: 'generate', prompt }, onText)
+    },
+    chat(messages: ChatMessage[], onText: (output: string) => void) {
+      return complete({ type: 'chat', messages }, onText)
     },
     dispose: () => dispose(),
   }
