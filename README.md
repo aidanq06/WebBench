@@ -1,39 +1,48 @@
 # WebBench
 
-WebBench is an interactive prototype for exploring how small language models handle everyday problems. The goal is to run each model locally in the browser with WebGPU.
+Run a small language model in your browser, watch its answers arrive and inspect each grade. WebBench is a React and TypeScript app built with Vite. A dedicated worker runs [WebLLM](https://webllm.mlc.ai/) on WebGPU.
 
-## Try the preview
+## Run locally
 
-Open [prototype/index.html](prototype/index.html) in a modern browser. No server or package installation is required.
+Use Node.js 22.12+ and npm. From the project directory, run
 
-Gallery opens by default. Use the menu beside **WebBench** to switch between designs. Each one keeps its own model, tests, and run history until you reload. In-progress runs pause while you explore other designs.
+```sh
+npm ci
+npm run dev
+```
 
-- [Gallery](prototype/index.html#gallery) lets you choose a model by selecting its sculpture.
-- [Folio](prototype/index.html#folio) pairs each model family with a monochrome print. Choose a print and use the parameter count to change size.
-- [Orbit](prototype/index.html#orbit) shows one sculptural form at a time. Drag across it or use the arrows to change models.
-- [Sentence](prototype/index.html#sentence) puts the two choices directly in the headline.
-- [Proof](prototype/index.html#proof) lets you select whole groups of tests by clicking the illustrations.
-- [Tide](prototype/index.html#tide) sets the controls alongside a moving field of curves.
-- [Index](prototype/index.html#index) lets you search by model, provider, or size. Enter selects the first match.
-- [Dial](prototype/index.html#dial) starts with parameter count. Slide to another size or open the model menu for the full list.
-- [Reel](prototype/index.html#reel) lets you preview individual problems and run a single test.
-- [Notebook](prototype/index.html#notebook) lets you browse the selected questions before running them.
-- [Knot](prototype/index.html#knot) keeps the original compact controls and rotating point cloud.
+Open the address Vite prints in a WebGPU-capable browser. Use localhost or HTTPS. Choose a model and press **Run benchmark** to check compatibility and see the estimated download and GPU memory. **Start local run** loads the model. Qwen3 0.6B has the smallest first download at about 352 MB plus runtime files.
 
-Choose a model and press **Run benchmark**. Small [provider marks](docs/marks.md) identify Qwen3, Meta’s Llama 3.2, and Google’s Gemma 3. The default run includes all twelve examples across reasoning, language, quantitative skills, and practical tasks. Open **All 12 tests** to choose a subset. Pause a run to inspect a diagram, or select a completed test in the results to review the explanation and grade.
+The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
-The twelve tests use synthetic questions, scripted reasoning summaries, and scripted answers. Each grade compares a sample answer with a fixed reference. The preview downloads no model weights, performs no inference, and provides no measurements of real models or hardware.
+## Change the home page
 
-Open **How it works** and choose **Check answer** to see how the grader uses a story and a floor plan to verify a location. This example comes from the training split of [Meta bAbI](https://huggingface.co/datasets/facebook/babi_qa) and stays outside the scored run.
+Use the menu beside **WebBench**. Switching layouts preserves the model and test selection. To share a layout, copy its URL.
 
-Run the example checks with `node --test tests/demo.test.cjs`.
+| Layout | Try it locally | Edit the design |
+| --- | --- | --- |
+| Gallery | [Choose a sculpture](http://localhost:5173/?layout=gallery) | [Component](src/landings/Gallery.tsx) · [CSS](src/landings/gallery.css) |
+| Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
+| Sentence | [Edit the headline](http://localhost:5173/?layout=sentence) | [Component](src/landings/Sentence.tsx) · [CSS](src/landings/sentence.css) |
 
-See [public question banks](docs/question-banks.md) for six candidate datasets, grading options, and a proposed pilot protocol.
+In [src/landings/index.ts](src/landings/index.ts), change `defaultLayout` from `'gallery'` to `'proof'` or `'sentence'` to change what new visitors see. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
 
-## First live experiment
+To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the component, give it a scoped stylesheet and register it in `layouts`. The menu and URL handling pick it up automatically. [LandingProps and shared controls](src/landings/controls.tsx) connect it to the existing model picker, test picker, run and sample actions. [App](src/App.tsx) owns the setup and navigation. The [base styles](src/styles/base.css) set typography, spacing and light and dark colors.
 
-Give two models the same pair of calendars as text. Ask each for the earliest shared 30-minute opening. Compute the answer in code and draw each proposed meeting on the calendar. Use the results to answer three questions.
+## How a run works
 
-- Can the smallest model understand the prompt across several phrasings?
-- Can the grader accept equivalent times and flag ambiguous answers?
-- Does seeing accuracy alongside response time help someone choose a model for their device?
+- [The catalog](src/inference/catalog.ts) lists the exact model builds, estimated file sizes and WebGPU requirements. The worker warms up once and resets chat for every question. It requests up to 160 tokens at temperature zero with a fixed seed.
+- [The suite](src/bench/suite.ts) has twelve synthetic tasks in four groups. Each model receives a text prompt. The diagrams illustrate the same inputs and reveal [grading evidence](src/components/Evidence.tsx) after the reply. Six tasks ask for a short explanation. The others require a specific output format.
+- Each task earns one point for a matching answer. Explanation tasks accept a standalone answer or one final line labeled `Answer:` after the explanation. The grader rejects competing answer lines. It accepts selected equivalent forms such as `10:45` and `10:45 AM`. JSON field order is flexible and value types must match. Explanations receive no points.
+- The rate is total generated tokens divided by total response seconds, including prompt processing. Downloads, warmup and reading time are excluded. Accuracy and speed are reported separately. Turn off **Auto-next** to stay on a grade. Select a result to see its prompt, reply and answer key.
+- [History](src/bench/history.ts) keeps up to 15 completed local runs for the current suite version in browser storage. Incomplete runs and samples are excluded. Clearing history leaves cached model files intact. Bump `suiteVersion` when changing prompts, questions or grading rules.
+
+This is a small exploratory suite. One result can reflect formatting mistakes as well as reasoning errors. Compare runs on the same questions and suite version. For a future opt-in leaderboard, use full runs, group models by size and separate device performance from accuracy. Treat browser submissions as client-reported. The current app has no remote database, accounts or uploads.
+
+## Development
+
+- `npm test` runs the app tests and the original prototype checks. Automated tests use a mock inference engine and require no model download.
+- `npm run build` checks TypeScript and builds the static site in `dist/`. Use `npm run preview` to inspect it.
+- For a live smoke test, select **Scheduling** alone and start a local run. Check that the diagram reveals the first shared opening after the response. Refresh and reopen the run in **Run history**. Run a scripted sample and verify the history count stays unchanged.
+
+See the [design archive](prototype/README.md), [public question bank notes](docs/question-banks.md) and [provider mark credits](docs/marks.md). The bAbI training example stays in the design archive.
