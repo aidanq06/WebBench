@@ -1,6 +1,7 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Pause, Play, RotateCw } from 'lucide-react'
 import { createSession, type LocalRun, type Run } from '../bench/session'
+import { estimateMs, formatDuration, readingTimeMs } from '../bench/estimate'
 import type { TestCase } from '../bench/suite'
 import { models, type Model } from '../inference'
 import { Sculpture } from './Sculpture'
@@ -10,6 +11,7 @@ import { Question } from './Report'
 export type Request = { model: Model | null; selection: readonly TestCase[] }
 type Props = {
   request: Request
+  history: LocalRun[]
   modalOpen: boolean
   home: () => void
   sample: () => void
@@ -19,7 +21,20 @@ type Props = {
 
 type Session = ReturnType<typeof createSession>
 
-export function Benchmark({ request, modalOpen, home, sample, save, finish }: Props) {
+function TimeLeft({ budget, paused }: { budget: number; paused: boolean }) {
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    if (paused) return
+    const timer = setInterval(() => {
+      if (!document.hidden) setElapsed(value => value + 1000)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [paused])
+  if (elapsed >= budget) return null
+  return <> · ≈ {formatDuration(Math.max(1000, budget - elapsed))} left</>
+}
+
+export function Benchmark({ request, history, modalOpen, home, sample, save, finish }: Props) {
   const { model, selection } = request
   const [view, setView] = useState<ReturnType<Session['snapshot']>>()
   const [automatic, setAutomatic] = useState(true)
@@ -55,11 +70,15 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
   }, [model, selection, retry, modalOpen])
 
   const phase = view?.phase
+  const position = view?.index ?? 0
+  const result = phase?.kind === 'graded' ? phase.result : undefined
+  const remaining = useMemo(() => result
+    ? readingTimeMs(result.explanation, result.answer) + estimateMs(model, selection.slice(position + 1), history)
+    : estimateMs(model, selection.slice(position), history), [model, selection, history, position, result])
   useEffect(() => { window.scrollTo(0, 0) }, [view?.index])
   useEffect(() => {
     if (phase?.kind !== 'graded' || !automatic || modalOpen) return
-    const words = (phase.result.explanation + ' ' + phase.result.answer).trim().split(/\s+/).length
-    const readingTime = Math.min(20000, Math.max(5000, words * 250))
+    const readingTime = readingTimeMs(phase.result.explanation, phase.result.answer)
     let timer: ReturnType<typeof setTimeout>
     function schedule() {
       clearTimeout(timer)
@@ -100,12 +119,13 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
 
   const { index, grades } = view
   const test = selection[index]
-  const result = phase.kind === 'graded' ? phase.result : undefined
   return (
     <div className="report live">
       <div className="row">
         <span>{test.name}</span>
-        <span className="muted">{index + 1} of {selection.length}</span>
+        <span className="muted">{index + 1} of {selection.length}
+          {automatic && <TimeLeft key={index + phase.kind} budget={remaining} paused={modalOpen} />}
+        </span>
       </div>
       <div className="steps" aria-hidden="true">
         {selection.map((item, i) => <span key={item.id}

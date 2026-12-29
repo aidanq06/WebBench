@@ -24,7 +24,15 @@
 .picker:hover { background: var(--soft); }
 .launch .picker > .lucide:last-child { display: none; }
 .launch .btn { min-height: 46px; }
-.sample-link { margin-top: 11px; }
+.sample-link { margin-top: 11px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 9px; font-size: 13px; color: var(--muted); }
+.sample-link > span::after { content: '·'; margin-left: 9px; }
+.sample-link > span { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.sample-link .lucide { width: 14px; margin-right: 5px; }
+.sample-link .text-link { padding-inline: 0; }
+.letter .sample-link, .atlas .sample-link { justify-content: flex-start; }
+@media (max-width: 370px) {
+  .sample-link, .sample-link .text-link { font-size: 12px; }
+}
 @media (max-width: 540px) {
   .landing { padding: 24px 5vw 44px; }
   .subtitle { font-size: 14px; }

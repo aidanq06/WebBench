@@ -17,6 +17,8 @@ The browser caches the files internally. They won’t appear in your Downloads f
 
 The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
+The [time estimate](src/bench/estimate.ts) includes response playback, grading and Auto-next reading pauses. It excludes model download and setup. It starts with a rough estimate based on model size and example replies. After local runs it uses the median of up to five recent responses to each test on that model. Turning off Auto-next hides the remaining time.
+
 ## Change the home page
 
 Use the menu beside **WebBench**. Switching layouts preserves the model and test selection. To share a layout, copy its URL.

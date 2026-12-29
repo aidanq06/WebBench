@@ -36,6 +36,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .groups legend { padding: 0 8px 4px; font-size: 13px; color: var(--muted); }
 .test-choice { font-size: 14px; padding: 6px 8px; min-height: 39px; }
 .test-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.test-choice .end { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 12px; }
 .dialog-actions { display: grid; gap: 5px; margin: 22px 0 -8px; }
 .model-option { background: var(--soft); margin-top: 4px; padding-inline: 14px; }
 .specs { display: grid; gap: 10px; margin-block: 18px; }
@@ -56,4 +57,8 @@ body:has(.sheet[open]) { overflow: hidden; }
   .test-choice { min-height: 44px; }
   .sheet .note.row { position: sticky; bottom: -1px; background: var(--surface); padding-block: 10px; }
   .sheet .option { font-size: 14px; gap: 7px; }
+}
+@media (max-width: 360px) {
+  .sheet .note.row { gap: 4px; }
+  .sheet .note.row button { padding-inline: 9px; font-size: 13px; }
 }

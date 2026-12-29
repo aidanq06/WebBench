@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ChevronDown, Clock3, SlidersHorizontal } from 'lucide-react'
 import { ModelName } from '../components/ModelName'
 import { tests, type TestCase } from '../bench/suite'
 import type { Model } from '../inference'
@@ -7,6 +7,7 @@ export type LandingProps = {
   model: Model
   selectModel: (model: Model) => void
   selection: readonly TestCase[]
+  duration?: string
   selectTests: (tests: readonly TestCase[]) => void
   openModels: () => void
   openTests: () => void
@@ -46,6 +47,11 @@ export function Launch({ run }: LandingProps) {
   )
 }
 
-export function SampleLink({ sample }: LandingProps) {
-  return <button className="text-link sample-link" onClick={sample}>Try a sample without downloading</button>
+export function SampleLink({ sample, duration }: LandingProps) {
+  return (
+    <div className="sample-link">
+      {duration && <span title="Estimated run time with Auto-next, excluding setup"><Clock3 />≈ {duration}</span>}
+      <button className="text-link" onClick={sample}>Try a sample without downloading</button>
+    </div>
+  )
 }

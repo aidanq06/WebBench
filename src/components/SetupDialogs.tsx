@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check, ChevronRight, CircleCheck, Cpu, Download } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, CircleCheck, Clock3, Cpu, Download } from 'lucide-react'
 import { groups, tests, type TestCase } from '../bench/suite'
 import { checkDevice, models, type Model } from '../inference'
 import { testLabel } from '../landings/controls'
@@ -24,9 +24,13 @@ export function ChooseModel({ model, select, close }: Close & { model: Model; se
   )
 }
 
-type ChooseTestsProps = Close & { selection: readonly TestCase[]; apply: (tests: readonly TestCase[]) => void }
+type ChooseTestsProps = Close & {
+  selection: readonly TestCase[]
+  estimate: (items: readonly TestCase[]) => string
+  apply: (tests: readonly TestCase[]) => void
+}
 
-export function ChooseTests({ selection, apply, close }: ChooseTestsProps) {
+export function ChooseTests({ selection, apply, close, estimate }: ChooseTestsProps) {
   const [draft, setDraft] = useState(selection)
   const full = draft.length === tests.length
   return (
@@ -39,7 +43,7 @@ export function ChooseTests({ selection, apply, close }: ChooseTestsProps) {
               <label className="test-choice" key={test.id}>
                 <input type="checkbox" checked={draft.includes(test)} onChange={e => setDraft(e.target.checked
                   ? [...draft, test] : draft.filter(item => item !== test))} />
-                {test.name}
+                {test.name} <span className="end">≈ {estimate([test])}</span>
               </label>
             ))}
           </fieldset>
@@ -48,16 +52,16 @@ export function ChooseTests({ selection, apply, close }: ChooseTestsProps) {
       <div className="row note">
         <button className="plain" onClick={() => setDraft(full ? [] : tests)}>{full ? 'Clear all' : 'Select all'}</button>
         <button className="btn primary" disabled={!draft.length} onClick={() => apply(tests.filter(t => draft.includes(t)))}>
-          Use {testLabel(draft.length)}
+          Use {testLabel(draft.length)}{draft.length > 0 && ' · ≈ ' + estimate(draft)}
         </button>
       </div>
     </Dialog>
   )
 }
 
-type PrepareProps = Close & { model: Model; start: () => void; sample: () => void; change: () => void }
+type PrepareProps = Close & { model: Model; duration: string; count: number; start: () => void; sample: () => void; change: () => void }
 
-export function Prepare({ model, close, start, sample, change }: PrepareProps) {
+export function Prepare({ model, duration, count, close, start, sample, change }: PrepareProps) {
   const [issue, setIssue] = useState<string | null>()
   useEffect(() => {
     let active = true
@@ -75,7 +79,9 @@ export function Prepare({ model, close, start, sample, change }: PrepareProps) {
         <div className="specs">
           <div className="row"><span><Download />First download</span>≈ {sizeText(model.downloadMB)}</div>
           <div className="row"><span><Cpu />Estimated GPU memory</span>≈ {sizeText(model.vramMB)}</div>
+          <div className="row"><span><Clock3 />{testLabel(count)} with Auto-next</span>≈ {duration}</div>
         </div>
+        <p>Estimated time includes reading pauses and excludes model setup.</p>
         <p>Starting the run downloads any missing <a href={'https://huggingface.co/mlc-ai/' + model.id} target="_blank"
           rel="noreferrer">model files</a> into this browser’s cache. Progress appears here. Answers and results stay on this device.</p>
       </>}

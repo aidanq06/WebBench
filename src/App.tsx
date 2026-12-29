@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { loadHistory, storeHistory } from './bench/history'
+import { estimateTime } from './bench/estimate'
 import type { LocalRun, Run } from './bench/session'
 import { tests, type TestCase } from './bench/suite'
 import { Benchmark, type Request } from './components/Benchmark'
@@ -30,6 +31,8 @@ export function App() {
   const [model, setModel] = useState<Model>(defaultModel)
   const [selection, setSelection] = useState<readonly TestCase[]>(tests)
   const [history, setHistory] = useState(() => ({ recent: loadHistory(), saved: true }))
+  const estimate = (skills: readonly TestCase[]) => estimateTime(model, skills, history.recent)
+  const duration = estimate(selection)
   const Landing = layouts[layout].Component
   const close = () => setPanel(undefined)
   const home = () => setPage({ kind: 'home' })
@@ -91,16 +94,16 @@ export function App() {
         {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
           <Leaderboard choose={benchmarkModel} />
         </Suspense>}
-        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection}
+        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
-        {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample}
+        {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
           save={run => setHistory(storeHistory([run, ...history.recent]))}
           finish={run => setPage({ kind: 'report', run })} />}
         {page.kind === 'report' && <Results run={page.run} saved={history.saved} home={home} repeat={page.run.model ? prepare : sample} />}
       </main>
       {panel === 'models' && <ChooseModel model={model} close={close} select={next => { setModel(next); close() }} />}
-      {panel === 'tests' && <ChooseTests selection={selection} close={close} apply={items => { setSelection(items); close() }} />}
-      {panel === 'prepare' && <Prepare model={model} close={close} start={() => start(model)} sample={sample}
+      {panel === 'tests' && <ChooseTests selection={selection} estimate={estimate} close={close} apply={items => { setSelection(items); close() }} />}
+      {panel === 'prepare' && <Prepare model={model} duration={duration} count={selection.length} close={close} start={() => start(model)} sample={sample}
         change={page.kind === 'report' ? () => { home(); openModels() } : openModels} />}
       {panel === 'about' && <Method close={close} sample={page.kind === 'home' ? sample : undefined} />}
       {panel === 'history' && <History runs={history.recent} select={showHistory} close={close}

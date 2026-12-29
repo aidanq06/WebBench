@@ -8,7 +8,7 @@ import type { LandingProps } from '../src/landings/controls'
 const noop = () => {}
 const props: LandingProps = {
   model: models[2], selection: [tests[4]], selectModel: noop, selectTests: noop,
-  openModels: noop, openTests: noop, run: noop, sample: noop,
+  openModels: noop, openTests: noop, run: noop, sample: noop, duration: '11s',
 }
 
 describe('home layouts', () => {
@@ -25,6 +25,7 @@ describe('home layouts', () => {
     const html = renderToStaticMarkup(<Component {...props} />)
     expect(html).toContain('Choose benchmarks, 1 test selected')
     expect(html).toContain('Run benchmark')
+    expect(html).toContain('≈ 11s')
     expect(html).toContain('Try a sample without downloading')
     expect(html).toContain(props.model.name)
     expect(html).not.toContain(tests[4].expected)
