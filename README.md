@@ -34,7 +34,7 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | Atlas | [Compare estimated GPU memory](http://localhost:5173/?layout=atlas) | [Component](src/landings/Atlas.tsx) · [CSS](src/landings/atlas.css) |
 | Deck | [Choose an engraved model card](http://localhost:5173/?layout=deck) | [Component](src/landings/Deck.tsx) · [CSS](src/landings/deck.css) |
 
-In [src/landings/index.ts](src/landings/index.ts), set `defaultLayout` to any registered key to change what new visitors see. The default is `'gallery'`. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
+**Proof Studio** is the default for new visitors. To change it, set `defaultLayout` in [src/landings/index.ts](src/landings/index.ts) to any registered key. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
 
 To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the component, give it a scoped stylesheet and register it in `layouts`. The menu and URL handling pick it up automatically. [LandingProps and shared controls](src/landings/controls.tsx) connect it to the existing model picker, test picker, run and sample actions. [App](src/App.tsx) owns the setup and navigation. The [base styles](src/styles/base.css) set typography, spacing and light and dark colors.
 

@@ -27,7 +27,7 @@ export const layouts = {
 } satisfies Record<string, { label: string; Component: ComponentType<LandingProps> }>
 
 export type Layout = keyof typeof layouts
-export const defaultLayout: Layout = 'gallery'
+export const defaultLayout: Layout = 'proof-studio'
 export const showLayoutMenu = true
 
 export function resolveLayout(query: string | null, saved: string | null): Layout {

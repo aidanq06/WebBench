@@ -12,8 +12,10 @@ const props: LandingProps = {
 }
 
 describe('home layouts', () => {
-  it('prioritizes linked layouts and ignores unregistered or removed keys', () => {
-    expect(resolveLayout(null, null)).toBe(defaultLayout)
+  it('opens Proof Studio by default and honors explicit layout choices', () => {
+    expect(resolveLayout(null, null)).toBe('proof-studio')
+    expect(resolveLayout(null, 'gallery')).toBe(showLayoutMenu ? 'gallery' : defaultLayout)
+    expect(resolveLayout('proof-preview', 'proof-studio')).toBe('proof-preview')
     expect(resolveLayout('proof', 'gallery')).toBe('proof')
     expect(resolveLayout('removed', 'sentence')).toBe(showLayoutMenu ? 'sentence' : defaultLayout)
     expect(resolveLayout('constructor', '__proto__')).toBe(defaultLayout)
