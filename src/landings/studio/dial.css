@@ -66,7 +66,7 @@
   animation: dial-reveal .2s .12s backwards;
 }
 @keyframes dial-reveal { from { opacity: 0; } }
-.dial-announcement { position: absolute; clip-path: inset(50%); white-space: nowrap; }
+.dial-announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) {
   .dial-track label:hover { opacity: 1; }
   .dial-track label:hover .dial-title { filter: none; }
