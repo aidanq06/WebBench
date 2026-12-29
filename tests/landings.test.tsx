@@ -28,7 +28,7 @@ describe('home layouts', () => {
     expect(html).not.toContain(tests[4].expected)
   })
 
-  it.each(['proof', 'proof-list', 'proof-preview'] as const)('distinguishes partial and empty groups in %s', key => {
+  it.each(['proof', 'proof-list', 'proof-preview', 'proof-studio'] as const)('distinguishes partial and empty groups in %s', key => {
     const Proof = layouts[key].Component
     const html = renderToStaticMarkup(<Proof {...props} />)
     expect(html.match(/aria-pressed="mixed"/g)).toHaveLength(1)
@@ -54,7 +54,7 @@ describe('home layouts', () => {
     expect(html.match(/<button[^>]*aria-label="(Previous|Next) question"[^>]*disabled/g)).toHaveLength(2)
   })
 
-  it.each(['gallery', 'atlas', 'deck'] as const)('highlights the selected model in %s', key => {
+  it.each(['gallery', 'atlas', 'deck', 'proof-studio'] as const)('highlights the selected model in %s', key => {
     const Landing = layouts[key].Component
     const html = renderToStaticMarkup(<Landing {...props} />)
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)

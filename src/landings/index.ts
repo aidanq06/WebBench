@@ -4,6 +4,7 @@ import { Gallery } from './Gallery'
 import { Proof } from './Proof'
 import { ProofList } from './ProofList'
 import { ProofPreview } from './ProofPreview'
+import { ProofStudio } from './ProofStudio'
 import { Sentence } from './Sentence'
 import { Letter } from './Letter'
 import { Composer } from './Composer'
@@ -17,6 +18,7 @@ export const layouts = {
   proof: { label: 'Proof', Component: Proof },
   'proof-list': { label: 'Proof List', Component: ProofList },
   'proof-preview': { label: 'Proof Preview', Component: ProofPreview },
+  'proof-studio': { label: 'Proof Studio', Component: ProofStudio },
   sentence: { label: 'Sentence', Component: Sentence },
   letter: { label: 'Letter', Component: Letter },
   composer: { label: 'Composer', Component: Composer },

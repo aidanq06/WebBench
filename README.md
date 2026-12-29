@@ -27,6 +27,7 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
 | Proof List | [Pick individual tests under each drawing](http://localhost:5173/?layout=proof-list) | [Component](src/landings/ProofList.tsx) · [CSS](src/landings/proof-list.css) |
 | Proof Preview | [Browse selected questions and diagrams](http://localhost:5173/?layout=proof-preview) | [Component](src/landings/ProofPreview.tsx) · [CSS](src/landings/proof-preview.css) |
+| Proof Studio | [Compare models beside the skills](http://localhost:5173/?layout=proof-studio) | [Component](src/landings/ProofStudio.tsx) · [CSS](src/landings/proof-studio.css) |
 | Sentence | [Edit the headline](http://localhost:5173/?layout=sentence) | [Component](src/landings/Sentence.tsx) · [CSS](src/landings/sentence.css) |
 | Letter | [Tap the stamp to change models](http://localhost:5173/?layout=letter) | [Component](src/landings/Letter.tsx) · [CSS](src/landings/letter.css) |
 | Composer | [Build a test set on the waveform](http://localhost:5173/?layout=composer) | [Component](src/landings/Composer.tsx) · [CSS](src/landings/composer.css) |
