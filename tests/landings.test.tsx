@@ -14,8 +14,9 @@ const props: LandingProps = {
 }
 
 describe('home layouts', () => {
-  it('opens Proof Studio by default and honors explicit layout choices', () => {
-    expect(resolveLayout(null, null)).toBe('proof-studio')
+  it('opens Proof Studio with Dial by default and honors explicit layout choices', () => {
+    expect(resolveLayout(null, null)).toBe('studio-dial')
+    expect(resolveLayout('proof-studio', 'studio-dial')).toBe('proof-studio')
     expect(resolveLayout(null, 'gallery')).toBe(showLayoutMenu ? 'gallery' : defaultLayout)
     expect(resolveLayout('proof-preview', 'proof-studio')).toBe('proof-preview')
     expect(resolveLayout('proof', 'gallery')).toBe('proof')
