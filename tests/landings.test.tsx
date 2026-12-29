@@ -35,9 +35,9 @@ describe('home layouts', () => {
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(3)
   })
 
-  it('highlights the selected sculpture in Gallery', () => {
-    const Gallery = layouts.gallery.Component
-    const html = renderToStaticMarkup(<Gallery {...props} />)
+  it.each(['gallery', 'atlas'] as const)('highlights the selected model in %s', key => {
+    const Landing = layouts[key].Component
+    const html = renderToStaticMarkup(<Landing {...props} />)
     expect(html.match(/type="radio"/g)).toHaveLength(models.length)
     expect(html.match(/<input[^>]*checked=""[^>]*>/g)).toEqual([expect.stringContaining(props.model.id)])
   })
