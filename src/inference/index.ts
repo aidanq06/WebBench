@@ -1,6 +1,6 @@
 import type { Model } from './catalog'
 
-export { checkDevice, models, type Model } from './catalog'
+export { checkDevice, deepseek, maxTokens, models, modelURL, type Model } from './catalog'
 
 export type Progress = { fraction: number; text: string }
 export type Generation = { output: string; tokens: number; seconds: number }

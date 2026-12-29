@@ -1,4 +1,4 @@
-import { models, type Model } from '../inference/catalog'
+import { deepseek, models, type Model } from '../inference/catalog'
 
 export const runCount = 100_000
 
@@ -48,8 +48,8 @@ export type SyntheticRun = {
   seconds: number
 }
 
-// The percentages follow the 12 questions in webbench-v1 order. The fixed
-// prompt and decoder tend to produce the same answers and length on reruns.
+// The percentages follow the 12 tests in suite order. Token counts cover
+// a full run and include reasoning tokens for DeepSeek R1.
 const profiles = {
   'Qwen3-0.6B-q4f32_1-MLC': {
     weight: 29, speed: 1, tokens: 378, chances: [8, 27, 19, 97, 3, 6, 15, 32, 43, 16, 90, 24],
@@ -68,6 +68,9 @@ const profiles = {
   },
   'gemma-2-2b-it-q4f32_1-MLC': {
     weight: 8, speed: .38, tokens: 341, chances: [35, 89, 81, 99, 14, 44, 84, 40, 95, 68, 95, 88],
+  },
+  [deepseek.id]: {
+    weight: 12, speed: .43, tokens: 3654, chances: [54, 91, 73, 84, 43, 68, 44, 61, 85, 38, 94, 37],
   },
 }
 
@@ -118,7 +121,8 @@ export function generateRuns(count = runCount, now = Date.now()): SyntheticRun[]
     // affect duration as well as the number of correct answers.
     const load = random() < .09 ? .46 + .34 * random() : 1
     const rate = device.rate * profile.speed * load * (.72 + .25 * (random() + random()))
-    const tokens = repeat ? profile.tokens
+    // Reasoning length varies even when the final answers repeat.
+    const tokens = repeat && model !== deepseek ? profile.tokens
       : Math.round(profile.tokens * (.78 + .34 * random()) + 6 * (profile.chances.length - correct))
     rows[i] = {
       kind: 'synthetic', id: count - i, model, device, browser, os, completed: now - age[i],

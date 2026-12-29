@@ -1,6 +1,6 @@
 # WebBench
 
-Run a small language model in your browser, watch its answers arrive and inspect each grade. WebBench is a React and TypeScript app built with Vite. A dedicated worker runs [WebLLM](https://webllm.mlc.ai/) on WebGPU.
+Run a small language model in your browser, watch its answers arrive and inspect each grade. WebBench is a React and TypeScript app built with Vite. A dedicated WebGPU worker loads [Transformers.js](https://huggingface.co/docs/transformers.js) for DeepSeek R1 or [WebLLM](https://webllm.mlc.ai/) for Qwen, Llama and Gemma.
 
 ## Run locally
 
@@ -52,8 +52,9 @@ To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the comp
 
 ## How a run works
 
-- [The catalog](src/inference/catalog.ts) lists the exact model builds, estimated file sizes and WebGPU requirements. The worker warms up once and resets chat for every question. It requests up to 160 tokens at temperature zero with a fixed seed.
-- [Model candidates](docs/model-candidates.md) compares download sizes, GPU estimates and benchmark fit for five more providers.
+- [The catalog](src/inference/catalog.ts) lists the exact model builds, estimated file sizes and WebGPU requirements. Each worker warms up once and starts fresh for every question. WebLLM requests up to 160 tokens at temperature zero with a fixed seed.
+- **DeepSeek R1 1.5B** runs the [pinned Distill Qwen ONNX model](https://huggingface.co/onnx-community/DeepSeek-R1-Distill-Qwen-1.5B-ONNX/tree/90c5edf28c2538b20f85a3c83e6413810b7579ee) in q4f16 on a GPU with 16-bit shader support. The first model download is about 1.4 GB. The 2.5 GB GPU estimate includes a rough allowance for working memory. The [R1 worker](src/inference/deepseek.ts) serves ONNX runtime files from WebBench and uses greedy decoding for up to 1,024 tokens including reasoning. This is a longer output budget than the other models receive. Compare speeds using the same model and runtime.
+- [Model candidates](docs/model-candidates.md) compares download sizes, GPU estimates and benchmark fit for possible additions.
 - [The suite](src/bench/suite.ts) has twelve synthetic tasks in four groups. Each model receives a text prompt. The diagrams illustrate the same inputs and reveal [grading evidence](src/components/Evidence.tsx) after the reply. Six tasks ask for a short explanation. The others require a specific output format.
 - Each task earns one point for a matching answer. Explanation tasks accept a standalone answer or one final line labeled `Answer:` after the explanation. The grader rejects competing answer lines. It accepts selected equivalent forms such as `10:45` and `10:45 AM`. JSON field order is flexible and value types must match. Explanations receive no points.
 - Fast replies appear gradually so you can read the model’s own explanation before the grade appears. **Show answer** skips the remaining playback once generation finishes. Switching tabs or opening **How it works** pauses playback. Reduced motion uses the model’s original streaming speed.
@@ -66,7 +67,7 @@ This is a small exploratory suite. One result can reflect formatting mistakes as
 
 Choose **Leaderboard** on any home layout or open [the local leaderboard](http://localhost:5173/#leaderboard). The preview contains 100,000 fictional full runs over 90 days. Its scores and hardware speeds are illustrative. Use **Test this model locally** on a row to open the real benchmark setup.
 
-- **Models** ranks six models by average accuracy. Filter by parameter count to compare similarly sized models.
+- **Models** ranks seven models by average accuracy. Filter by parameter count to compare similarly sized models.
 - **GPUs** ranks model and GPU pairs by median tokens per second. Choose one model to isolate hardware differences.
 - **Runs** shows individual results. Open one to inspect its test outcomes, GPU, browser, OS, token count and elapsed response time.
 

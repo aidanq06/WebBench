@@ -13,6 +13,7 @@ const plates = [
   { copies: 38, shape: <path d="M24 0 Q72-154 91-18 Q92 51 24 0Z" /> },
   { copies: 60, shape: <ellipse cx="47" cy="12" rx="17" ry="73" transform="rotate(25 47 12)" /> },
   { copies: 27, angle: 64, taper: .74, shape: <path d="M0-97 Q6-26 84 49 Q0 19-84 49 Q-6-26 0-97Z" /> },
+  { copies: 32, angle: 155, taper: .5, shape: <path d="M-90 0C-64-108 64 108 90 0C64-108-64 108-90 0Z" /> },
 ]
 
 const Engraving = memo(function Engraving({ index }: { index: number }) {

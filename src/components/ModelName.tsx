@@ -2,8 +2,9 @@ import { models, type Model } from '../inference'
 import qwen from '../assets/qwen.svg'
 import meta from '../assets/meta.svg'
 import google from '../assets/google.svg'
+import deepseek from '../assets/deepseek.svg'
 
-const marks = { qwen, meta, google }
+const marks = { qwen, meta, google, deepseek }
 
 export function ProviderMark({ provider }: Pick<Model, 'provider'>) {
   return <img src={marks[provider]} alt="" width={17} height={17} className={provider} />

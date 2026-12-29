@@ -14,14 +14,16 @@ These are candidates for testing. No candidate was scored. The comparison uses t
 | [Liquid AI · LFM2.5 1.2B Instruct](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct) | [663 MB](https://huggingface.co/mlc-ai/LFM2.5-1.2B-Instruct-q4f32_1-MLC/tree/main) | 1,172 | 1,001 | A low-memory alternative near the download size of Llama 3.2 1B and Gemma 3 1B. |
 | [DeepSeek · R1 Distill Qwen 7B](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B) | [4,292 MB](https://huggingface.co/mlc-ai/DeepSeek-R1-Distill-Qwen-7B-q4f32_1-MLC/tree/main) | 5,900 | 5,107 | Reserve for a reasoning suite with its own generation settings and results. |
 
-## Why wait on DeepSeek
+## DeepSeek in WebBench
 
-[WebLLM disables the 1.5B build](https://github.com/mlc-ai/web-llm/blob/v0.2.89/src/config.ts#L480-L535) because of a correctness issue. The smallest enabled R1 distillation is 7B. [DeepSeek recommends a temperature of 0.5–0.7](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B#usage-recommendations). Our [worker](../src/inference/worker.ts) uses zero and caps output at 160 tokens. If the model spends that budget reasoning, the [grader](../src/bench/suite.ts) can receive an empty answer. A separate track could report how often models reach a final answer within a shared, longer budget.
+[WebLLM disables its 1.5B build](https://github.com/mlc-ai/web-llm/blob/v0.2.89/src/config.ts#L480-L535) because of a correctness issue. The smallest enabled R1 distillation in that runtime is 7B. WebBench runs [R1 Distill Qwen 1.5B](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B) through [Transformers.js on WebGPU](https://github.com/huggingface/transformers.js-examples/tree/main/deepseek-r1-webgpu), with [1.37 GB of q4f16 weights](https://huggingface.co/onnx-community/DeepSeek-R1-Distill-Qwen-1.5B-ONNX/tree/main/onnx).
+
+The [R1 worker](../src/inference/deepseek.ts) uses a 1,024-token limit and greedy decoding for repeatability. [DeepSeek recommends sampling at 0.5–0.7](https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B#usage-recommendations) for its own evaluations. WebBench scores should be interpreted under the settings used here. The standard WebLLM models have a 160-token limit.
 
 ## Verification and rollout
 
-For each row, the download estimate sums the public repository's file sizes in decimal MB for `q4f32_1`, excluding the WebAssembly runtime. Both precision variants had reachable chat configs and runtime URLs when checked. Actual memory depends on the device. No weights were downloaded or run for this comparison.
+For each row in the WebLLM table, the download estimate sums the public repository's file sizes in decimal MB for `q4f32_1`, excluding the WebAssembly runtime. Both precision variants had reachable chat configs and runtime URLs when checked. Actual memory depends on the device. No weights were downloaded or run for this comparison.
 
 - Start with `q4f32_1` for broad compatibility. The [device check](../src/inference/catalog.ts) requires `shader-f16` for `q4f16_1`. If both builds are offered, keep their exact IDs in results so speed comparisons use matching builds.
 - Run the same twelve questions on each candidate and the existing Llama 3.2 3B. Check cold downloads, cached reloads, missing final answers, formatting failures, accuracy and speed separately. Keep simulated leaderboard runs out of this comparison.
-- Keep Proof Studio at six visible choices if the list grows. One possible lineup is Qwen3 0.6B, Gemma 3 1B, Llama 3.2 3B, Ministral 3 3B, Phi-4 Mini and SmolLM2 360M. A full model picker can preserve access to the other sizes.
+- As the catalog grows beyond seven choices, consider a full model picker so the launch controls remain easy to reach on small screens.

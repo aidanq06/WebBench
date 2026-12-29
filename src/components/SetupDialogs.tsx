@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, ChevronRight, CircleCheck, Clock3, Cpu, Download } from 'lucide-react'
 import { groups, tests, type TestCase } from '../bench/suite'
-import { checkDevice, models, type Model } from '../inference'
+import { checkDevice, modelURL, models, type Model } from '../inference'
 import { testLabel } from '../landings/controls'
 import { Dialog } from './Dialog'
 import { Evidence } from './Evidence'
@@ -81,8 +81,9 @@ export function Prepare({ model, duration, count, close, start, sample, change }
           <div className="row"><span><Cpu />Estimated GPU memory</span>≈ {sizeText(model.vramMB)}</div>
           <div className="row"><span><Clock3 />{testLabel(count)} with Auto-next</span>≈ {duration}</div>
         </div>
+        {model.provider === 'deepseek' && <p className="reasoning-note">DeepSeek R1 Distill Qwen runs in Transformers.js. Each reply gets up to {model.maxTokens.toLocaleString('en-US')} tokens including reasoning. Only the final answer is graded.</p>}
         <p>Estimated time includes reading pauses and excludes model setup.</p>
-        <p>Starting the run downloads any missing <a href={'https://huggingface.co/mlc-ai/' + model.id} target="_blank"
+        <p>Starting the run downloads any missing <a href={modelURL(model)} target="_blank"
           rel="noreferrer">model files</a> into this browser’s cache. Progress appears here. Answers and results stay on this device.</p>
       </>}
       <div className="dialog-actions">

@@ -1,11 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { CreateMLCEngine, prebuiltAppConfig } from '@mlc-ai/web-llm'
-import { checkDevice, createEngine, models, type Command, type Reply } from '../src/inference'
+import { checkDevice, createEngine, deepseek, maxTokens, models, modelURL, type Command, type Reply } from '../src/inference'
+import { generateDeepSeek, loadDeepSeek } from '../src/inference/deepseek'
 
 vi.mock('@mlc-ai/web-llm', async importOriginal => ({
   ...await importOriginal<typeof import('@mlc-ai/web-llm')>(),
   CreateMLCEngine: vi.fn(),
 }))
+vi.mock('../src/inference/deepseek', () => ({ loadDeepSeek: vi.fn(), generateDeepSeek: vi.fn() }))
 
 afterEach(() => {
   vi.useRealTimers()
@@ -13,22 +15,29 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-it('only offers IDs and memory estimates present in the installed WebLLM release', () => {
-  expect(new Set(models.map(model => model.id)).size).toBe(6)
+it('uses the pinned ONNX build for R1 and installed WebLLM records for other models', () => {
+  expect(new Set(models.map(model => model.id)).size).toBe(7)
+  expect(models).toContain(deepseek)
   for (const model of models) {
+    if (model.provider === 'deepseek') {
+      expect(modelURL(model)).toBe('https://huggingface.co/' + deepseek.id + '/tree/' + deepseek.revision)
+      expect(maxTokens(model)).toBe(1024)
+      continue
+    }
+    expect(maxTokens(model)).toBe(160)
     const record = prebuiltAppConfig.model_list.find(item => item.model_id === model.id)
     expect(record?.vram_required_MB).toBe(model.vramMB)
-    expect(record?.model).toBe('https://huggingface.co/mlc-ai/' + model.id)
+    expect(record?.model).toBe(modelURL(model))
     expect(model.downloadMB).toBeGreaterThan(300)
     expect(model.downloadMB).toBeLessThan(2000)
   }
 })
 
-function stubGPU() {
+function stubGPU(features: string[] = []) {
   vi.stubGlobal('isSecureContext', true)
   vi.stubGlobal('navigator', {
     gpu: { requestAdapter: async () => ({
-      features: new Set(),
+      features: new Set(features),
       limits: { maxComputeWorkgroupStorageSize: 32768, maxStorageBuffersPerShaderStage: 10,
         maxBufferSize: 2 ** 30, maxStorageBufferBindingSize: 2 ** 30 },
     }) },
@@ -44,6 +53,9 @@ it('checks device compatibility before any model loading', async () => {
   stubGPU()
   expect(await checkDevice(models[0])).toBeNull()
   expect(await checkDevice(models[4])).toContain('16-bit')
+  expect(await checkDevice(deepseek)).toContain('DeepSeek R1 needs 16-bit')
+  stubGPU(['shader-f16'])
+  expect(await checkDevice(deepseek)).toBeNull()
   expect(CreateMLCEngine).not.toHaveBeenCalled()
 })
 
@@ -117,6 +129,21 @@ async function workerScope() {
   await import('../src/inference/worker')
   return { scope, replies }
 }
+
+it('routes R1 to Transformers.js with the same streaming worker protocol', async () => {
+  const { scope, replies } = await workerScope()
+  stubGPU(['shader-f16'])
+  const progress = { fraction: .7, text: 'Loading model weights' }
+  const result = { output: '<think>Steps</think>C1', tokens: 9, seconds: 1 }
+  vi.mocked(loadDeepSeek).mockImplementationOnce(async report => report(progress))
+  vi.mocked(generateDeepSeek).mockImplementationOnce(async (_, emit) => { emit(result.output); return result })
+  await scope.onmessage({ data: { type: 'load', model: { ...deepseek } } })
+  await scope.onmessage({ data: { type: 'generate', prompt: 'Question' } })
+  expect(replies.slice(-4)).toEqual([{ type: 'progress', value: progress }, { type: 'ready' },
+    { type: 'text', value: result.output }, { type: 'result', value: result }])
+  expect(CreateMLCEngine).not.toHaveBeenCalled()
+  expect(caches.open).not.toHaveBeenCalled()
+})
 
 it('falls back to IndexedDB and explains Cache.add network failures', async () => {
   const { scope, replies } = await workerScope()

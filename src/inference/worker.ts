@@ -1,14 +1,15 @@
-import { CreateMLCEngine, prebuiltAppConfig, type AppConfig, type MLCEngine } from '@mlc-ai/web-llm'
-import { checkDevice, type Model } from './catalog'
-import type { Command, Reply } from './index'
+import type { AppConfig, MLCEngine } from '@mlc-ai/web-llm'
+import { checkDevice, maxTokens, type Model } from './catalog'
+import type { Command, Generation, Reply } from './index'
 
 const send = (reply: Reply) => self.postMessage(reply)
 const progress = (fraction: number, text: string) => send({ type: 'progress', value: { fraction, text } })
-let session: { engine: MLCEngine; model: Model } | undefined
+type Generate = (prompt: string, emit: (text: string) => void) => Promise<Generation>
+let generate: Generate | undefined
 
 // Some browsers allow WebGPU and IndexedDB in a worker but deny CacheStorage.
 // Pick one backend before WebLLM starts so a retry can reuse partial downloads.
-async function storageConfig(): Promise<AppConfig> {
+async function storageConfig(prebuiltAppConfig: AppConfig): Promise<AppConfig> {
   try {
     await caches.open('webllm/config')
     return prebuiltAppConfig
@@ -23,8 +24,24 @@ async function load(model: Model) {
   const issue = await checkDevice(model)
   if (issue) return send({ type: 'error', message: issue })
 
+  // One engine per worker. Keep the other runtime out of this download.
+  if (model.provider === 'deepseek') {
+    progress(0, 'Starting Transformers.js')
+    const { loadDeepSeek, generateDeepSeek } = await import('./deepseek')
+    await loadDeepSeek(value => send({ type: 'progress', value }))
+    generate = generateDeepSeek
+  } else {
+    progress(0, 'Starting WebLLM')
+    const engine = await loadWebLLM(model)
+    generate = (prompt, emit) => generateWebLLM(engine, model, prompt, emit)
+  }
+  send({ type: 'ready' })
+}
+
+async function loadWebLLM(model: Model) {
+  const { CreateMLCEngine, prebuiltAppConfig } = await import('@mlc-ai/web-llm')
   progress(0, 'Opening browser storage')
-  const appConfig = await storageConfig()
+  const appConfig = await storageConfig(prebuiltAppConfig)
   // WebLLM downloads the config, runtime and tokenizer before it emits its
   // first progress event. Show an indeterminate state until that event.
   progress(0, 'Loading model settings and runtime')
@@ -48,14 +65,11 @@ async function load(model: Model) {
     max_tokens: 1,
     temperature: 0,
   })
-  session = { engine, model }
   progress(1, 'Ready')
-  send({ type: 'ready' })
+  return engine
 }
 
-async function generate(prompt: string) {
-  if (!session) throw new Error('No model loaded')
-  const { engine, model } = session
+async function generateWebLLM(engine: MLCEngine, model: Model, prompt: string, emit: (text: string) => void) {
   await engine.resetChat()
   const start = performance.now()
   const stream = await engine.chat.completions.create({
@@ -64,7 +78,7 @@ async function generate(prompt: string) {
     seed: 42,
     top_p: 1,
     repetition_penalty: 1,
-    max_tokens: 160,
+    max_tokens: maxTokens(model),
     extra_body: model.provider === 'qwen' ? { enable_thinking: false } : undefined,
     stream: true,
     stream_options: { include_usage: true },
@@ -75,13 +89,13 @@ async function generate(prompt: string) {
     const text = chunk.choices[0]?.delta.content
     if (text) {
       output += text
-      send({ type: 'text', value: output })
+      emit(output)
     }
     if (chunk.usage) tokens = chunk.usage.completion_tokens
   }
   const seconds = (performance.now() - start) / 1000
   if (tokens === undefined) throw new Error('Incomplete generation')
-  send({ type: 'result', value: { output, tokens, seconds } })
+  return { output, tokens, seconds }
 }
 
 function describeError(error: unknown) {
@@ -93,8 +107,8 @@ function describeError(error: unknown) {
     return 'The browser blocked storage for model files. Allow site data for WebBench and retry in a regular browser window.'
   }
   // Cache.add() wraps HTTP errors as "Request failed" in Chromium.
-  if (/fetch|network|download|HTTP|request failed|load failed|cache\.add/i.test(message)) {
-    return 'Couldn’t download the model or runtime. Check your connection and access to Hugging Face and raw.githubusercontent.com, then retry.'
+  if (/fetch|network|download|HTTP|request failed|load failed|cache\.add|locate file|remote file/i.test(message)) {
+    return 'Couldn’t download the model or runtime. Check your connection and access to Hugging Face, then retry.'
   }
   if (/WebAssembly|CompileError/i.test(message)) {
     return 'The browser couldn’t load the WebAssembly runtime. Try a current version of Chrome or Edge with WebAssembly enabled.'
@@ -108,8 +122,13 @@ function describeError(error: unknown) {
 self.onmessage = async ({ data }: MessageEvent<Command>) => {
   try {
     if (data.type === 'load') await load(data.model)
-    else await generate(data.prompt)
+    else {
+      if (!generate) throw new Error('No model loaded')
+      const value = await generate(data.prompt, text => send({ type: 'text', value: text }))
+      send({ type: 'result', value })
+    }
   } catch (error) {
+    console.error('Local inference failed', error)
     send({ type: 'error', message: describeError(error) })
   }
 }

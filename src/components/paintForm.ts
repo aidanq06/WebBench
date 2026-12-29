@@ -101,6 +101,21 @@ export function paintForm(ctx: CanvasRenderingContext2D, width: number, height: 
       ctx.ellipse(40 * cos(a), 31 * sin(a), 24, 10, b, 0, turn);
       ctx.stroke();
     }
+  } else if (model === 6) {
+    // A wave travels across a stack of horizontal sections.
+    ctx.rotate(-0.25 + 0.18 * x);
+    for (let i = 0; i <= 36; i++) {
+      const u = i / 18 - 1;
+      ctx.globalAlpha = .8 - .2 * u;
+      ctx.beginPath();
+      for (let j = 0; j <= 100; j++) {
+        const t = j / 50 - 1;
+        const phase = 4 * t + 1.6 * u + .9 * time + y;
+        const height = 26 * sin(phase) * (1 - t * t);
+        ctx.lineTo(49 * t + 10 * u, height + u * 35);
+      }
+      ctx.stroke();
+    }
   } else {
     // A folded fan of rounded outlines.
     ctx.rotate(0.27 * x + time * 0.08);

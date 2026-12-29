@@ -43,6 +43,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .specs .row { color: var(--ink); font-variant-numeric: tabular-nums; }
 .specs span { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); }
 .issue { margin-top: 18px; }
+.sheet .reasoning-note { margin-bottom: 12px; }
 .example { margin-block: 18px; padding-block: 18px; border-block: 1px solid var(--line); }
 .example .evidence-art { margin-block: 15px; width: 200px; max-width: 100%; }
 .example .row span { font-size: 13px; color: var(--muted); }

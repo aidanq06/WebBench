@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tests } from '../src/bench/suite'
-import { models } from '../src/inference/catalog'
+import { maxTokens, models } from '../src/inference/catalog'
 import { devices, generateRuns, runCount } from '../src/leaderboard/synthetic'
 
 const now = Date.UTC(2026, 11, 28)
@@ -29,7 +29,7 @@ describe('synthetic leaderboard data', () => {
       && (run.browser !== 'Edge' || run.os === 'Windows')
       && run.mask >= 0 && run.mask < (1 << tests.length)
       && run.correct === run.mask.toString(2).split('1').length - 1
-      && run.tokens > 0 && run.tokens <= 160 * tests.length
+      && run.tokens > 0 && run.tokens <= maxTokens(run.model) * tests.length
       && run.seconds > 0 && Number.isFinite(run.seconds)
     )).toBe(true)
   })

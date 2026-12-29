@@ -29,7 +29,9 @@ export function estimateMs(model: Model | null, selection: readonly TestCase[], 
 
     // Cold estimates use the example's response shape and a rough size-based time budget.
     const billions = parseFloat(model.size)
-    const budget = test.demo.explanation ? 1800 + 1100 * billions : 500 + 450 * billions
+    // Allow roughly 300 reasoning tokens at 15 tokens/s until we have local measurements.
+    const budget = model.provider === 'deepseek' ? 20000
+      : test.demo.explanation ? 1800 + 1100 * billions : 500 + 450 * billions
     return sum + questionTimeMs(test.demo, budget)
   }, 0)
 }

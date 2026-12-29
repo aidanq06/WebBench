@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import { tests } from '../src/bench/suite'
+import { deepseek, maxTokens, models } from '../src/inference/catalog'
 import { Details } from '../src/leaderboard/Details'
 import Leaderboard, { Standings } from '../src/leaderboard/Leaderboard'
 import { rank, type Query } from '../src/leaderboard/rank'
@@ -18,6 +19,20 @@ it('identifies the simulation before any results load', () => {
   expect(html).toContain('Synthetic data')
   expect(html).toContain('Preparing simulated runs')
   expect(html).not.toContain('Saved on this device')
+})
+
+it('filters simulated DeepSeek runs and explains their longer output', () => {
+  const query: Query = { ...filters, view: 'runs', modelId: deepseek.id, size: 'large' }
+  const ranking = rank(runs, query, now)
+  expect(ranking.rows.length).toBeGreaterThan(0)
+  expect(ranking.rows.every(row => row.model === deepseek && row.run?.kind === 'synthetic')).toBe(true)
+  const [first] = ranking.rows
+  expect(first.run!.tokens).toBeGreaterThan(maxTokens(models[0]) * tests.length)
+  const html = renderToStaticMarkup(<Details row={first} choose={noop} close={noop} deviceFilter="" />)
+  expect(html).toContain('Simulated run')
+  expect(html).toContain(deepseek.name)
+  expect(html).toContain('1,024 tokens per question')
+  expect(html).toContain('reasoning tokens')
 })
 
 it.each(['models', 'devices', 'runs'] as const)('renders only the current page of synthetic %s', view => {

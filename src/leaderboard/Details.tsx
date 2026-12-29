@@ -19,7 +19,7 @@ export function AboutRankings({ close }: { close: () => void }) {
         <h3>Speed</h3>
         <p>Each run divides generated tokens by total response time. Rankings show the median of those rates. The chart counts runs in intervals of {binSize} tokens per second.</p>
         <h3>Comparing models</h3>
-        <p>Filter by size to compare similar models, or choose one model to compare GPUs. Select a column to rank from highest to lowest. Ties follow the most recent run.</p>
+        <p>DeepSeek R1 can generate longer replies. Its token count includes reasoning. For GPU comparisons, filter by a single model. Select a column to rank from highest to lowest. Ties follow the most recent run.</p>
       </div>
     </Dialog>
   )
@@ -41,6 +41,7 @@ export function Details({ row, close, choose, deviceFilter }: {
           <span>{rate(row.speed)} <small>{run ? 'speed' : 'median'}</small></span>
         </div>
         {run && <p>{count(run.tokens)} output tokens in {run.seconds.toFixed(2)} seconds</p>}
+        {model.provider === 'deepseek' && <p>Up to {count(model.maxTokens)} tokens per question. Speed includes reasoning tokens. Only final answers count toward accuracy.</p>}
         <div className="detail-tests">
           {groups.map(group => <section key={group}>
             <h3>{group}</h3>
