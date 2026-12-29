@@ -8,7 +8,6 @@ import { ChooseModel } from '../components/SetupDialogs'
 import { models, type Model, type Progress } from '../inference'
 import { CopyButton, MessageBody } from './MessageBody'
 import { createChat, priorTurns, type Thread, type Turn } from './session'
-import { Resonance } from './Resonance'
 import './chat.css'
 
 const ideas = [
@@ -204,10 +203,7 @@ export default function Chat({ model, selectModel, back }: Props) {
       </SectionHeader>
       <main className={'chat-page' + (empty ? ' chat-empty' : '')}>
         {empty ? (
-          <div className="chat-welcome">
-            <Resonance active={!!draft.trim()} />
-            <h1>What’s on your mind?</h1>
-          </div>
+          <h1 className="chat-welcome">What’s on your mind?</h1>
         ) : (
           <div className="chat-scroll" ref={log} role="region" aria-label="Conversation" tabIndex={0}
             onScroll={e => {
