@@ -40,6 +40,20 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
     return () => active.stop()
   }, [model, selection, retry])
 
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    function syncPlayback() {
+      session.current?.setPlayback({ paused: document.hidden || modalOpen, reducedMotion: motion.matches })
+    }
+    syncPlayback()
+    document.addEventListener('visibilitychange', syncPlayback)
+    motion.addEventListener('change', syncPlayback)
+    return () => {
+      document.removeEventListener('visibilitychange', syncPlayback)
+      motion.removeEventListener('change', syncPlayback)
+    }
+  }, [model, selection, retry, modalOpen])
+
   const phase = view?.phase
   useEffect(() => { window.scrollTo(0, 0) }, [view?.index])
   useEffect(() => {
@@ -111,7 +125,7 @@ export function Benchmark({ request, modalOpen, home, sample, save, finish }: Pr
           </button>
           {result ? <button className="btn primary" onClick={() => session.current?.next()}>
             {index === selection.length - 1 ? 'View results' : 'Next test'}<ArrowRight />
-          </button> : !model && <button className="btn primary" onClick={() => session.current?.reveal()}>
+          </button> : phase.kind === 'answering' && phase.ready && <button className="btn primary" onClick={() => session.current?.reveal()}>
             Show answer<ArrowRight />
           </button>}
         </div>

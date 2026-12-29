@@ -65,6 +65,7 @@ describe('benchmark sessions', () => {
   })
 
   it('grades actual output, saves once at the last grade and counts generation time only', async () => {
+    vi.useFakeTimers()
     const save = vi.fn<(run: LocalRun) => void>()
     const phases: Phase[] = []
     const progress = { fraction: 0.4, text: 'Loading' }
@@ -79,13 +80,15 @@ describe('benchmark sessions', () => {
     expect(checkDevice).toHaveBeenCalledWith(model)
     expect(phases[0]).toEqual({ kind: 'loading', progress: { fraction: 0, text: 'Starting the local engine…' } })
     expect(phases).toContainEqual({ kind: 'loading', progress })
-    expect(phases).toContainEqual({ kind: 'answering', text: 'I moved' })
+    expect(session.snapshot()).toMatchObject({ phase: { kind: 'answering', ready: true }, grades: [] })
+    vi.runAllTimers()
+    expect(phases).toContainEqual({ kind: 'answering', text: 'I moved', ready: true })
     expect(JSON.stringify(phases)).not.toContain('<think>')
     expect(session.snapshot()).toMatchObject({ index: 0, grades: [false] })
     expect(save).not.toHaveBeenCalled()
 
     session.next()
-    await vi.waitFor(() => expect(session.snapshot().phase.kind).toBe('graded'))
+    await vi.runAllTimersAsync()
     expect(engine.generate.mock.calls.map(([prompt]) => prompt)).toEqual([buildPrompt(spatial), buildPrompt(arithmetic)])
     expect(session.snapshot()).toMatchObject({ index: 1, grades: [false, true] })
     expect(engine.dispose).toHaveBeenCalled()
@@ -98,6 +101,55 @@ describe('benchmark sessions', () => {
     session.next()
     expect(session.snapshot().phase).toEqual({ kind: 'results', run })
     expect(save).toHaveBeenCalledOnce()
+  })
+
+  it('holds a fast local answer and its grade across a pause, and skips playback on request', async () => {
+    vi.useFakeTimers()
+    const save = vi.fn()
+    engine.generate.mockResolvedValueOnce({ output: '<think>hidden</think>C1', seconds: .04, tokens: 2 })
+    const session = createSession(model, [spatial], save)
+    await session.start(vi.fn())
+    session.setPlayback({ paused: true, reducedMotion: false })
+    vi.advanceTimersByTime(4000)
+    expect(session.snapshot().phase).toEqual({ kind: 'answering', text: '', ready: true })
+    session.setPlayback({ paused: false, reducedMotion: false })
+    vi.advanceTimersByTime(500)
+    expect(session.snapshot().phase).toEqual({ kind: 'answering', text: 'C1', ready: true })
+    expect(save).not.toHaveBeenCalled()
+    session.next()
+    expect(session.snapshot().grades).toEqual([])
+    session.reveal()
+    expect(session.snapshot().grades).toEqual([true])
+    expect(save).toHaveBeenCalledOnce()
+    expect(summarize(save.mock.calls[0][0].attempts)).toEqual({ correct: 1, seconds: .04, rate: 50 })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('stops a buffered reply before grading or saving it', async () => {
+    vi.useFakeTimers()
+    const save = vi.fn()
+    const session = createSession(model, [spatial], save)
+    await session.start(vi.fn())
+    vi.advanceTimersByTime(600)
+    session.stop()
+    vi.runAllTimers()
+    expect(save).not.toHaveBeenCalled()
+    expect(session.snapshot().grades).toEqual([])
+  })
+
+  it('uses native streaming without playback delays for reduced motion', async () => {
+    vi.useFakeTimers()
+    const session = createSession(model, [spatial], vi.fn())
+    const phases: Phase[] = []
+    engine.generate.mockImplementationOnce(async (_, stream) => {
+      stream('I moved')
+      return generation
+    })
+    session.setPlayback({ paused: false, reducedMotion: true })
+    await session.start(() => phases.push(session.snapshot().phase))
+    expect(phases).toContainEqual({ kind: 'answering', text: 'I moved', ready: false })
+    expect(session.snapshot().phase.kind).toBe('graded')
+    expect(vi.getTimerCount()).toBe(0)
   })
 
   it.each(['load', 'generate'])('ignores late callbacks after cancelling during %s', async step => {
@@ -142,6 +194,7 @@ describe('benchmark sessions', () => {
     const save = vi.fn()
     const session = createSession(model, [spatial, arithmetic], save)
     await session.start(vi.fn())
+    session.reveal()
     engine.generate.mockRejectedValueOnce(new Error('GPU lost'))
     session.next()
     await vi.waitFor(() => expect(session.snapshot().phase).toEqual({ kind: 'error', message: 'GPU lost' }))

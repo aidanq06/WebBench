@@ -1,5 +1,6 @@
 import { buildPrompt, grade, suiteVersion, visibleOutput, type TestCase } from './suite'
 import { checkDevice, createEngine, type Generation, type Model, type Progress } from '../inference'
+import { createPlayback } from './playback'
 
 export type Attempt = ReturnType<typeof grade> & {
   test: TestCase
@@ -11,7 +12,7 @@ export type LocalRun = Run & { model: Model }
 
 export type Phase =
   | { kind: 'loading'; progress: Progress }
-  | { kind: 'answering'; text: string }
+  | { kind: 'answering'; text: string; ready: boolean }
   | { kind: 'graded'; result: Attempt }
   | { kind: 'results'; run: Run }
   | { kind: 'error'; message: string }
@@ -34,7 +35,9 @@ export function createSession(
   let phase: Phase = preparing
   let finished: Run | undefined
   let stopped = false
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let playback: ReturnType<typeof createPlayback> | undefined
+  let paused = false
+  let reducedMotion = false
   let notify: () => void
 
   function update(next: Phase) {
@@ -55,32 +58,35 @@ export function createSession(
     update({ kind: 'graded', result })
   }
 
-  function sample(test: TestCase) {
-    const text = scriptedReply(test)
-    let end = 0
-    function tick() {
-      if (end >= text.length) return record(test, text, null)
-      end += 3
-      update({ kind: 'answering', text: text.slice(0, end) })
-      timer = setTimeout(tick, end >= text.length ? 520 : 68)
-    }
-    timer = setTimeout(tick, 470)
-  }
-
   function fail(error: unknown) {
+    playback?.stop()
     engine?.dispose()
     update({ kind: 'error', message: error instanceof Error ? error.message : 'The model could not finish this run.' })
   }
 
   async function ask() {
     const test = questions[attempts.length]
-    update({ kind: 'answering', text: '' })
-    if (!engine) return sample(test)
+    let output = ''
+    let performance: Attempt['performance'] = null
+    let ready = false
+    const show = (text: string) => update({ kind: 'answering', text, ready })
+    const current = createPlayback(show, () => record(test, output, performance))
+    playback = current
+    current.pause(paused)
+    if (reducedMotion) current.reveal()
+    show('')
     try {
-      const { output, tokens, seconds } = await engine.generate(buildPrompt(test), text => {
-        update({ kind: 'answering', text: visibleOutput(text) })
-      })
-      record(test, output, { tokens, seconds })
+      if (engine) {
+        const response = await engine.generate(buildPrompt(test), text => current.push(visibleOutput(text)))
+        if (stopped) return
+        output = response.output
+        performance = { tokens: response.tokens, seconds: response.seconds }
+      } else {
+        output = scriptedReply(test)
+      }
+      ready = true
+      if (phase.kind === 'answering') show(phase.text)
+      current.finish(visibleOutput(output))
     } catch (error) {
       fail(error)
     }
@@ -108,10 +114,13 @@ export function createSession(
       else void ask()
     },
     reveal() {
-      if (model || phase.kind !== 'answering') return
-      clearTimeout(timer)
-      const test = questions[attempts.length]
-      record(test, scriptedReply(test), null)
+      if (phase.kind === 'answering') playback?.reveal()
+    },
+    setPlayback(options: { paused: boolean; reducedMotion: boolean }) {
+      paused = options.paused
+      reducedMotion = options.reducedMotion
+      playback?.pause(paused)
+      if (reducedMotion) playback?.reveal()
     },
     snapshot: () => ({
       phase,
@@ -120,7 +129,7 @@ export function createSession(
     }),
     stop() {
       stopped = true
-      clearTimeout(timer)
+      playback?.stop()
       engine?.dispose()
     },
   }

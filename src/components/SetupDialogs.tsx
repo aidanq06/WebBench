@@ -98,7 +98,7 @@ export function Method({ close, sample }: Close & { sample?: () => void }) {
   const [show, setShow] = useState(false)
   return (
     <Dialog title="How it works" close={close}>
-      <p>WebBench uses WebGPU to run one model in your browser. Each test starts fresh. You’ll see the reply as it arrives, including a short explanation when the task allows it.</p>
+      <p>WebBench runs the model in your browser with WebGPU. Each test starts fresh. Replies appear at a reading pace, including a short explanation when the task allows it. Typing time doesn’t affect the measured speed.</p>
       <div className="example">
         <h3>{test.question}</h3>
         <Evidence test={test} revealed={show} />
