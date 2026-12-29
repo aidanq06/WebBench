@@ -17,7 +17,12 @@
 .skills button:hover:not(:disabled) { background: var(--soft); }
 .skills button:disabled { opacity: 1; }
 .skills svg { width: min(90%, 145px); margin-bottom: 14px; transition: transform .4s var(--ease), opacity .25s; }
-.skills button:hover svg { transform: translateY(-5px) rotate(-3deg); }
+.skills button:is(:hover, :focus-visible):not(:disabled) svg { transform: translateY(-4px) rotate(-2deg); }
+.skills .art-print { animation: develop .34s var(--ease) backwards; transform-origin: 75px 60px; }
+.skills .art-lift, .skills .art-spin { transition: transform .52s var(--ease); transform-box: fill-box; transform-origin: center; }
+.skills button:is(:hover, :focus-visible):not(:disabled) .art-lift { transform: translateY(-5px); }
+.skills button:is(:hover, :focus-visible):not(:disabled) .art-spin { transform: rotate(18deg); }
+@keyframes develop { from { opacity: 0; transform: translateY(4px) scale(.93); } }
 .skills button:hover .ball { animation: hop .53s var(--ease); }
 .skills .hand { transform-origin: 75px 64px; transition: transform .5s var(--ease); }
 .skills button:hover .hand { transform: rotate(86deg); }

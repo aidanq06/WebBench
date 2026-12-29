@@ -78,6 +78,16 @@ describe('home layouts', () => {
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(3)
   })
 
+  it.each(['proof', 'proof-list', 'proof-preview', 'proof-studio', ...Object.keys(studioSelectors)] as const)(
+    'changes all four drawings without changing the selected tests in %s', key => {
+      const Proof = layouts[key as keyof typeof layouts].Component
+      const html = renderToStaticMarkup(<Proof {...props} art="fold" />)
+      expect(html.match(/data-art="fold"/g)).toHaveLength(groups.length)
+      expect(html.match(/aria-pressed="mixed"/g)).toHaveLength(1)
+      expect(html).toContain('Choose benchmarks, 1 test selected')
+    },
+  )
+
   it('shows each test in Proof List and protects the last selected one', () => {
     const List = layouts['proof-list'].Component
     const html = renderToStaticMarkup(<List {...props} />)

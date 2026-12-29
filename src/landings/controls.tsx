@@ -2,8 +2,10 @@ import { ArrowRight, ChevronDown, Clock3, SlidersHorizontal } from 'lucide-react
 import { ModelName } from '../components/ModelName'
 import { tests, type TestCase } from '../bench/suite'
 import type { Model } from '../inference'
+import type { Art } from './art'
 
 export type LandingProps = {
+  art?: Art
   model: Model
   selectModel: (model: Model) => void
   selection: readonly TestCase[]
