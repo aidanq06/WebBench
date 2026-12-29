@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, ChevronDown, History, Info, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, ChartNoAxesColumn, Check, ChevronDown, History, Info, Moon, Sun } from 'lucide-react'
 import { layouts, showLayoutMenu, type Layout } from '../landings'
 
 type Props = {
@@ -9,6 +9,7 @@ type Props = {
   about: () => void
   history: () => void
   back?: () => void
+  boardBack?: () => void
 }
 
 function LayoutMenu({ layout, setLayout }: Pick<Props, 'layout' | 'setLayout'>) {
@@ -44,10 +45,13 @@ export function Header(props: Props) {
   }
   return (
     <header className="site-head">
-      {props.back ? <button className="brand" onClick={props.back}>WebBench</button> : <span className="brand">WebBench</span>}
+      {props.back || props.boardBack ? <button className="brand" onClick={props.back || props.boardBack}>WebBench</button> : <span className="brand">WebBench</span>}
       {props.home && showLayoutMenu && <LayoutMenu layout={props.layout} setLayout={props.setLayout} />}
       <nav>
-        <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>
+        {props.home && <a className="plain board-link" aria-label="Leaderboard" href="#leaderboard"><ChartNoAxesColumn /><span>Leaderboard</span></a>}
+        {props.boardBack
+          ? <button className="plain" onClick={props.boardBack}><ArrowLeft />Benchmark</button>
+          : <button className="plain method-link" onClick={props.about} aria-label="How it works"><Info /><span>How it works</span></button>}
         {props.home && <button className="round" aria-label="Run history" title="Run history" onClick={props.history}><History /></button>}
         <button className="round appearance" aria-label="Change theme" title="Change theme" onClick={toggleTheme}>
           <Moon /><Sun />

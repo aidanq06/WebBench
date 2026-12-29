@@ -39,7 +39,21 @@ To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the comp
 - The rate is total generated tokens divided by total response seconds, including prompt processing. Downloads, warmup and reading time are excluded. Accuracy and speed are reported separately. Turn off **Auto-next** to stay on a grade. Select a result to see its prompt, reply and answer key.
 - [History](src/bench/history.ts) keeps up to 15 completed local runs for the current suite version in browser storage. Incomplete runs and samples are excluded. Clearing history leaves cached model files intact. Bump `suiteVersion` when changing prompts, questions or grading rules.
 
-This is a small exploratory suite. One result can reflect formatting mistakes as well as reasoning errors. Compare runs on the same questions and suite version. For a future opt-in leaderboard, use full runs, group models by size and separate device performance from accuracy. Treat browser submissions as client-reported. The current app has no remote database, accounts or uploads.
+This is a small exploratory suite. One result can reflect formatting mistakes as well as reasoning errors. Compare runs on the same questions and suite version.
+
+## Explore the simulated leaderboard
+
+Choose **Leaderboard** on any home layout or open [the local leaderboard](http://localhost:5173/#leaderboard). The preview contains 100,000 fictional full runs over 90 days. Its scores and hardware speeds are illustrative. Use **Test this model locally** on a row to open the real benchmark setup.
+
+- **Models** ranks six models by average accuracy. Filter by parameter count to compare similarly sized models.
+- **GPUs** ranks model and GPU pairs by median tokens per second. Choose one model to isolate hardware differences.
+- **Runs** shows individual results. Open one to inspect its test outcomes, GPU, browser, OS, token count and elapsed response time.
+
+The [seeded generator](src/leaderboard/synthetic.ts) samples 21 hardware profiles, biases lower-power devices toward smaller models, repeats common answer patterns and varies system load. Each run has a timestamp, a synthetic tag and one outcome per test. The clock anchors to the latest full hour. The same seed and timestamp reproduce the same results.
+
+Only the leaderboard starts the [simulation worker](src/leaderboard/worker.ts). It keeps the full dataset in memory and returns [filtered rankings](src/leaderboard/rank.ts), ten rows at a time. The speed histogram covers the entire filtered set. Leaving the page releases the worker. No generated datasets are stored in Git or local history.
+
+For a future opt-in public board, replace [the data source](src/leaderboard/useRankings.ts) with a paginated service such as Supabase. Keep the preview isolated from submissions, verify the suite and completed test set on the server and label browser reports as client-reported. This app has no remote database, accounts or uploads.
 
 ## Development
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { loadHistory, storeHistory } from './bench/history'
 import type { LocalRun, Run } from './bench/session'
 import { tests, type TestCase } from './bench/suite'
@@ -8,7 +8,9 @@ import { defaultModel } from './components/ModelName'
 import { Results, History } from './components/Report'
 import { ChooseModel, ChooseTests, Method, Prepare } from './components/SetupDialogs'
 import { layouts, resolveLayout, type Layout } from './landings'
-import type { Model } from './inference'
+import { models, type Model } from './inference'
+
+const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
 
 type Panel = 'about' | 'models' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
@@ -22,6 +24,7 @@ function initialLayout() {
 
 export function App() {
   const [layout, setLayout] = useState(initialLayout)
+  const [board, setBoard] = useState(location.hash === '#leaderboard')
   const [panel, setPanel] = useState<Panel>()
   const [page, setPage] = useState<Page>({ kind: 'home' })
   const [model, setModel] = useState<Model>(defaultModel)
@@ -34,7 +37,29 @@ export function App() {
   const openModels = () => setPanel('models')
   const sample = () => start(null)
 
-  useEffect(() => { window.scrollTo(0, 0) }, [page, layout])
+  useEffect(() => { window.scrollTo(0, 0) }, [page, layout, board])
+  useEffect(() => {
+    function navigate() {
+      setBoard(location.hash === '#leaderboard')
+      setPanel(undefined)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  function leaveBoard() {
+    window.history.replaceState(null, '', location.pathname + location.search)
+    setBoard(false)
+    close()
+  }
+
+  function benchmarkModel(item: Model) {
+    // Match the worker's copy to the original catalog entry used by the pickers.
+    setModel(models.find(model => model.id === item.id) ?? defaultModel)
+    setSelection(tests)
+    leaveBoard()
+    prepare()
+  }
 
   function changeLayout(next: Layout) {
     setLayout(next)
@@ -56,12 +81,17 @@ export function App() {
     close()
   }
 
+  const showBoard = board && page.kind === 'home'
   return (
     <>
-      <Header home={page.kind === 'home'} layout={layout} setLayout={changeLayout}
-        back={page.kind === 'report' ? home : undefined} about={() => setPanel('about')} history={() => setPanel('history')} />
+      <Header home={page.kind === 'home' && !showBoard} layout={layout} setLayout={changeLayout}
+        boardBack={showBoard ? leaveBoard : undefined} back={page.kind === 'report' ? home : undefined}
+        about={() => setPanel('about')} history={() => setPanel('history')} />
       <main>
-        {page.kind === 'home' && <Landing model={model} selectModel={setModel} selection={selection}
+        {showBoard && <Suspense fallback={<p className="board-state" role="status">Loading leaderboard…</p>}>
+          <Leaderboard choose={benchmarkModel} />
+        </Suspense>}
+        {page.kind === 'home' && !showBoard && <Landing model={model} selectModel={setModel} selection={selection}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample}
           save={run => setHistory(storeHistory([run, ...history.recent]))}

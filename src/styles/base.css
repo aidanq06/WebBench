@@ -97,7 +97,9 @@ button:active:not(:disabled) { transform: scale(.975); }
 .model-name img { width: 1.13em; height: 1.13em; margin-right: .15em; }
 .model-name span { color: var(--muted); }
 .sculpture { display: block; aspect-ratio: 1.06; }
-.method-link .lucide, .appearance .lucide-sun { display: none; }
+.board-link { text-decoration: none; }
+.board-state { margin: 60px auto; text-align: center; color: var(--muted); }
+.method-link .lucide, .board-link .lucide, .appearance .lucide-sun { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) .appearance .lucide-moon { display: none; }
   :root:not([data-theme]) .appearance .lucide-sun { display: block; }
@@ -117,7 +119,12 @@ img.qwen { filter: var(--qwen-filter, none); }
   .brand { font-size: 17px; }
   .layout-trigger { font-size: 12px; gap: 3px; }
   .site-head nav { gap: 0; }
-  .method-link span { display: none; }
-  .method-link .lucide { display: block; }
+  .method-link span, .board-link span { display: none; }
+  .method-link .lucide, .board-link .lucide { display: block; }
+  .site-head nav .method-link, .site-head nav .board-link { padding-inline: 0; width: 38px; min-height: 40px; }
   .layout-menu { top: 56px; left: 88px; }
+}
+@media (max-width: 370px) {
+  .site-head { padding-inline: 10px 4px; }
+  .site-head nav > :is(.method-link, .board-link, .round) { width: 33px; }
 }
