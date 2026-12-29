@@ -6,7 +6,7 @@ function webbenchArt(root, surfaces) {
   const pointer = { x: 0, y: 0 };
   const target = { x: 0, y: 0 };
   let visible = false, active = !root.closest('[data-variant]');
-  let frame, last = 0, time = 0, dark, model = 0, wave = 0;
+  let frame, last = 0, time = 0, dark, model = 0;
   const layers = surfaces.map(([canvas, paint, index]) => ({
     canvas, paint, index, ctx: canvas.getContext('2d'),
   }));
@@ -17,7 +17,7 @@ function webbenchArt(root, surfaces) {
       if (!w || !h) continue;
       ctx.save();
       ctx.clearRect(0, 0, w, h);
-      paint(ctx, w, h, time, index ?? (paint === paintHorizon ? wave : model), dark, pointer);
+      paint(ctx, w, h, time, index ?? model, dark, pointer);
       ctx.restore();
     }
   }
@@ -26,7 +26,6 @@ function webbenchArt(root, surfaces) {
     if (now - last >= 32) {
       time += Math.min(now - last, 60) / 1000;
       last = now;
-      wave += (model - wave) * .1;
       pointer.x += (target.x - pointer.x) * .085;
       pointer.y += (target.y - pointer.y) * .085;
       paintFrame();
@@ -75,7 +74,6 @@ function webbenchArt(root, surfaces) {
   reduced.addEventListener('change', updateMotion);
   return index => {
     model = index;
-    if (reduced.matches || !active) wave = model;
     resize();
   };
 }
@@ -89,9 +87,7 @@ function webbenchLanding(root, models, tests) {
   let cards = [], position = 0;
   const article = find('article');
 
-  if (design === 'horizon') {
-    updateArt = webbenchArt(root, [[find('.landscape'), paintHorizon]]);
-  } else if (design === 'gallery') {
+  if (design === 'gallery') {
     find('h1').textContent = 'Choose a model';
     find('.subtitle').textContent = 'Put a local model to the test in your browser.';
     const layers = models.map((item, index) => {

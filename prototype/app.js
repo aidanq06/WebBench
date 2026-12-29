@@ -53,8 +53,7 @@ function mountWebbench(root) {
 
   function updateSetup() {
     find('.wb-model-name').textContent = modelName(model);
-    const allLabel = layout === 'horizon' ? 'all ' : 'All ';
-    find('.wb-test-count').textContent = (selected.length === all.length ? allLabel : '') + countLabel(selected.length);
+    find('.wb-test-count').textContent = (selected.length === all.length ? 'All ' : '') + countLabel(selected.length);
     action('models').setAttribute('aria-label', 'Choose model, ' + modelName(model));
     action('tests').setAttribute('aria-label', 'Choose benchmarks, ' + countLabel(selected.length) + ' selected');
     root.style.colorScheme = theme;
@@ -166,7 +165,7 @@ function mountWebbench(root) {
       '<p><strong>Inspect the grade.</strong> Each final answer is checked against a known answer. The explanation earns no points. These examples show how grading works and cannot establish model performance.</p>');
     if (root.id === 'webbench') {
       body.insertAdjacentHTML('beforeend', '<div class="note designs"><p>Landing page designs</p>' +
-        ['Horizon', 'Gallery', 'Notebook', 'Knot'].map(name =>
+        ['Gallery', 'Knot', 'Notebook'].map(name =>
           '<a href="#' + name.toLowerCase() + '">' + name + '</a>').join('') + '</div>');
     }
   }
@@ -357,7 +356,7 @@ function mountWebbench(root) {
   });
 
   if (globalThis.Tweak) {
-    const defaults = { horizon: 62, gallery: 43, notebook: 46, knot: 48 };
+    const defaults = { gallery: 43, notebook: 46, knot: 48 };
     const design = { title: defaults[layout], sculpture: 222, corner: 36 };
     const tweaks = new Tweak({ container: root, onChange() {
       root.style.setProperty('--hero', design.title + 'px');
@@ -373,7 +372,7 @@ function mountWebbench(root) {
 const standalone = document.getElementById('webbench');
 if (standalone) {
   const design = location.hash.slice(1);
-  standalone.dataset.design = ['gallery', 'notebook', 'knot'].includes(design) ? design : 'horizon';
+  standalone.dataset.design = ['notebook', 'knot'].includes(design) ? design : 'gallery';
   mountWebbench(standalone);
   window.addEventListener('hashchange', () => location.reload());
 } else {

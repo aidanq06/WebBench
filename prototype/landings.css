@@ -1,6 +1,6 @@
 .wb-app {
   .wb-home { position: relative; isolation: isolate; }
-  .sentence, .field, .landscape, .notebook, .forms { display: none; }
+  .field, .notebook, .forms { display: none; }
   &:not([data-design="knot"]) {
     .sculpture, .divider { display: none; }
     .launch { background: none; border: 0; box-shadow: none; padding: 0; }
@@ -9,41 +9,6 @@
   }
   .designs a { display: inline-block; color: var(--ink); padding: 9px 12px 0 0; font-size: 14px; }
   .designs a:hover { text-decoration: underline; text-underline-offset: 4px; }
-}
-
-/* Let the visitor configure a run in a single line of text. */
-.wb-app[data-design="horizon"] {
-  --hero: 62px;
-  .wb-home { text-align: left; display: block; padding: clamp(55px, 9cqw, 115px) 8% 205px; }
-  .landscape { display: block; position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; }
-  h1 { font-weight: 500; font-size: clamp(36px, 7.1cqw, var(--hero)); letter-spacing: -.055em; }
-  .launch { display: flex; flex-wrap: wrap; gap: 0 7px; margin: 17px 0 0; width: 100%; }
-  .sentence, .picker { font-size: clamp(17px, 2.25cqw, 21px); letter-spacing: -.025em; }
-  .sentence { display: inline; color: var(--muted); }
-  .subtitle, .picker [data-icon="tune"], .picker [data-icon="cube"] { display: none; }
-  .picker {
-    position: relative;
-    padding: 0 1px;
-    min-height: 38px;
-    gap: 3px;
-    font-weight: 500;
-    white-space: nowrap;
-    border-radius: 0;
-  }
-  .picker::after {
-    content: "";
-    background: currentColor;
-    position: absolute;
-    height: 1px;
-    inset: auto 0 2px;
-    opacity: .25;
-    transition: opacity .25s ease;
-  }
-  .picker:hover:not(:disabled) { background: transparent; }
-  .picker:hover::after { opacity: 1; }
-  .launch::after { content: ""; flex-basis: 100%; }
-  .launch .primary { order: 1; margin-top: 26px; padding: 0 22px; }
-  .disclosure { margin-top: 15px; }
 }
 
 /* Select the artwork itself to change the model. */
@@ -133,8 +98,8 @@
     box-shadow: 0 2px 4px var(--shadow), 0 12px 30px var(--shadow);
   }
   .deck::before, .deck::after { content: ""; position: absolute; inset: 4px; transform-origin: center bottom; }
-  .deck::before { transform: rotate(-6deg); background: light-dark(#e4e9ed, #343b45); }
-  .deck::after { transform: rotate(5deg); background: light-dark(#f2ede6, #413c34); }
+  .deck::before { transform: rotate(-6deg); background: light-dark(#e9e9e8, #353535); }
+  .deck::after { transform: rotate(5deg); background: light-dark(#f4f4f3, #2c2c2c); }
   article {
     position: relative;
     z-index: 1;
@@ -164,13 +129,6 @@
 }
 @container bench (max-width: 621px) {
   .wb-app .wb-shell { min-height: var(--page-height, 790px); }
-  .wb-app[data-design="horizon"] {
-    .wb-home { padding: 90px 7% 210px; }
-    .launch { width: 100%; gap: 0 6px; }
-    .picker { min-height: 36px; }
-    .launch .primary { margin-top: 24px; }
-    .landscape { height: 78%; inset: auto 0 0; }
-  }
   .wb-app[data-design="gallery"] {
     .forms { margin: 30px auto; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 392px; gap: 23px 12px; }
     .model-form { font-size: 14px; gap: 7px; }
@@ -193,14 +151,6 @@
     .figure { margin: 11px 0; }
     .figure svg { height: 100px; }
     .page-turn { top: calc(100% + 12px); }
-  }
-}
-@container bench (max-width: 447px) {
-  .wb-app[data-design="horizon"] {
-    .launch::before { content: ""; flex-basis: 100%; order: 1; }
-    .launch .sentence:nth-of-type(2), .launch [data-action="tests"] { order: 2; }
-    .launch::after { order: 3; }
-    .launch .primary { order: 4; }
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -6,9 +6,8 @@ WebBench is an interactive prototype for exploring how small language models han
 
 Open [prototype/index.html](prototype/index.html) in a modern browser. No server or package installation is required.
 
-Use **How it works** to switch between landing pages. Each design opens the same sample benchmark.
+Gallery opens by default. Use **How it works** to switch between landing pages. Each design opens the same sample benchmark.
 
-- [Horizon](prototype/index.html#horizon) puts the model and test selectors in a sentence above an animated landscape.
 - [Gallery](prototype/index.html#gallery) lets you choose a model by selecting its sculpture.
 - [Notebook](prototype/index.html#notebook) lets you browse the selected questions before running them.
 - [Knot](prototype/index.html#knot) keeps the original compact controls and rotating point cloud.
