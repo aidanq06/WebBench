@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { tests } from '../src/bench/suite'
+import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
 import { defaultLayout, layouts, resolveLayout, showLayoutMenu } from '../src/landings'
 import type { LandingProps } from '../src/landings/controls'
@@ -46,5 +46,20 @@ describe('home layouts', () => {
     const Letter = layouts.letter.Component
     const html = renderToStaticMarkup(<Letter {...props} model={models[models.length - 1]} />)
     expect(html).toContain(`Next model, ${models[0].name} ${models[0].size}`)
+  })
+
+  it('prevents deselecting the only remaining test in Composer', () => {
+    const Composer = layouts.composer.Component
+    const html = renderToStaticMarkup(<Composer {...props} />)
+    expect(html.match(/<button[^>]*aria-disabled="true"[^>]*>/g)).toEqual([expect.stringContaining(tests[4].name)])
+  })
+
+  it('recognizes a quick check built with the first question from each group', () => {
+    const Composer = layouts.composer.Component
+    const selection = groups.map(group => tests.find(test => test.group === group)!)
+    const html = renderToStaticMarkup(<Composer {...props} selection={selection} />)
+    const active = html.match(/<button[^>]*aria-pressed="true".*?<\/button>/g)
+    expect(active).toHaveLength(groups.length + 1)
+    expect(active).toContainEqual(expect.stringContaining('Quick check'))
   })
 })

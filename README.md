@@ -27,6 +27,7 @@ Use the menu beside **WebBench**. Switching layouts preserves the model and test
 | Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
 | Sentence | [Edit the headline](http://localhost:5173/?layout=sentence) | [Component](src/landings/Sentence.tsx) · [CSS](src/landings/sentence.css) |
 | Letter | [Tap the stamp to change models](http://localhost:5173/?layout=letter) | [Component](src/landings/Letter.tsx) · [CSS](src/landings/letter.css) |
+| Composer | [Build a test set on the waveform](http://localhost:5173/?layout=composer) | [Component](src/landings/Composer.tsx) · [CSS](src/landings/composer.css) |
 
 In [src/landings/index.ts](src/landings/index.ts), set `defaultLayout` to any registered key to change what new visitors see. The default is `'gallery'`. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
 

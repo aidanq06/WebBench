@@ -1,0 +1,91 @@
+.composer h1 {
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 495;
+  letter-spacing: -.045em;
+}
+.composer-hint { font-size: 14px; color: var(--muted); margin: 10px 0 26px; }
+.composer-box {
+  width: min(100%, 680px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 16px 12px 12px;
+  box-shadow: 0 4px 18px #0000000a, 0 1px 4px #00000006;
+}
+.composer-wave {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: 0 6px 14px;
+}
+.composer-wave button {
+  border-radius: 9px;
+  padding: 7px 4px;
+}
+.composer-wave button[aria-disabled=true] { cursor: default; }
+.composer-bars {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 42px;
+  animation: composer-rise .55s var(--ease) backwards;
+}
+.composer-bars span {
+  width: min(3px, 8%);
+  border-radius: 6px;
+  background: var(--ink);
+  transition: transform .4s var(--ease), opacity .25s;
+}
+@keyframes composer-rise {
+  from { transform: scaleY(.12); opacity: 0; }
+}
+.composer-wave [aria-pressed=false] .composer-bars span {
+  opacity: .23;
+  transform: scaleY(.35);
+}
+.composer-wave button:is(:hover, :focus-visible) { background: var(--soft); }
+.composer-wave button:is(:hover, :focus-visible) .composer-bars span { transform: scaleY(1.18); }
+.composer-actions { display: flex; align-items: center; }
+.composer-actions .picker { min-height: 42px; padding-inline: 11px; gap: 7px; }
+.composer-actions .picker .lucide { width: 16px; height: 16px; }
+.composer-actions .picker .lucide:last-child { color: var(--muted); width: 14px; }
+.composer-actions .primary { margin-left: auto; height: 42px; width: 42px; }
+.composer-actions .primary svg { width: 23px; height: 23px; stroke-width: 2; transition: transform .25s var(--ease); }
+.composer-actions .primary:hover svg { transform: translateY(-2px); }
+.composer-presets { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.composer-presets button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 440;
+  padding: 0 14px;
+  min-height: 37px;
+  color: var(--muted);
+}
+.composer-presets .lucide { width: 15px; height: 15px; }
+.composer-presets button:hover,
+.composer-presets [aria-pressed=true] { background: var(--soft); color: var(--ink); }
+.composer .sample-link { margin-top: 22px; }
+@media (hover: none) {
+  .composer-presets button { min-height: 44px; }
+}
+@media (max-width: 580px) {
+  .composer-box { padding: 10px; }
+  .composer-wave { margin: 0 0 8px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .composer-bars { height: 34px; }
+  .composer-actions .picker { padding-inline: 7px; font-size: 13px; gap: 4px; }
+  .composer-actions .picker .lucide:last-child { display: none; }
+}
+@media (max-width: 450px) {
+  .composer-presets { gap: 6px; margin-top: 18px; }
+  .composer-presets button { font-size: 12px; padding-inline: 10px; }
+  .composer-presets .lucide { display: none; }
+}
+@media (max-width: 365px) {
+  .composer-hint { font-size: 13px; }
+  .composer-actions .picker { font-size: 12px; padding-inline: 5px; }
+  .composer-actions .picker .lucide { display: none; }
+  .composer-presets button { padding-inline: 7px; }
+}

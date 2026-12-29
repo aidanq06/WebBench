@@ -4,6 +4,7 @@ import { Gallery } from './Gallery'
 import { Proof } from './Proof'
 import { Sentence } from './Sentence'
 import { Letter } from './Letter'
+import { Composer } from './Composer'
 import './landings.css'
 
 // Add a component here to make it available in the layout menu and by URL.
@@ -12,6 +13,7 @@ export const layouts = {
   proof: { label: 'Proof', Component: Proof },
   sentence: { label: 'Sentence', Component: Sentence },
   letter: { label: 'Letter', Component: Letter },
+  composer: { label: 'Composer', Component: Composer },
 } satisfies Record<string, { label: string; Component: ComponentType<LandingProps> }>
 
 export type Layout = keyof typeof layouts
