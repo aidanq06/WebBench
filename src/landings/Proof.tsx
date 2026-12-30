@@ -1,35 +1,38 @@
-import { groups, tests, type TestCase } from '../bench/suite'
+import { groups, type TestCase } from '../bench/suite'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Illustration } from './art'
 import { FacetTurn } from './art/FacetTurn'
 import { ProofHeading } from './ProofHeading'
 import { useGesture } from './motion/sequence'
+import { categoryFor } from './selection/choices'
 import './proof.css'
 
 type SkillProps = Pick<LandingProps, 'selection' | 'selectTests' | 'art' | 'motion' | 'motionPaused'> & {
   onPreview?: (group: TestCase['group']) => void
 }
 
-export function ProofSkill({ group, art, selection, selectTests, onPreview, motion, motionPaused, turnOnce }: SkillProps & {
+type DrawingProps = Pick<SkillProps, 'art' | 'motion' | 'motionPaused'> & {
   group: TestCase['group']
   turnOnce?: boolean
-}) {
-  const count = selection.filter(test => test.group === group).length
-  const total = tests.filter(test => test.group === group).length
-  const full = count === total
-  function toggle() {
-    selectTests(tests.filter(test => test.group === group ? !full : selection.includes(test)))
-  }
+}
+
+export function ProofDrawing({ group, art, motion, motionPaused, turnOnce }: DrawingProps) {
+  return (
+    <Illustration group={group} art={art}>
+      {group === 'Quantitative' && (turnOnce || motion === 'turn' || motion === 'drift')
+        ? <FacetTurn once={turnOnce} continuous={motion === 'drift'} paused={motionPaused} />
+        : null}
+    </Illustration>
+  )
+}
+
+export function ProofSkill({ group, selection, selectTests, onPreview, ...drawing }: SkillProps & DrawingProps) {
+  const { count, total, checked, locked, next } = categoryFor(group, selection)
 
   return (
-    <button aria-pressed={full ? true : count ? 'mixed' : false}
-      disabled={full && count === selection.length} onClick={toggle}
+    <button aria-pressed={checked} disabled={locked} onClick={() => selectTests(next)}
       onFocus={() => onPreview?.(group)} onPointerMove={onPreview && (() => onPreview(group))}>
-      <Illustration group={group} art={art}>
-        {group === 'Quantitative' && (turnOnce || motion === 'turn' || motion === 'drift')
-          ? <FacetTurn once={turnOnce} continuous={motion === 'drift'} paused={motionPaused} />
-          : null}
-      </Illustration>
+      <ProofDrawing group={group} {...drawing} />
       {group}
       <span>{count} of {total}</span>
     </button>

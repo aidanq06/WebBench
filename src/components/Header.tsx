@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { Aperture, ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
+import { Aperture, ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, History, Info, ListChecks, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
 import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
 
 type Props = {
@@ -8,6 +8,7 @@ type Props = {
   layout: Layout
   setLayout: (layout: Layout) => void
   previewMotion?: () => void
+  previewSelection?: () => void
   comparing?: boolean
   openMethod: () => void
   history: () => void
@@ -15,7 +16,7 @@ type Props = {
   sectionBack?: () => void
 }
 
-function LayoutMenu({ layout, setLayout, previewMotion }: Pick<Props, 'layout' | 'setLayout' | 'previewMotion'>) {
+function LayoutMenu({ layout, setLayout, previewMotion, previewSelection }: Props) {
   const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const label = (Object.hasOwn(studioSelectors, layout) ? 'Studio · ' : '') + layouts[layout].label
@@ -39,6 +40,10 @@ function LayoutMenu({ layout, setLayout, previewMotion }: Pick<Props, 'layout' |
           menu.current?.hidePopover()
           previewMotion()
         }}>Preview Fold motion<Aperture /></button>}
+        {previewSelection && <button className="option" onClick={() => {
+          menu.current?.hidePopover()
+          previewSelection()
+        }}>Preview test selection<ListChecks /></button>}
         <span>Proof Studio selectors</span>
         <div className="layout-selectors">{(Object.keys(studioSelectors) as Layout[]).map(option)}</div>
         <span>Home layouts</span>

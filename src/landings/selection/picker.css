@@ -1,0 +1,14 @@
+.selection-picker .motion-name { width: 154px; white-space: nowrap; }
+.selection-picker .motion-name small {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+@media (max-width: 400px) {
+  .selection-picker .motion-name { width: 136px; gap: 5px; }
+}
+@media (max-width: 355px) {
+  .selection-picker .motion-name { width: 122px; gap: 4px; }
+  .selection-picker .motion-name small { font-size: 11px; }
+}

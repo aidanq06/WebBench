@@ -7,6 +7,7 @@ import { ProofSkills } from './Proof'
 import { ProofHeading } from './ProofHeading'
 import { defaultArt } from './art'
 import { Divider } from './motion/Divider'
+import { SelectionPanel } from './selection/SelectionPanel'
 import './art/paper-trail.css'
 import './motion/flight.css'
 import './motion/gestures.css'
@@ -44,7 +45,9 @@ export function studioWith(Selector: ComponentType<LandingProps>) {
       <div className="landing proof proof-studio proof-compact">
         <ProofHeading />
         <div className="studio-setup" data-motion={motion} data-paused={props.motionPaused || undefined}>
-          <ProofSkills {...props} motion={motion} />
+          {props.selectionStudy && props.selectionStudy !== 'original'
+            ? <SelectionPanel key={props.selectionStudy} {...props} study={props.selectionStudy} />
+            : <ProofSkills {...props} motion={motion} />}
           <div className="studio-panel">
             {props.motion && <Divider motion={props.motion} />}
             <Selector {...props} />
