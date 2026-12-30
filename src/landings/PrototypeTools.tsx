@@ -110,7 +110,6 @@ export default function PrototypeTools({ setup, actions, lock, route, leaveSecti
   const [study, setStudy] = useState(initialStudy)
   const [paused, setPaused] = useState(false)
   const subtitles = useSubtitles()
-  const Landing = layouts[layout].Component
   useEffect(() => { window.scrollTo(0, 0) }, [layout])
 
   function changeLayout(next: Layout) {
@@ -144,7 +143,11 @@ export default function PrototypeTools({ setup, actions, lock, route, leaveSecti
   }
 
   const studio = layout === 'proof-studio' || layout.startsWith('studio-')
-  const preview = studio ? study : undefined
+  const notebook = layout === 'notebook'
+  const canPreview = studio || notebook
+  const preview = canPreview ? study : undefined
+  // Use Studio for the other studies, then restore Notebook when the preview closes.
+  const Landing = layouts[notebook && preview ? 'studio-dial' : layout].Component
   const previewMotion = (value?: Motion) => previewStudy(value && { kind: 'motion', value })
   const previewSelection = (value?: SelectionStudy) => previewStudy(value && { kind: 'selection', value })
   const previewDemo = (value?: Demo) => previewStudy(value && { kind: 'demo', value })
@@ -153,9 +156,9 @@ export default function PrototypeTools({ setup, actions, lock, route, leaveSecti
       <Header home {...actions} comparing={!!preview} lock={lock}>
         {!preview && <LayoutMenu layout={layout} setLayout={changeLayout}
           previewSubtitles={subtitles.start}
-          previewMotion={studio ? () => previewMotion('shuffle') : undefined}
-          previewSelection={studio ? () => previewSelection(selectionKeys[0]) : undefined}
-          previewDemo={studio ? () => previewDemo('studio') : undefined} />}
+          previewMotion={canPreview ? () => previewMotion('shuffle') : undefined}
+          previewSelection={canPreview ? () => previewSelection(selectionKeys[0]) : undefined}
+          previewDemo={canPreview ? () => previewDemo('notebook') : undefined} />}
         {preview?.kind === 'demo' ? <DemoPicker demo={preview.value} select={previewDemo} onOpenChange={setPaused} />
           : preview?.kind === 'selection' ? <SelectionPicker study={preview.value} select={previewSelection} />
           : preview?.kind === 'motion' ? <MotionPicker motion={preview.value} select={previewMotion} paused={paused} toggle={() => setPaused(!paused)} />

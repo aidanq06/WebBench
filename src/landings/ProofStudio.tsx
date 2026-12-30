@@ -2,9 +2,10 @@ import type { ComponentType } from 'react'
 import { Check } from 'lucide-react'
 import { ModelChoice, modelDescription, sizeText } from '../components/ModelName'
 import { models } from '../inference'
-import type { LandingProps } from './controls'
+import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import { ProofSkills } from './Proof'
-import { StudioShell } from './PublicStudio'
+import { ProofHeading } from './ProofHeading'
+import { Dial } from './studio/Dial'
 import { defaultArt } from './art'
 import { Divider } from './motion/Divider'
 import { SelectionPanel } from './selection/SelectionPanel'
@@ -38,16 +39,30 @@ function Comparison(props: LandingProps) {
 
 export function studioWith(Selector: ComponentType<LandingProps>) {
   return function Studio(props: LandingProps) {
-    if (props.demo) return <Walkthrough {...props} demo={props.demo} />
+    if (props.demo) {
+      const withDial = props.demo === 'ribbon' || props.demo === 'outline'
+      return <Walkthrough {...props} demo={props.demo} dial={withDial && <Dial {...props} />} />
+    }
     const motion = props.motion ?? ((props.art ?? defaultArt) === 'fold' ? 'shuffle' : undefined)
     const skills = props.selectionStudy && props.selectionStudy !== 'original'
       ? <SelectionPanel key={props.selectionStudy} {...props} study={props.selectionStudy} />
       : <ProofSkills {...props} motion={motion} />
     return (
-      <StudioShell {...props} motion={motion} skills={skills}>
-        {props.motion && <Divider motion={props.motion} />}
-        <Selector {...props} />
-      </StudioShell>
+      <div className="landing proof proof-studio proof-compact">
+        <ProofHeading />
+        <div className="studio-setup" data-motion={motion} data-paused={props.motionPaused || undefined}>
+          {skills}
+          <div className="studio-panel">
+            {props.motion && <Divider motion={props.motion} />}
+            <Selector {...props} />
+          </div>
+        </div>
+        <div className="launch studio-launch">
+          <TestPicker {...props} />
+          <Launch {...props} />
+        </div>
+        <SampleLink {...props} />
+      </div>
     )
   }
 }

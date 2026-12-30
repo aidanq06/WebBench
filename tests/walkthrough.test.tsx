@@ -38,7 +38,7 @@ describe('worked examples', () => {
 })
 
 describe('question demo previews', () => {
-  it('keeps the original Studio for regular visits and unknown links', () => {
+  it('keeps the Dial layout available outside a demo and ignores unknown demo links', () => {
     for (const invalid of [null, 'constructor', '__proto__', 'unknown']) {
       expect(resolveDemo(invalid)).toBeUndefined()
     }

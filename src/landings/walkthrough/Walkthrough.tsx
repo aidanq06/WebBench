@@ -1,14 +1,16 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { Check, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from '../controls'
-import { ProofDrawing } from '../Proof'
+import { Drawing } from '../Skills'
 import { ProofHeading } from '../ProofHeading'
-import { Dial } from '../studio/Dial'
 import { swipeStep } from '../studio/swipe'
 import { examples } from './examples'
 import { useWalkthrough } from './playback'
 import { QuestionDiagram } from './QuestionDiagram'
 import type { Demo } from './studies'
+import '../motion/flight.css'
+import '../motion/gestures.css'
+import '../proof-studio.css'
 import './walkthrough.css'
 
 type Player = ReturnType<typeof useWalkthrough>
@@ -25,7 +27,7 @@ function Categories({ player, demo }: Scene) {
             aria-label={`Preview ${test.group}, ${test.name}`}
             data-gesture={active ? test.group : undefined} data-after={index > player.index || undefined}
             onClick={() => player.choose(index)}>
-            <ProofDrawing group={test.group} art="fold" motionPaused={!player.playing}
+            <Drawing group={test.group} motionPaused={!player.playing}
               turnOnce={active && test.group === 'Quantitative'} />
             <span>{test.group}{demo === 'stack' && <small>{test.name}</small>}</span>
             {demo === 'outline' && <span className="demo-topic">{test.name}</span>}
@@ -115,10 +117,14 @@ function Example({ player, demo }: Scene) {
   )
 }
 
-export function Walkthrough(props: LandingProps & { demo: Demo }) {
+export function Notebook(props: LandingProps) {
+  return <Walkthrough {...props} demo="notebook" />
+}
+
+export function Walkthrough(props: LandingProps & { demo: Demo; dial?: ReactNode }) {
   const { demo, motionPaused } = props
   const player = useWalkthrough(!!motionPaused)
-  const withDial = demo === 'ribbon' || demo === 'outline'
+  const withDial = !!props.dial
   return (
     <div className="landing proof proof-studio walkthrough" data-demo={demo}>
       <ProofHeading />
@@ -127,7 +133,7 @@ export function Walkthrough(props: LandingProps & { demo: Demo }) {
           <Categories player={player} demo={demo} />
           <Example player={player} demo={demo} />
         </div>
-        {withDial && <div className="studio-panel"><Dial {...props} /></div>}
+        {withDial && <div className="studio-panel">{props.dial}</div>}
       </div>
       <div className={'launch' + (withDial ? ' studio-launch' : '')}>
         {!withDial && <ModelPicker {...props} />}

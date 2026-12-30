@@ -10,6 +10,7 @@
 }
 .subtitle { color: var(--muted); font-size: 16px; margin-top: 10px; text-wrap: balance; }
 .launch { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.selection-total { min-width: 79px; font-variant-numeric: tabular-nums; animation: appear .24s var(--ease); }
 .picker {
   display: inline-flex;
   gap: 9px;

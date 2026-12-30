@@ -11,7 +11,7 @@ import { Results, History } from './components/Report'
 import { ChooseModel, ChooseTests, Method, Prepare } from './components/SetupDialogs'
 import { useOwner } from './components/OwnerAccess'
 import type { LandingProps } from './landings/controls'
-import { PublicStudio } from './landings/PublicStudio'
+import { homeLayout } from './landings/home'
 import './landings/landings.css'
 import { models, type Model } from './inference'
 
@@ -155,7 +155,7 @@ export function App() {
               pick={pickQuestion} openTests={() => setPanel('tests')} remove={id => setSelection(selection.filter(item => item.id !== id))}
               shuffle={shuffle} run={prepare} />
           </Suspense>}
-          {showLanding && <PublicStudio {...setup} />}
+          {showLanding && <homeLayout.Component {...setup} />}
           {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}
             save={run => setHistory(storeHistory([run, ...history.recent]))}
             finish={run => setPage({ kind: 'report', run })} />}

@@ -11,11 +11,13 @@ npm ci
 npm run dev
 ```
 
-Keep the terminal running and open the address Vite prints in a WebGPU-capable browser. Use localhost or HTTPS. Choose a model and press **Run benchmark** to check compatibility and see the estimated download and GPU memory. **Load model and run** starts loading the model. Qwen3 0.6B is the default and the only model marked **Recommended**. It has the smallest first download at about 352 MB plus runtime files.
+Keep the terminal running and open the address Vite prints in a WebGPU-capable browser. Use localhost or HTTPS. Choose a model and press **Run 12 tests** to check compatibility and see the estimated download and GPU memory. The count updates when you **Edit tests**. **Load model and run** starts loading the model. Qwen3 0.6B is the default and the only model marked **Recommended**. It has the smallest first download at about 352 MB plus runtime files.
+
+The Notebook homepage cycles through four worked examples. Select a drawing to jump to a category or use the playback controls to revisit a step. These examples run without a model. They leave your test selection and scores untouched.
 
 The browser caches the files internally. They won’t appear in your Downloads folder. Stay on the same address and browser to reuse the model and run history. For example, `localhost` and `127.0.0.1` have separate storage. If the site refuses a connection, check the address and port printed by Vite. Opening the HTML file directly cannot run the benchmark.
 
-The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample without downloading** runs a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
+The browser fetches weights and runtime files over the network and reuses its cache when available. Actual memory use varies by device. The app keeps prompts, replies and grades on your device. **Try a sample run** starts a scripted walkthrough with the same questions and diagrams. It skips WebGPU and never contributes to measured results or history.
 
 Open [About WebBench](http://localhost:5173/#about) for a short note on why Aidan built it and a link to his portfolio. During a run, **How it works** opens a short guide without leaving the benchmark.
 
@@ -56,7 +58,7 @@ The public benchmark works without secrets. For owner access, set both [server e
 | `WEBBENCH_OWNER_PIN` | Six digits, including any leading zeros |
 | `WEBBENCH_SESSION_SECRET` | An independent random key of at least 32 characters. Generate one with `openssl rand -hex 32`. |
 
-After deploying, use a private browser window to check that `/?layout=gallery&line=2` opens the public studio. Verify a direct request to a built `/private/PrototypeTools-*.js` file returns 404 while locked. Unlock, change layouts, reload and lock again. On a WebGPU device over HTTPS, test an actual run with Qwen3 and DeepSeek R1 to cover both runtimes. Follow the [development checks](#development) for history and samples.
+After deploying, use a private browser window to check that `/?layout=gallery&line=2` opens Notebook. Verify a direct request to a built `/private/PrototypeTools-*.js` file returns 404 while locked. Unlock, change layouts, reload and lock again. On a WebGPU device over HTTPS, test an actual run with Qwen3 and DeepSeek R1 to cover both runtimes. Follow the [development checks](#development) for history and samples.
 
 ## Change the home page
 
@@ -70,13 +72,13 @@ Use the layout menu in the top left. Switching layouts preserves the model and t
 
 [Compare subtitles](http://localhost:5173/?layout=studio-dial&line=1) under “What should we test?” with the arrows above the heading. The URL tracks your choice. Close the preview to return to the default, the subtitle in [ProofHeading.tsx](src/landings/ProofHeading.tsx).
 
-Choose **Preview test selection** in the Studio layout menu to [compare nine ways to select tests](http://localhost:5173/?layout=studio-dial&art=fold&selection=checks). Use the arrows to switch designs or select the name for the full list. **Original** shows the current home page. The preview uses Fold without replacing your saved artwork. Closing it keeps your model and tests. The link shares the design only.
+Choose **Preview test selection** in the Studio layout menu to [compare nine ways to select tests](http://localhost:5173/?layout=studio-dial&art=fold&selection=checks). Use the arrows to switch designs or select the name for the full list. **Original** shows the earlier Proof Studio controls. The preview uses Fold without replacing your saved artwork. Closing it keeps your model and tests. The link shares the design only.
 
 Try turning off Reasoning to take the run from 12 tests to 9. In **Split**, the tile toggles the category and the count below it opens its three tests. **Details** always opens that editor. **Checklist** and **Focus** change individual tests immediately. **Tally** offers Undo for the last category change. **Solo** picks one category or all twelve tests. **Edit tests** opens the full picker in every new design.
 
-Choose **Preview question demos** to [compare five animated walkthroughs](http://localhost:5173/?layout=studio-dial&demo=studio). Select a Fold drawing to jump to its example. Pause or tap a segment to revisit a step. Stack also supports swiping through questions. Playback pauses in the background and starts paused with reduced motion.
+Choose **Preview question demos** to [compare five animated walkthroughs](http://localhost:5173/?layout=notebook&demo=notebook). Select a Fold drawing to jump to its example. Pause or tap a segment to revisit a step. Stack also supports swiping through questions. Playback pauses in the background and starts paused with reduced motion.
 
-Each design uses the same four questions from the bank with scripted steps. Watching an example runs no model, consumes no questions and records no score. **Edit tests** controls which tests the benchmark runs. Switch designs with the arrows beside WebBench or close the preview to return to Studio.
+Each design uses the same four questions from the bank with scripted steps. Watching an example runs no model, consumes no questions and records no score. **Edit tests** controls which tests the benchmark runs. Switch designs with the arrows beside WebBench or close the preview to return to your selected layout.
 
 Proof layouts start with **Fold**. Select the grid icon next to the layout menu to open [Illustrations](http://localhost:5173/?layout=studio-dial#illustrations). Compare 20 sets with the original four drawings. Choose a set to see it on the page, or use the arrows beside the grid to step through sets. The left and right arrow keys work while the picker has focus.
 
@@ -99,6 +101,7 @@ Each [selector](src/landings/studio) shares the [Proof Studio layout](src/landin
 
 | Layout | Try it locally | Edit the design |
 | --- | --- | --- |
+| Notebook | [Follow a worked example](http://localhost:5173/?layout=notebook) | [Component](src/landings/walkthrough/Walkthrough.tsx) · [CSS](src/landings/walkthrough/walkthrough.css) |
 | Gallery | [Choose a sculpture](http://localhost:5173/?layout=gallery) | [Component](src/landings/Gallery.tsx) · [CSS](src/landings/gallery.css) |
 | Proof | [Select illustrated groups](http://localhost:5173/?layout=proof) | [Component](src/landings/Proof.tsx) · [CSS](src/landings/proof.css) |
 | Proof List | [Pick individual tests under each drawing](http://localhost:5173/?layout=proof-list) | [Component](src/landings/ProofList.tsx) · [CSS](src/landings/proof-list.css) |
@@ -110,7 +113,7 @@ Each [selector](src/landings/studio) shares the [Proof Studio layout](src/landin
 | Atlas | [Compare estimated GPU memory](http://localhost:5173/?layout=atlas) | [Component](src/landings/Atlas.tsx) · [CSS](src/landings/atlas.css) |
 | Deck | [Choose an engraved model card](http://localhost:5173/?layout=deck) | [Component](src/landings/Deck.tsx) · [CSS](src/landings/deck.css) |
 
-[PublicStudio](src/landings/PublicStudio.tsx) pairs **Proof Studio with Dial** and the animated Fold drawings. Change that component to publish a different default. [PrototypeTools](src/landings/PrototypeTools.tsx) loads the private [layout registry](src/landings/index.ts) after unlock. In the owner workspace a valid URL choice takes priority, followed by the saved preference and then `defaultLayout`.
+[The homepage setting](src/landings/home.ts) selects **Notebook** for the public site and the initial owner layout. Choose **Dial** in the unlocked layout menu to revisit Proof Studio with its original selector. [PrototypeTools](src/landings/PrototypeTools.tsx) loads the private [layout registry](src/landings/index.ts) after unlock. In the owner workspace a valid URL choice takes priority, followed by the saved preference and then `defaultLayout`.
 
 To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the component, give it a scoped stylesheet and register it in `layouts`. The menu and URL handling pick it up automatically. [LandingProps and shared controls](src/landings/controls.tsx) connect it to the existing model picker, test picker, run and sample actions. [App](src/App.tsx) owns the setup and navigation. The [base styles](src/styles/base.css) set typography, spacing and light and dark colors.
 

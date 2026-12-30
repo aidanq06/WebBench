@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { LandingProps } from './controls'
+import { homeLayout } from './home'
 import { Gallery } from './Gallery'
 import { Proof } from './Proof'
 import { ProofList } from './ProofList'
@@ -25,6 +26,7 @@ export const studioSelectors = {
 
 // Add a component here to make it available in the layout menu and by URL.
 export const layouts = {
+  [homeLayout.key]: homeLayout,
   ...studioSelectors,
   'proof-studio': { label: 'Proof Studio', Component: ProofStudio },
   gallery: { label: 'Gallery', Component: Gallery },
@@ -39,7 +41,7 @@ export const layouts = {
 } satisfies Record<string, { label: string; Component: ComponentType<LandingProps> }>
 
 export type Layout = keyof typeof layouts
-export const defaultLayout: Layout = 'studio-dial'
+export const defaultLayout: Layout = homeLayout.key
 
 export function resolveLayout(query: string | null, saved: string | null): Layout {
   for (const key of [query, saved]) {

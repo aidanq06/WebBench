@@ -4,7 +4,6 @@ import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
 import { defaultModel, ModelChoice, sizeText } from '../src/components/ModelName'
-import { PublicStudio } from '../src/landings/PublicStudio'
 import { useSubtitles } from '../src/landings/subtitles'
 import { SubtitlePreview } from '../src/landings/ProofHeading'
 import { defaultLayout, layouts, resolveLayout, studioSelectors } from '../src/landings'
@@ -18,8 +17,9 @@ const props: LandingProps = {
 }
 
 describe('home layouts', () => {
-  it('opens Proof Studio with Dial by default and honors explicit layout choices', () => {
-    expect(resolveLayout(null, null)).toBe('studio-dial')
+  it('opens Notebook by default and honors explicit layout choices', () => {
+    expect(resolveLayout(null, null)).toBe('notebook')
+    expect(resolveLayout('studio-dial', 'notebook')).toBe('studio-dial')
     expect(resolveLayout('proof-studio', 'studio-dial')).toBe('proof-studio')
     expect(resolveLayout(null, 'gallery')).toBe('gallery')
     expect(resolveLayout('proof-preview', 'proof-studio')).toBe('proof-preview')
@@ -28,17 +28,19 @@ describe('home layouts', () => {
     expect(resolveLayout('constructor', '__proto__')).toBe(defaultLayout)
   })
 
-  it('keeps the public studio identical to the default owner layout', () => {
+  it('uses the Notebook walkthrough from Proof Studio as the default layout', () => {
     const Default = layouts[defaultLayout].Component
-    expect(renderToStaticMarkup(<PublicStudio {...props} />)).toBe(renderToStaticMarkup(<Default {...props} />))
+    const Studio = layouts['studio-dial'].Component
+    expect(renderToStaticMarkup(<Default {...props} />)).toBe(renderToStaticMarkup(<Studio {...props} demo="notebook" />))
   })
 
-  it.each(Object.entries(layouts))('offers the same setup and actions in %s', (_, { Component }) => {
+  it.each(Object.entries(layouts))('offers the same setup and actions in %s', (key, { Component }) => {
     const html = renderToStaticMarkup(<Component {...props} />)
-    expect(html).toContain('Choose benchmarks, 1 test selected')
-    expect(html).toContain('Run benchmark')
+    const notebook = key === 'notebook'
+    expect(html).toContain(notebook ? 'Edit tests, 1 test selected' : 'Choose benchmarks, 1 test selected')
+    expect(html).toContain(notebook ? 'Run 1 test' : 'Run benchmark')
     expect(html).toContain('≈ 11s')
-    expect(html).toContain('Try a sample without downloading')
+    expect(html).toContain(notebook ? 'Try a sample run' : 'Try a sample without downloading')
     expect(html).toContain(props.model.name)
     expect(html).not.toContain(tests[4].expected)
     if (html.includes('What should we test?')) {
@@ -62,7 +64,7 @@ describe('home layouts', () => {
       const preview = render('?line=2')
       expect(preview).toContain('Your browser runs the model and grades each answer.')
       expect(preview).toContain('Next line')
-      expect(preview).toContain('Run benchmark')
+      expect(preview).toContain('Run 1 test')
       for (const invalid of ['0', '1.5', '99', 'hello']) {
         expect(render('?line=' + invalid)).toBe(render(''))
       }
