@@ -13,7 +13,8 @@
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["src", "tests/**/*.ts", "tests/**/*.tsx", "vite.config.ts"]
+  "include": ["src", "tests/**/*.ts", "tests/**/*.tsx", "server", "api", "middleware.ts", "vite.config.ts"]
 }

@@ -11,3 +11,4 @@ coverage/
 *.safetensors
 *.onnx
 *.bin
+.vercel/
