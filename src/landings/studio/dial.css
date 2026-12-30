@@ -79,6 +79,33 @@
   .dial-track label:hover { opacity: 1; }
   .dial-track label:hover .dial-title { filter: none; }
 }
+/* On a wide horizontal dial the adjacent models are full, clickable labels. */
+@media (min-width: 761px) {
+  .studio-dial[data-horizontal] {
+    --step: clamp(42px, 5.5svh, 50px);
+    --space: 0px;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    align-items: center;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .studio-dial[data-horizontal] .round svg { transform: rotate(-90deg); }
+  .studio-dial[data-horizontal] .dial-track {
+    height: var(--step);
+    mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+  }
+  .studio-dial[data-horizontal] .dial-track label {
+    width: calc(100% / 3);
+    transform: translateX(calc(var(--dial-position) * 100%));
+    translate: var(--drag, 0px);
+    transition: --dial-position .4s var(--ease), translate .4s var(--ease), opacity .26s;
+    touch-action: auto;
+  }
+  .studio-dial[data-horizontal]:active .dial-track label { transition: none; }
+  .studio-dial[data-horizontal] .dial-title { font-size: clamp(19px, 2.45vw, 24px); }
+  .studio-dial[data-horizontal] .dial-title img { pointer-events: none; }
+  .studio-dial[data-horizontal] .dial-detail { position: static; grid-area: 2 / 2; }
+}
 @media (max-width: 760px) {
   .studio-dial {
     --step: 48px;

@@ -59,6 +59,8 @@ Choose **Preview question demos** to [compare five animated walkthroughs](http:/
 
 Each design uses the same four questions from the bank with scripted steps. Watching an example runs no model, consumes no questions and records no score. **Edit tests** controls which tests the benchmark runs. Switch designs with the arrows beside WebBench or close the preview to return to Studio.
 
+[Notebook](http://localhost:5173/?layout=studio-dial&demo=notebook) has a horizontal model dial below the worked example. Swipe, use the arrows or click a neighboring model name on desktop. Changing models updates the estimated time and keeps your place in the example.
+
 Proof layouts start with **Fold**. Select the grid icon next to the layout menu to open [Illustrations](http://localhost:5173/?layout=studio-dial#illustrations). Compare 20 sets with the original four drawings. Choose a set to see it on the page, or use the arrows beside the grid to step through sets. The left and right arrow keys work while the picker has focus.
 
 Use the hearts to save favorites in this browser. Choose **Saved** and open one of your favorites to cycle through the shortlist when you have at least two. Choose **All** to return to every set. The selected set and layout travel together in links like [Fold with Dial](http://localhost:5173/?layout=studio-dial&art=fold). To add a set or change the default, edit the [illustration registry](src/landings/art/index.tsx).

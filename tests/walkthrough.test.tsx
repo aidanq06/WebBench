@@ -62,6 +62,19 @@ describe('question demo previews', () => {
     expect(html).toContain('≈ 48s')
   })
 
+  it('keeps the horizontal model dial below the Notebook examples', () => {
+    const notebook = preview('notebook')
+    expect(notebook).toContain('data-horizontal="true"')
+    expect(notebook).toContain('aria-label="Local models"')
+    expect(notebook).toContain('aria-label="Previous model"')
+    expect(notebook).toContain('aria-label="Next model"')
+    expect(notebook.match(/type="radio"/g)).toHaveLength(models.length)
+    expect(notebook.indexOf('demo-notes')).toBeLessThan(notebook.indexOf('studio-dial'))
+    expect(notebook.indexOf('studio-dial')).toBeLessThan(notebook.indexOf('Edit tests'))
+    expect(preview('ribbon')).not.toContain('data-horizontal="true"')
+    expect(preview()).not.toContain('data-horizontal="true"')
+  })
+
   it('cycles between all designs from one menu with a way to exit', () => {
     const html = renderToStaticMarkup(<DemoPicker demo="studio" select={noop} />)
     expect(html.match(/class="option"/g)).toHaveLength(demoKeys.length)

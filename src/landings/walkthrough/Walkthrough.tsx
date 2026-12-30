@@ -118,7 +118,8 @@ function Example({ player, demo }: Scene) {
 export function Walkthrough(props: LandingProps & { demo: Demo }) {
   const { demo, motionPaused } = props
   const player = useWalkthrough(!!motionPaused)
-  const withDial = demo === 'ribbon' || demo === 'outline'
+  const sideDial = demo === 'ribbon' || demo === 'outline'
+  const withDial = sideDial || demo === 'notebook'
   return (
     <div className="landing proof proof-studio walkthrough" data-demo={demo}>
       <ProofHeading />
@@ -127,7 +128,8 @@ export function Walkthrough(props: LandingProps & { demo: Demo }) {
           <Categories player={player} demo={demo} />
           <Example player={player} demo={demo} />
         </div>
-        {withDial && <div className="studio-panel"><Dial {...props} /></div>}
+        {sideDial && <div className="studio-panel"><Dial {...props} /></div>}
+        {demo === 'notebook' && <Dial {...props} horizontal />}
       </div>
       <div className={'launch' + (withDial ? ' studio-launch' : '')}>
         {!withDial && <ModelPicker {...props} />}
