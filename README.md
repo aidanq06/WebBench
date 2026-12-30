@@ -65,7 +65,7 @@ The **Proof Studio selectors** section in that menu changes just the model picke
 | --- | --- |
 | [Quiet](http://localhost:5173/?layout=studio-quiet) | Scan all seven models. Select or hover over a row to see its download size. |
 | [Families](http://localhost:5173/?layout=studio-families) | Pick a size beside each model family. Gemma includes the version alongside the parameter count. |
-| [Dial](http://localhost:5173/?layout=studio-dial) | Tap a nearby model, use the arrow keys or swipe vertically on the active row. |
+| [Dial](http://localhost:5173/?layout=studio-dial) | Swipe left or right on phones and up or down on wider screens. You can also tap a nearby model or use the arrow keys. |
 | [Focus](http://localhost:5173/?layout=studio-focus) | Step through the sculptures with the arrows or open the full list from the model name. |
 
 Each [selector](src/landings/studio) shares the [Proof Studio layout](src/landings/ProofStudio.tsx). Register a new picker with `studioWith` in [studioSelectors](src/landings/index.ts).

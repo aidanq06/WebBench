@@ -6,6 +6,7 @@ import { models } from '../src/inference'
 import { defaultModel, ModelChoice, sizeText } from '../src/components/ModelName'
 import { defaultLayout, layouts, resolveLayout, showLayoutMenu, studioSelectors } from '../src/landings'
 import type { LandingProps } from '../src/landings/controls'
+import { swipeStep } from '../src/landings/studio/swipe'
 
 const noop = () => {}
 const props: LandingProps = {
@@ -82,6 +83,20 @@ describe('home layouts', () => {
     for (const model of models) {
       expect(options).toContainEqual(expect.stringContaining(`${model.name} ${model.size}, ${sizeText(model.downloadMB)} download`))
     }
+  })
+
+  it('moves the phone dial left and right without treating page scrolls as swipes', () => {
+    expect(swipeStep(-65, 5, true)).toBe(1)
+    expect(swipeStep(85, -10, true)).toBe(-1)
+    expect(swipeStep(28, 60, true)).toBe(0)
+    expect(swipeStep(30, -30, true)).toBe(0)
+    expect(swipeStep(-12, 1, true)).toBe(0)
+  })
+
+  it('keeps vertical touch navigation on wider screens', () => {
+    expect(swipeStep(10, -50, false)).toBe(1)
+    expect(swipeStep(5, 60, false)).toBe(-1)
+    expect(swipeStep(-70, 25, false)).toBe(0)
   })
 
   it.each(['studio-focus', 'studio-dial'] as const)('keeps the badge with the current model in %s', key => {

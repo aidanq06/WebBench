@@ -1,3 +1,9 @@
+/* Animate the position in the list, so a change of axis never slides rows across each other. */
+@property --dial-position {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 .studio-dial {
   --step: clamp(44px, 6svh, 50px);
   --space: 15px;
@@ -24,7 +30,9 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: transform .4s var(--ease), opacity .26s;
+  --side: clamp(-1, var(--dial-position), 1);
+  transform: translateY(calc(var(--dial-position) * var(--step) + var(--side) * var(--space)));
+  transition: --dial-position .4s var(--ease), opacity .26s;
 }
 .dial-track label[data-distance="2"] { opacity: .56; pointer-events: auto; }
 .dial-track label[data-distance="1"] { opacity: .77; pointer-events: auto; }
@@ -72,9 +80,50 @@
   .dial-track label:hover .dial-title { filter: none; }
 }
 @media (max-width: 760px) {
-  .studio-dial { --step: 42px; --space: 13px; }
-  .studio-dial .round { position: absolute; right: 0; z-index: 1; }
-  .studio-dial .round:first-child { bottom: calc(50% + 12px); }
-  .studio-dial .round:last-child { top: calc(50% + 12px); }
-  .dial-title { font-size: clamp(21px, 6vw, 24px); }
+  .studio-dial {
+    --step: 48px;
+    --space: 0px;
+    --peek: clamp(39px, 11.5vw, 52px);
+    margin-block: clamp(8px, 1.6svh, 16px);
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+  }
+  .studio-dial .round {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    width: calc(var(--peek) + 24px);
+    height: var(--step);
+    padding-inline: 12px;
+    background: none;
+  }
+  .studio-dial .round:first-child { left: -8px; justify-content: flex-start; }
+  .studio-dial .round:last-child { right: -8px; justify-content: flex-end; }
+  .studio-dial .round svg { transform: rotate(-90deg); }
+  .dial-track {
+    height: var(--step);
+    mask-image: linear-gradient(90deg, transparent 16px, black calc(var(--peek) - 8px),
+      black calc(100% - var(--peek) + 8px), transparent calc(100% - 16px));
+  }
+  .dial-track label {
+    transform: translateX(calc(var(--dial-position) * (50% - var(--peek))));
+    translate: var(--drag, 0px);
+    transition: --dial-position .4s var(--ease), translate .4s var(--ease), opacity .26s;
+  }
+  .studio-dial:active .dial-track label { transition: none; }
+  .dial-track label[data-distance="0"] { touch-action: auto; }
+  .dial-track label[data-distance="1"] { opacity: .66; pointer-events: none; }
+  .dial-track label[data-distance="2"] { opacity: 0; pointer-events: none; }
+  .dial-title img { pointer-events: none; }
+  .dial-title {
+    font-size: clamp(18px, 5.6vw, 24px);
+    transition: transform .4s var(--ease), filter .25s, color .18s;
+  }
+  /* Center just the provider mark under each arrow's tap target. */
+  .dial-track label:not([data-distance="0"]) .dial-title {
+    color: transparent;
+    filter: grayscale(1) brightness(0) invert(.5);
+    transform: scale(.78) translateX(calc(50% - .565em));
+  }
+  .dial-detail { position: static; }
 }
