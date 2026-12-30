@@ -16,8 +16,8 @@ export default function About() {
     <article className="about-page">
       <div>
         <h1 ref={heading} tabIndex={-1}>About WebBench</h1>
-        <p>I started WebBench to show off a chatbot with no message limit. With WebGPU, the model runs in your browser on your own computer, so you can chat as much as you like.</p>
-        <p>I first learned about benchmarking while working with a startup that builds reinforcement learning environments. That inspired me to build the benchmark you see here. You can give different models the same questions and compare their speed and accuracy.</p>
+        <p>I started WebBench to show off a chatbot with no message limit. I thought it was pretty cool that WebGPU let me run the whole model right in my browser.</p>
+        <p>Then I got into benchmarking while working with a startup that builds reinforcement learning environments. And here we are&nbsp;:)</p>
         <a href="https://aidanquach.dev/" target="_blank" rel="noopener noreferrer" aria-label="Aidan Quach’s portfolio">
           Aidan Quach <ArrowUpRight aria-hidden="true" />
         </a>

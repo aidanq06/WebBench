@@ -22,6 +22,7 @@ it('tells the story behind WebBench and links directly to the creator’s portfo
   expect(html).toContain('chatbot')
   expect(html).toContain('reinforcement learning')
   expect(html).toContain('benchmarking')
+  expect(html).toMatch(/:\)<\/p>/)
   expect(html.match(/href="[^"]+"/g)).toEqual(['href="https://aidanquach.dev/"'])
   expect(html).not.toContain('<button')
 })
