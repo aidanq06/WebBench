@@ -22,6 +22,7 @@ import { models, type Model } from './inference'
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
 const QuestionBank = lazy(() => import('./components/QuestionBank'))
 const About = lazy(() => import('./components/About'))
+const Methodology = lazy(() => import('./components/Methodology'))
 const Chat = lazy(() => import('./chat/Chat'))
 
 type Panel = 'method' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
@@ -184,6 +185,7 @@ export function App() {
   const showBoard = route === '#leaderboard' && page.kind === 'home'
   const showBank = route === '#questions' && page.kind === 'home'
   const showAbout = route === '#about' && page.kind === 'home'
+  const showMethodology = route === '#methodology' && page.kind === 'home'
   if (route === '#chat' && page.kind === 'home') {
     return (
       <Suspense fallback={<p className="board-state" role="status">Opening chat…</p>}>
@@ -191,7 +193,7 @@ export function App() {
       </Suspense>
     )
   }
-  const inSection = showBoard || showBank || showAbout
+  const inSection = showBoard || showBank || showAbout || showMethodology
   const showLanding = page.kind === 'home' && !inSection
   const studio = layout === 'proof-studio' || layout.startsWith('studio-')
   const preview = studio && showLayoutMenu ? study : undefined
@@ -213,6 +215,9 @@ export function App() {
           <ArtPicker art={art} select={changeArt} browsing={route === '#illustrations'} open={browseArt} close={leaveSection} />}
       </Header>
       <main>
+        {showMethodology && <Suspense fallback={<p className="board-state" role="status">Opening methodology…</p>}>
+          <Methodology />
+        </Suspense>}
         {showAbout && <Suspense fallback={<p className="board-state" role="status">Opening About…</p>}>
           <About />
         </Suspense>}

@@ -97,6 +97,10 @@ To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the comp
 
 ## How a run works
 
+Open [Methodology](http://localhost:5173/#methodology) from the home page or **More options** on a phone. Try the scheduling example to see how the benchmark grades three different answers. **View prompt** shows the actual text used for that question. The example runs without downloading a model or recording a score.
+
+The References section links to the Hugging Face builds in the model catalog and to research on evaluation and browser inference. WebBench generates the questions in its own bank. Scores apply to this suite alone.
+
 - [The catalog](src/inference/catalog.ts) lists the exact model builds, estimated file sizes and WebGPU requirements. Each worker warms up once and starts fresh for every question. WebLLM requests up to 160 tokens at temperature zero with a fixed seed.
 - **DeepSeek R1 1.5B** runs the [pinned Distill Qwen ONNX model](https://huggingface.co/onnx-community/DeepSeek-R1-Distill-Qwen-1.5B-ONNX/tree/90c5edf28c2538b20f85a3c83e6413810b7579ee) in q4f16 on a GPU with 16-bit shader support. The first model download is about 1.4 GB. The 2.5 GB GPU estimate includes a rough allowance for working memory. The [R1 worker](src/inference/deepseek.ts) serves ONNX runtime files from WebBench and uses greedy decoding for up to 1,024 tokens including reasoning. This is a longer output budget than the other models receive. Compare speeds using the same model and runtime.
 - [Model candidates](docs/model-candidates.md) compares download sizes, GPU estimates and benchmark fit for possible additions.

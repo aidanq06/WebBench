@@ -74,6 +74,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .layout-selectors { display: grid; grid-template-columns: 1fr 1fr; }
 .layout-menu .option { font-size: 14px; min-height: 40px; justify-content: space-between; }
 .layout-menu .option .lucide { width: 16px; }
+.layout-menu.site-menu { inset: 56px 10px auto auto; width: 194px; }
+.site-menu .option { justify-content: flex-start; text-decoration: none; min-height: 44px; }
 button { transition: transform .18s var(--ease), background .16s, color .16s, opacity .16s; }
 button:active:not(:disabled) { transform: scale(.975); }
 .btn, .plain, .round, .text-link {
@@ -133,11 +135,17 @@ img.qwen { filter: var(--qwen-filter, none); }
   button.round, button.plain, button.text-link, .layout-trigger { min-height: 44px; }
   button.round { width: 44px; }
 }
-@media (min-width: 761px) and (max-width: 940px) {
-  .site-head:has(.chat-link) .method-link span { display: none; }
-  .site-head:has(.chat-link) .method-link .lucide { display: block; }
+@media (min-width: 761px) and (max-width: 1160px) {
   .site-head:has(.chat-link) nav { gap: 0; }
   .site-head:has(.chat-link) nav .plain { padding-inline: 8px; }
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+  .site-head:has(.chat-link) .method-link span { display: none; }
+  .site-head:has(.chat-link) .method-link .lucide { display: block; }
+}
+@media (min-width: 761px) and (max-width: 930px) {
+  .board-link:not(.chat-link) span { display: none; }
+  .board-link:not(.chat-link) .lucide { display: block; }
 }
 @media (max-width: 760px) {
   .site-head { padding: 12px 10px 12px 18px; gap: 3px; }

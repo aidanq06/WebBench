@@ -107,11 +107,18 @@ function Receipt({ step, answer }: Frame) {
 }
 
 function Calendar({ step, answer }: Frame) {
+  const [start, span] = [[4, 1], [4, 1], [6, 3], [6, 2]][step]
+  const label = ['', '15 min', '45 min', answer.replace(' AM', '') + '–11:00'][step]
+  return <ReviewCalendar start={start} span={span} label={label} color={step === 3 ? good : 'currentColor'} />
+}
+
+// The scheduling walkthrough and the interactive grader use the same bank question.
+export function ReviewCalendar({ start, span, label, color }: {
+  start: number; span: number; label: string; color: string
+}) {
   const hatch = useId()
   // Each column spans fifteen minutes, starting at 9 AM.
   const x = (tick: number) => 56 + tick * 20
-  const [start, span] = [[4, 1], [4, 1], [6, 3], [6, 2]][step]
-  const label = ['', '15 min', '45 min', answer.replace(' AM', '') + '–11:00'][step]
   return (
     <>
       <defs>
@@ -134,7 +141,7 @@ function Calendar({ step, answer }: Frame) {
       {[[0, 4, 34], [9, 12, 34], [5, 6, 66]].map(([a, b, y]) => (
         <rect key={a} x={x(a)} y={y} width={x(b) - x(a)} height="22" rx="4" fill={`url(#${hatch})`} stroke={muted} />
       ))}
-      {step > 0 && <g color={step === 3 ? good : 'currentColor'}>
+      {label && <g color={color}>
         <rect className="qd-slot" x={x(start)} width={20 * span} y="28" height="66" rx="5"
           stroke="currentColor" strokeWidth="1.5" fill="currentColor" fillOpacity=".1" />
         <g key={label} className="qd-reveal" fill="currentColor">

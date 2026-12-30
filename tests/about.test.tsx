@@ -6,11 +6,12 @@ import { defaultLayout } from '../src/landings'
 
 const noop = () => {}
 
-it('links to About from setup and keeps the in-place guide during a run', () => {
+it('links to Methodology and About from setup and keeps the in-place guide during a run', () => {
   const props = { layout: defaultLayout, setLayout: noop, openMethod: noop, history: noop }
   const home = renderToStaticMarkup(<Header {...props} home />)
   const run = renderToStaticMarkup(<Header {...props} home={false} />)
-  expect(home).toContain('href="#about"')
+  expect(home).toMatch(/href="#leaderboard".*href="#methodology".*href="#about"/)
+  expect(run).not.toContain('href="#methodology"')
   expect(run).not.toContain('href="#about"')
   expect(run).toContain('aria-label="How it works"')
 })

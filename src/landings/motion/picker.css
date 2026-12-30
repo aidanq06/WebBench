@@ -22,17 +22,8 @@
   .motion-reduced { display: block; }
   .motion-controls button.motion-play { display: none; }
 }
-@media (max-width: 1180px) {
+@media (max-width: 1250px) {
   .motion-entry { display: none; }
-}
-@media (min-width: 761px) and (max-width: 990px) {
-  .site-head:has(.motion-picker) nav .method-link span { display: none; }
-  .site-head:has(.motion-picker) nav .method-link .lucide { display: block; }
-  .site-head:has(.motion-picker) nav .plain { padding-inline: 7px; }
-}
-@media (min-width: 761px) and (max-width: 885px) {
-  .site-head:has(.motion-picker) nav .board-link:not(.chat-link) span { display: none; }
-  .site-head:has(.motion-picker) nav .board-link:not(.chat-link) .lucide { display: block; }
 }
 @media (max-width: 760px) {
   .motion-menu.layout-menu { left: min(90px, max(12px, 100vw - 322px)); }
@@ -42,15 +33,16 @@
   .motion-controls button { width: 38px; min-height: 44px; }
   .motion-controls .motion-name { width: 122px; }
 }
-@media (max-width: 665px) {
-  .site-head:has(.motion-picker) nav { display: none; }
-}
-@media (max-width: 400px) {
+@media (max-width: 440px) {
+  .site-head:has(.motion-picker) { padding-inline: 10px 4px; }
   .motion-controls button { width: 31px; }
   .motion-controls .motion-name { width: 99px; gap: 4px; }
   .motion-name .lucide-aperture { display: none; }
 }
-@media (max-width: 335px) {
+@media (max-width: 375px) {
   .site-head:has(.motion-picker) { padding-inline: 8px 4px; }
-  .motion-controls button { width: 28px; }
+  .site-head:has(.motion-picker) nav .round { width: 32px; }
+  .motion-controls button { width: 26px; }
+  .motion-controls .motion-name { width: 87px; }
+  .motion-controls .motion-name small { display: none; }
 }
