@@ -33,7 +33,7 @@ describe('home layouts', () => {
     expect(html).toContain(props.model.name)
     expect(html).not.toContain(tests[4].expected)
     if (html.includes('What should we test?')) {
-      expect(html).toContain('</h1><p class="proof-subtitle">Measure a model’s speed and accuracy on your device.</p>')
+      expect(html).toContain('</h1><p class="proof-subtitle">The model runs entirely on your device.</p>')
       expect(html).not.toContain('Subtitle preview')
     }
   })

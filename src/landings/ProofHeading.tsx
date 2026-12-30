@@ -3,16 +3,16 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 // The first line is the public copy. Use ?line=1 to compare alternatives in place.
 const lines = [
-  'Measure a model’s speed and accuracy on your device.',
+  'The model runs entirely on your device.',
   'Your browser runs the model and grades each answer.',
-  'Run and score an AI model in your browser.',
-  'See what a model gets right and how fast it answers.',
-  'Watch a model solve problems on your device.',
-  'Choose a model and see how it scores.',
-  'Choose a model and a set of tasks.',
-  'Run a model locally and check its answers.',
+  'Run and score an AI model on your device.',
+  'Every model runs on your own hardware.',
+  'Run a model locally and see how it scores.',
+  'Your device runs the model and grades each answer.',
+  'The model runs locally in your browser.',
+  'Your GPU runs the model right in this tab.',
   'WebGPU runs the model directly on your device.',
-  'See how an AI model performs on your computer.',
+  'Run an AI model locally without using the cloud.',
 ]
 
 function initialLine() {
