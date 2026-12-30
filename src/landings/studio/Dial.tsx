@@ -13,7 +13,7 @@ function offset(index: number, center: number) {
   return (index - center + count + half) % count - half
 }
 
-export function Dial({ model, selectModel, horizontal: alwaysHorizontal = false }: LandingProps & { horizontal?: boolean }) {
+export function Dial({ model, selectModel }: LandingProps) {
   const current = models.findIndex(item => item.id === model.id)
   const [previous, setPrevious] = useState(current)
   const start = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null)
@@ -25,12 +25,12 @@ export function Dial({ model, selectModel, horizontal: alwaysHorizontal = false 
 
   function begin(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary || event.button !== 0) return
-    const horizontal = alwaysHorizontal || matchMedia('(max-width: 760px)').matches
+    const horizontal = matchMedia('(max-width: 760px)').matches
     const target = event.target as Element
     if (!horizontal && (event.pointerType !== 'touch' || !target.closest('[data-distance="0"]'))) return
     start.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal }
-    // Preserve taps on the arrow buttons and neighboring model names until a drag starts.
-    if (!target.closest('button, [data-distance="1"]')) event.currentTarget.setPointerCapture(event.pointerId)
+    // Let arrow taps reach the button until the gesture turns into a drag.
+    if (!target.closest('button')) event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   function drag(event: PointerEvent<HTMLDivElement>) {
@@ -57,7 +57,7 @@ export function Dial({ model, selectModel, horizontal: alwaysHorizontal = false 
   }
 
   return (
-    <div className="studio-dial" data-horizontal={alwaysHorizontal || undefined} onPointerDown={begin} onPointerMove={drag}
+    <div className="studio-dial" onPointerDown={begin} onPointerMove={drag}
       onPointerUp={finish} onPointerCancel={finish}>
       <button className="round" aria-label="Previous model" onClick={() => move(-1)}>
         <ChevronUp />
