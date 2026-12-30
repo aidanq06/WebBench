@@ -150,8 +150,7 @@ export default function PrototypeTools({ setup, actions, lock, route, leaveSecti
   const previewDemo = (value?: Demo) => previewStudy(value && { kind: 'demo', value })
   return (
     <>
-      <Header home {...actions} comparing={!!preview}>
-        {lock}
+      <Header home {...actions} comparing={!!preview} lock={lock}>
         {!preview && <LayoutMenu layout={layout} setLayout={changeLayout}
           previewSubtitles={subtitles.start}
           previewMotion={studio ? () => previewMotion('shuffle') : undefined}

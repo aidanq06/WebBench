@@ -23,3 +23,24 @@ it('shows only the lock on the owner entry route before authentication', () => {
   expect(html).toContain('Unlock prototypes')
   expect(html).not.toMatch(/Home layout|Browse illustrations|Preview Fold motion/)
 })
+
+it.each(['localhost', '127.0.0.1', '[::1]'])('shows the lock on the local homepage at %s', host => {
+  vi.stubGlobal('location', new URL(`http://${host}:5173/`))
+  const html = renderToStaticMarkup(<App />)
+  expect(html).toMatch(/aria-label="Change theme".*aria-label="Unlock prototypes".*<\/button><\/nav>/)
+  expect(html).not.toMatch(/Home layout|Browse illustrations|Preview Fold motion/)
+})
+
+it.each(['webbench.example', 'localhost.example'])('hides the lock on first visit to %s', host => {
+  vi.stubGlobal('location', new URL(`https://${host}/`))
+  vi.stubGlobal('localStorage', { getItem: () => null })
+  expect(renderToStaticMarkup(<App />)).not.toContain('Unlock prototypes')
+})
+
+it('remembers the lock on a deployed site without granting access to the tools', () => {
+  vi.stubGlobal('location', new URL('https://webbench.example/'))
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'webbench.showOwnerLock' ? '1' : null })
+  const html = renderToStaticMarkup(<App />)
+  expect(html).toContain('aria-label="Unlock prototypes"')
+  expect(html).not.toMatch(/Lock prototypes|Home layout|Browse illustrations|Preview Fold motion/)
+})

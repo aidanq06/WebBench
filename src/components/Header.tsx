@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpen, ChartNoAxesColumn, Ellipsis, FlaskConical, History
 
 type Props = {
   children?: ReactNode
+  lock?: ReactNode
   home: boolean
   comparing?: boolean
   openMethod: () => void
@@ -91,6 +92,7 @@ export function Header(props: Props) {
           <button className="plain method-link" onClick={props.openMethod} aria-label="How it works"><Info /><span>How it works</span></button>
           <ThemeButton />
         </>}
+        {props.home && props.lock}
       </nav>
     </header>
   )

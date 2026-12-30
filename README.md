@@ -60,11 +60,13 @@ After deploying, use a private browser window to check that `/?layout=gallery&li
 
 ## Change the home page
 
-Open [the owner entry](http://localhost:5173/#owner) or append `#owner` to the deployed home URL. Click the lock next to WebBench and enter the PIN. The open lock ends the session. Other visitors see no icon on the homepage. A prototype URL or saved layout takes effect only in an authenticated browser.
+On the [local homepage](http://localhost:5173/), click the lock in the top right and enter the PIN. On a deployed site, append `#owner` to the home URL the first time. After a successful unlock, that browser remembers the lock shortcut. Other visitors see no icon on the public homepage.
+
+Click the open lock to end the session. The shortcut stays visible, but the prototype tools, saved layouts and preview links require a verified session.
 
 The server issues an eight-hour, signed HttpOnly cookie. Anyone with the PIN can unlock the tools. Failed attempts are limited per warm server instance, so use a [Vercel Firewall rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) on `POST /api/owner` for a public deployment. Changing either credential invalidates sessions on the new deployment. Keep this PIN limited to the design controls.
 
-Use the layout menu beside the open lock. Switching layouts preserves the model and test selection.
+Use the layout menu in the top left. Switching layouts preserves the model and test selection.
 
 [Compare subtitles](http://localhost:5173/?layout=studio-dial&line=1) under “What should we test?” with the arrows above the heading. The URL tracks your choice. Close the preview to return to the default, the subtitle in [ProofHeading.tsx](src/landings/ProofHeading.tsx).
 

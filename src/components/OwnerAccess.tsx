@@ -5,6 +5,14 @@ import './owner.css'
 
 type Session = { Tools: typeof import('../landings/PrototypeTools').default; expiresAt: number }
 
+// This preference only shows the PIN prompt. The server still verifies every session.
+const lockPreference = 'webbench.showOwnerLock'
+
+function showLockByDefault() {
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return true
+  try { return localStorage.getItem(lockPreference) === '1' } catch { return false }
+}
+
 async function session(method: 'GET' | 'POST' | 'DELETE', pin?: string): Promise<Session | undefined> {
   const response = await fetch('/api/owner', {
     method, cache: 'no-store',
@@ -25,6 +33,7 @@ async function session(method: 'GET' | 'POST' | 'DELETE', pin?: string): Promise
 
 export function useOwner(route: string, leaveSection: () => void) {
   const [owner, setOwner] = useState<Session>()
+  const [showLock, setShowLock] = useState(showLockByDefault)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -56,6 +65,8 @@ export function useOwner(route: string, leaveSection: () => void) {
   }, [busy])
   useEffect(() => {
     if (!owner) return
+    setShowLock(true)
+    try { localStorage.setItem(lockPreference, '1') } catch { /* Keep the shortcut for this tab. */ }
     const timeout = window.setTimeout(() => setOwner(undefined), Math.max(0, owner.expiresAt - Date.now()))
     return () => window.clearTimeout(timeout)
   }, [owner])
@@ -84,7 +95,7 @@ export function useOwner(route: string, leaveSection: () => void) {
   }
 
   const label = owner ? 'Lock prototypes' : 'Unlock prototypes'
-  const lock = (owner || route === '#owner') && <>
+  const lock = (owner || showLock || route === '#owner') && <>
     <button className="round owner-lock" aria-label={label} title={label} disabled={busy} onClick={() => {
       if (owner) void change()
       else { setError(''); setOpen(true) }

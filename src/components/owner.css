@@ -1,6 +1,6 @@
 button.owner-lock { color: var(--muted); }
 button.owner-lock:hover { color: var(--ink); }
-.owner-lock .lucide { width: 15px; height: 15px; }
+.owner-lock .lucide { width: 17px; height: 17px; }
 .owner-form { display: grid; gap: 18px; }
 .owner-form label { color: var(--muted); font-size: 14px; }
 .owner-form input {

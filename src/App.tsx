@@ -138,10 +138,8 @@ export function App() {
       {showLanding && Tools ? (
         <Tools setup={setup} actions={actions} lock={lock} route={route} leaveSection={leaveSection} />
       ) : <>
-        <Header home={showLanding} {...actions}
-          sectionBack={inSection ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}>
-          {lock}
-        </Header>
+        <Header home={showLanding} {...actions} lock={lock}
+          sectionBack={inSection ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined} />
         <main>
           {showMethodology && <Suspense fallback={<p className="board-state" role="status">Opening methodology…</p>}>
             <Methodology />
