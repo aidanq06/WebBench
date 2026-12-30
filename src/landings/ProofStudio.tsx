@@ -8,6 +8,7 @@ import { ProofHeading } from './ProofHeading'
 import { defaultArt } from './art'
 import { Divider } from './motion/Divider'
 import { SelectionPanel } from './selection/SelectionPanel'
+import { Walkthrough } from './walkthrough/Walkthrough'
 import './art/paper-trail.css'
 import './motion/flight.css'
 import './motion/gestures.css'
@@ -40,6 +41,7 @@ function Comparison(props: LandingProps) {
 
 export function studioWith(Selector: ComponentType<LandingProps>) {
   return function Studio(props: LandingProps) {
+    if (props.demo) return <Walkthrough {...props} demo={props.demo} />
     const motion = props.motion ?? ((props.art ?? defaultArt) === 'fold' ? 'shuffle' : undefined)
     return (
       <div className="landing proof proof-studio proof-compact">

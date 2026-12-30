@@ -55,6 +55,10 @@ Choose **Preview test selection** in the Studio layout menu to [compare nine way
 
 Try turning off Reasoning to take the run from 12 tests to 9. In **Split**, the tile toggles the category and the count below it opens its three tests. **Details** always opens that editor. **Checklist** and **Focus** change individual tests immediately. **Tally** offers Undo for the last category change. **Solo** picks one category or all twelve tests. **Edit tests** opens the full picker in every new design.
 
+Choose **Preview question demos** to [compare five animated walkthroughs](http://localhost:5173/?layout=studio-dial&demo=studio). Select a Fold drawing to jump to its example. Pause or tap a segment to revisit a step. Stack also supports swiping through questions. Playback pauses in the background and starts paused with reduced motion.
+
+Each design uses the same four questions from the bank with scripted steps. Watching an example runs no model, consumes no questions and records no score. **Edit tests** controls which tests the benchmark runs. Switch designs with the arrows beside WebBench or close the preview to return to Studio.
+
 Proof layouts start with **Fold**. Select the grid icon next to the layout menu to open [Illustrations](http://localhost:5173/?layout=studio-dial#illustrations). Compare 20 sets with the original four drawings. Choose a set to see it on the page, or use the arrows beside the grid to step through sets. The left and right arrow keys work while the picker has focus.
 
 Use the hearts to save favorites in this browser. Choose **Saved** and open one of your favorites to cycle through the shortlist when you have at least two. Choose **All** to return to every set. The selected set and layout travel together in links like [Fold with Dial](http://localhost:5173/?layout=studio-dial&art=fold). To add a set or change the default, edit the [illustration registry](src/landings/art/index.tsx).

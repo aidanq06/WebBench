@@ -1,0 +1,21 @@
+.question-diagram {
+  width: 100%;
+  max-width: 380px;
+  height: auto;
+  margin-inline: auto;
+  font: 440 14px Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .qd-fade { transition: opacity .42s; }
+  .qd-trace { transition: stroke-dashoffset .65s var(--ease); }
+  .qd-token { transition: transform .65s var(--ease), fill .3s; }
+  .qd-slot { transition: x .5s var(--ease), width .5s var(--ease); animation: qd-in .32s var(--ease); }
+  .qd-reveal { animation: qd-in .36s var(--ease) backwards; }
+  .qd-sweep { transform-origin: left; transform-box: fill-box; animation: qd-sweep .42s var(--ease); transition: fill .3s; }
+  .qd-check { stroke-dasharray: 1; animation: qd-check .35s .08s var(--ease) backwards; }
+}
+@keyframes qd-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes qd-sweep { from { transform: scaleX(0); } }
+@keyframes qd-check { from { stroke-dashoffset: 1; } }

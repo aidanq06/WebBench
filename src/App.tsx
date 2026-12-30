@@ -14,8 +14,9 @@ import { resolveArt, type Art } from './landings/art'
 import { ArtPicker } from './landings/art/ArtPicker'
 import { MotionPicker } from './landings/motion/MotionPicker'
 import { resolveMotion, type Motion } from './landings/motion/studies'
-import { SelectionPicker } from './landings/selection/SelectionPicker'
+import { DemoPicker, SelectionPicker } from './landings/selection/SelectionPicker'
 import { resolveSelectionStudy, selectionKeys, type SelectionStudy } from './landings/selection/studies'
+import { resolveDemo, type Demo } from './landings/walkthrough/studies'
 import { models, type Model } from './inference'
 
 const Leaderboard = lazy(() => import('./leaderboard/Leaderboard'))
@@ -25,10 +26,15 @@ const Chat = lazy(() => import('./chat/Chat'))
 
 type Panel = 'method' | 'models' | 'change-model' | 'tests' | 'prepare' | 'history'
 type Page = { kind: 'home' } | { kind: 'benchmark'; request: Request } | { kind: 'report'; run: Run }
-type Study = { kind: 'motion'; value: Motion } | { kind: 'selection'; value: SelectionStudy }
+type Study =
+  | { kind: 'motion'; value: Motion }
+  | { kind: 'selection'; value: SelectionStudy }
+  | { kind: 'demo'; value: Demo }
 
 function initialStudy(): Study | undefined {
   const params = new URLSearchParams(location.search)
+  const demo = resolveDemo(params.get('demo'))
+  if (demo) return { kind: 'demo', value: demo }
   const selection = resolveSelectionStudy(params.get('selection'))
   if (selection) return { kind: 'selection', value: selection }
   const motion = resolveMotion(params.get('motion'))
@@ -135,6 +141,7 @@ export function App() {
     const url = new URL(location.href)
     url.searchParams.delete('motion')
     url.searchParams.delete('selection')
+    url.searchParams.delete('demo')
     if (next) {
       url.searchParams.set('layout', layout)
       url.searchParams.set(next.kind, next.value)
@@ -190,14 +197,17 @@ export function App() {
   const preview = studio && showLayoutMenu ? study : undefined
   const previewMotion = (value?: Motion) => previewStudy(value && { kind: 'motion', value })
   const previewSelection = (value?: SelectionStudy) => previewStudy(value && { kind: 'selection', value })
+  const previewDemo = (value?: Demo) => previewStudy(value && { kind: 'demo', value })
   return (
     <>
       <Header home={showLanding} layout={layout} setLayout={changeLayout}
         previewMotion={studio ? () => previewMotion('shuffle') : undefined}
-        previewSelection={studio ? () => previewSelection(selectionKeys[0]) : undefined} comparing={!!preview}
+        previewSelection={studio ? () => previewSelection(selectionKeys[0]) : undefined}
+        previewDemo={studio ? () => previewDemo('studio') : undefined} comparing={!!preview}
         sectionBack={inSection ? leaveSection : undefined} back={page.kind === 'report' ? home : undefined}
         openMethod={() => setPanel('method')} history={() => setPanel('history')}>
-        {preview?.kind === 'selection' ? <SelectionPicker study={preview.value} select={previewSelection} />
+        {preview?.kind === 'demo' ? <DemoPicker demo={preview.value} select={previewDemo} onOpenChange={setPaused} />
+          : preview?.kind === 'selection' ? <SelectionPicker study={preview.value} select={previewSelection} />
           : preview?.kind === 'motion' ? <MotionPicker motion={preview.value} select={previewMotion} paused={paused} toggle={() => setPaused(!paused)} />
           : showLayoutMenu && (layout.startsWith('proof') || studio) &&
           <ArtPicker art={art} select={changeArt} browsing={route === '#illustrations'} open={browseArt} close={leaveSection} />}
@@ -217,6 +227,7 @@ export function App() {
         {showLanding && <Landing art={preview ? 'fold' : art} motionPaused={paused || !!panel || route === '#illustrations'}
           motion={preview?.kind === 'motion' ? preview.value : undefined}
           selectionStudy={preview?.kind === 'selection' ? preview.value : undefined}
+          demo={preview?.kind === 'demo' ? preview.value : undefined}
           model={model} selectModel={setModel} selection={selection} questions={questions} duration={duration}
           selectTests={setSelection} openModels={openModels} openTests={() => setPanel('tests')} run={prepare} sample={sample} />}
         {page.kind === 'benchmark' && <Benchmark request={page.request} modalOpen={!!panel} home={home} sample={sample} history={history.recent}

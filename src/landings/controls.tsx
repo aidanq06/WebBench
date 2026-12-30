@@ -5,12 +5,14 @@ import type { Model } from '../inference'
 import type { Art } from './art'
 import type { Motion } from './motion/studies'
 import type { SelectionStudy } from './selection/studies'
+import type { Demo } from './walkthrough/studies'
 
 export type LandingProps = {
   art?: Art
   motion?: Motion
   motionPaused?: boolean
   selectionStudy?: SelectionStudy
+  demo?: Demo
   model: Model
   selectModel: (model: Model) => void
   selection: readonly TestCase[]
@@ -36,8 +38,13 @@ export function ModelPicker({ model, openModels }: Pick<LandingProps, 'model' | 
   )
 }
 
-export function TestPicker({ selection, openTests, selectionStudy }: LandingProps) {
-  const edit = selectionStudy && selectionStudy !== 'original'
+function showTestCountOnRun({ demo, selectionStudy }: LandingProps) {
+  return !!demo || (!!selectionStudy && selectionStudy !== 'original')
+}
+
+export function TestPicker(props: LandingProps) {
+  const { selection, openTests } = props
+  const edit = showTestCountOnRun(props)
   return (
     <button className="picker" onClick={openTests} aria-haspopup="dialog"
       aria-label={(edit ? 'Edit tests, ' : 'Choose benchmarks, ') + testLabel(selection.length) + ' selected'}>
@@ -48,8 +55,9 @@ export function TestPicker({ selection, openTests, selectionStudy }: LandingProp
   )
 }
 
-export function Launch({ run, selection, selectionStudy }: LandingProps) {
-  if (selectionStudy && selectionStudy !== 'original') {
+export function Launch(props: LandingProps) {
+  const { run, selection } = props
+  if (showTestCountOnRun(props)) {
     return (
       <button className="btn primary" onClick={run}>
         <span key={selection.length} className="selection-total">Run {testLabel(selection.length)}</span> <ArrowRight />
@@ -63,11 +71,11 @@ export function Launch({ run, selection, selectionStudy }: LandingProps) {
   )
 }
 
-export function SampleLink({ sample, duration }: LandingProps) {
+export function SampleLink({ sample, duration, demo }: LandingProps) {
   return (
     <div className="sample-link">
       {duration && <span title="Estimated run time with Auto-next, excluding setup"><Clock3 />≈ {duration}</span>}
-      <button className="text-link" onClick={sample}>Try a sample without downloading</button>
+      <button className="text-link" onClick={sample}>{demo ? 'Try a sample run' : 'Try a sample without downloading'}</button>
     </div>
   )
 }
