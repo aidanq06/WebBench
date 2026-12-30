@@ -4,6 +4,7 @@ import { ModelChoice, modelDescription, sizeText } from '../components/ModelName
 import { models } from '../inference'
 import { Launch, SampleLink, TestPicker, type LandingProps } from './controls'
 import { ProofSkills } from './Proof'
+import { ProofHeading } from './ProofHeading'
 import { defaultArt } from './art'
 import { Divider } from './motion/Divider'
 import './art/paper-trail.css'
@@ -41,7 +42,7 @@ export function studioWith(Selector: ComponentType<LandingProps>) {
     const motion = props.motion ?? ((props.art ?? defaultArt) === 'fold' ? 'shuffle' : undefined)
     return (
       <div className="landing proof proof-studio proof-compact">
-        <h1>What should we test?</h1>
+        <ProofHeading />
         <div className="studio-setup" data-motion={motion} data-paused={props.motionPaused || undefined}>
           <ProofSkills {...props} motion={motion} />
           <div className="studio-panel">

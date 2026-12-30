@@ -1,13 +1,14 @@
 import { groups, tests } from '../bench/suite'
 import type { LandingProps } from './controls'
 import { ProofLaunch, ProofSkill } from './Proof'
+import { ProofHeading } from './ProofHeading'
 import './proof-list.css'
 
 export function ProofList(props: LandingProps) {
   const { selection, selectTests } = props
   return (
     <div className="landing proof proof-list">
-      <h1>What should we test?</h1>
+      <ProofHeading />
       <div className="skills">
         {groups.map(group => (
           <div key={group} role="group" aria-label={group}>

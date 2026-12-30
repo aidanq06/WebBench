@@ -4,6 +4,7 @@ import type { TestCase } from '../bench/suite'
 import { Evidence } from '../components/Evidence'
 import type { LandingProps } from './controls'
 import { ProofLaunch, ProofSkills } from './Proof'
+import { ProofHeading } from './ProofHeading'
 import './proof-preview.css'
 
 export function ProofPreview(props: LandingProps) {
@@ -30,7 +31,7 @@ export function ProofPreview(props: LandingProps) {
 
   return (
     <div className="landing proof proof-preview proof-compact">
-      <h1>What should we test?</h1>
+      <ProofHeading />
       <ProofSkills {...props} onPreview={preview} selectTests={choose} />
       <section className="question-preview" aria-label="Question preview">
         <header>

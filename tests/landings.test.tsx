@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
@@ -32,6 +32,29 @@ describe('home layouts', () => {
     expect(html).toContain('Try a sample without downloading')
     expect(html).toContain(props.model.name)
     expect(html).not.toContain(tests[4].expected)
+    if (html.includes('What should we test?')) {
+      expect(html).toContain('</h1><p class="proof-subtitle">Measure a model’s speed and accuracy on your device.</p>')
+      expect(html).not.toContain('Subtitle preview')
+    }
+  })
+
+  it('previews a specific subtitle by link and falls back to the default for invalid choices', () => {
+    const Landing = layouts[defaultLayout].Component
+    const render = (search: string) => {
+      vi.stubGlobal('window', { location: { search } })
+      return renderToStaticMarkup(<Landing {...props} />)
+    }
+    try {
+      const preview = render('?line=2')
+      expect(preview).toContain('Your browser runs the model and grades each answer.')
+      expect(preview).toContain('Next line')
+      expect(preview).toContain('Run benchmark')
+      for (const invalid of ['0', '1.5', '99', 'hello']) {
+        expect(render('?line=' + invalid)).toBe(render(''))
+      }
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it.each(Object.entries(studioSelectors))('opens %s with the chosen model and skills', (key, { Component }) => {

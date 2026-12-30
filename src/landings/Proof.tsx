@@ -2,6 +2,7 @@ import { groups, tests, type TestCase } from '../bench/suite'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Illustration } from './art'
 import { FacetTurn } from './art/FacetTurn'
+import { ProofHeading } from './ProofHeading'
 import { useGesture } from './motion/sequence'
 import './proof.css'
 
@@ -60,7 +61,7 @@ export function ProofLaunch(props: LandingProps) {
 export function Proof(props: LandingProps) {
   return (
     <div className="landing proof">
-      <h1>What should we test?</h1>
+      <ProofHeading />
       <ProofSkills {...props} />
       <ProofLaunch {...props} />
     </div>

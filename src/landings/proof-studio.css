@@ -63,6 +63,9 @@
 .studio-models :checked ~ .studio-size { color: var(--ink); }
 .proof-studio .studio-launch { display: flex; border: 1px solid var(--line); padding: 6px; }
 
+@media (min-width: 761px) and (max-height: 760px) {
+  .landing.proof-studio { padding-block: 12px 28px; }
+}
 @media (min-width: 761px) and (max-width: 1060px) {
   .studio-models label { gap: 8px; min-height: clamp(52px, 6svh, 58px); }
   .studio-models .recommended { margin-left: 28px; padding: 1px 6px; }
@@ -99,11 +102,12 @@
   .studio-models .lucide { width: 12px; }
 }
 @media (max-width: 760px) and (min-height: 771px) and (max-height: 860px) {
+  .landing.proof-studio { padding-block: 8px 12px; }
   .proof-studio .studio-setup:has(.studio-panel > :not(.studio-models, .divider-art)) {
     margin-block: 14px;
     gap: 12px;
   }
-  .studio-setup:has(.studio-panel > :not(.studio-models, .divider-art)) .skills svg { width: min(85%, 12svh); }
+  .studio-setup:has(.studio-panel > :not(.studio-models, .divider-art)) .skills svg { width: min(85%, 11svh); }
 }
 @media (max-width: 760px) and (max-height: 750px) {
   .landing.proof-studio { padding-block: 8px 12px; }
