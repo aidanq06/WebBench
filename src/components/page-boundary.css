@@ -1,0 +1,9 @@
+.page-error {
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 32px 20px calc(32px + 8svh);
+  text-align: center;
+}
+.page-error .row { flex-wrap: wrap; justify-content: center; }
+.page-error a { text-decoration: none; }
