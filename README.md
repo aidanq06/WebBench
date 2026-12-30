@@ -45,11 +45,28 @@ Open [Question bank](http://localhost:5173/#questions) from any home layout. The
 
 The [time estimate](src/bench/estimate.ts) includes response playback, grading and Auto-next reading pauses. It excludes model download and setup. It starts with a rough estimate based on model size and example replies. After local runs it uses the median of up to five recent responses to each test on that model. Turning off Auto-next hides the remaining time.
 
+## Deploy on Vercel
+
+Import the repository root as a Vite project with Node 22.12+ and use the checked-in [Vercel config](vercel.json). The install step skips an unnecessary native CUDA download. Deploy the entire project so [the session endpoint](api/owner.ts) and [routing middleware](middleware.ts) protect the prototype files in `dist/private/`. A plain static file server would expose those files.
+
+The public benchmark works without secrets. For owner access, set both [server environment variables](https://vercel.com/docs/environment-variables) for each intended deployment and redeploy. Locally, copy [.env.example](.env.example) to `.env.local`, fill in both values and restart Vite. Never use a `VITE_` prefix for these variables.
+
+| Variable | Value |
+| --- | --- |
+| `WEBBENCH_OWNER_PIN` | Six digits, including any leading zeros |
+| `WEBBENCH_SESSION_SECRET` | An independent random key of at least 32 characters. Generate one with `openssl rand -hex 32`. |
+
+After deploying, use a private browser window to check that `/?layout=gallery&line=2` opens the public studio. Verify a direct request to a built `/private/PrototypeTools-*.js` file returns 404 while locked. Unlock, change layouts, reload and lock again. On a WebGPU device over HTTPS, test an actual run with Qwen3 and DeepSeek R1 to cover both runtimes. Follow the [development checks](#development) for history and samples.
+
 ## Change the home page
 
-Use the menu beside **WebBench**. Switching layouts preserves the model and test selection. To share a layout, copy its URL.
+Open [the owner entry](http://localhost:5173/#owner) or append `#owner` to the deployed home URL. Click the lock next to WebBench and enter the PIN. The open lock ends the session. Other visitors see no icon on the homepage. A prototype URL or saved layout takes effect only in an authenticated browser.
 
-[Compare subtitles](http://localhost:5173/?layout=studio-dial&line=1) under “What should we test?” with the arrows above the heading. The URL tracks your choice. Close the preview to return to the default, the first line in [ProofHeading.tsx](src/landings/ProofHeading.tsx).
+The server issues an eight-hour, signed HttpOnly cookie. Anyone with the PIN can unlock the tools. Failed attempts are limited per warm server instance, so use a [Vercel Firewall rate limit](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) on `POST /api/owner` for a public deployment. Changing either credential invalidates sessions on the new deployment. Keep this PIN limited to the design controls.
+
+Use the layout menu beside the open lock. Switching layouts preserves the model and test selection.
+
+[Compare subtitles](http://localhost:5173/?layout=studio-dial&line=1) under “What should we test?” with the arrows above the heading. The URL tracks your choice. Close the preview to return to the default, the subtitle in [ProofHeading.tsx](src/landings/ProofHeading.tsx).
 
 Choose **Preview test selection** in the Studio layout menu to [compare nine ways to select tests](http://localhost:5173/?layout=studio-dial&art=fold&selection=checks). Use the arrows to switch designs or select the name for the full list. **Original** shows the current home page. The preview uses Fold without replacing your saved artwork. Closing it keeps your model and tests. The link shares the design only.
 
@@ -91,7 +108,7 @@ Each [selector](src/landings/studio) shares the [Proof Studio layout](src/landin
 | Atlas | [Compare estimated GPU memory](http://localhost:5173/?layout=atlas) | [Component](src/landings/Atlas.tsx) · [CSS](src/landings/atlas.css) |
 | Deck | [Choose an engraved model card](http://localhost:5173/?layout=deck) | [Component](src/landings/Deck.tsx) · [CSS](src/landings/deck.css) |
 
-**Proof Studio with Dial** (`studio-dial`) is the default for new visitors. To change it, set `defaultLayout` in [src/landings/index.ts](src/landings/index.ts) to any registered key. A valid URL choice takes priority, followed by the browser’s saved preference. Set `showLayoutMenu` to `false` to hide the switcher and ignore saved preferences. Direct links still work for anyone with the URL.
+[PublicStudio](src/landings/PublicStudio.tsx) pairs **Proof Studio with Dial** and the animated Fold drawings. Change that component to publish a different default. [PrototypeTools](src/landings/PrototypeTools.tsx) loads the private [layout registry](src/landings/index.ts) after unlock. In the owner workspace a valid URL choice takes priority, followed by the saved preference and then `defaultLayout`.
 
 To add a layout, copy [Sentence.tsx](src/landings/Sentence.tsx), rename the component, give it a scoped stylesheet and register it in `layouts`. The menu and URL handling pick it up automatically. [LandingProps and shared controls](src/landings/controls.tsx) connect it to the existing model picker, test picker, run and sample actions. [App](src/App.tsx) owns the setup and navigation. The [base styles](src/styles/base.css) set typography, spacing and light and dark colors.
 
@@ -125,7 +142,7 @@ The [seeded generator](src/leaderboard/synthetic.ts) samples 21 hardware profile
 
 Only the leaderboard starts the [simulation worker](src/leaderboard/worker.ts). It keeps the full dataset in memory and returns [filtered rankings](src/leaderboard/rank.ts), ten rows at a time. The speed histogram covers the entire filtered set. Leaving the page releases the worker. No generated datasets are stored in Git or local history.
 
-For a future opt-in public board, replace [the data source](src/leaderboard/useRankings.ts) with a paginated service such as Supabase. Keep the preview isolated from submissions, verify the suite and completed test set on the server and label browser reports as client-reported. This app has no remote database, accounts or uploads.
+New benchmark runs update local history only. For a shared board, a Vercel Function could accept opt-in results and store them in [Supabase Postgres](https://supabase.com/docs/guides/integrations/vercel-marketplace). Validate suite versions and completed tests on the server. Keep prompts and responses local, exclude samples, and display these client-reported results separately from the simulation through [the ranking data source](src/leaderboard/useRankings.ts).
 
 ## Development
 

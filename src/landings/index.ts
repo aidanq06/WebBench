@@ -40,10 +40,9 @@ export const layouts = {
 
 export type Layout = keyof typeof layouts
 export const defaultLayout: Layout = 'studio-dial'
-export const showLayoutMenu = true
 
 export function resolveLayout(query: string | null, saved: string | null): Layout {
-  for (const key of [query, showLayoutMenu ? saved : null]) {
+  for (const key of [query, saved]) {
     if (key && Object.hasOwn(layouts, key)) return key as Layout
   }
   return defaultLayout

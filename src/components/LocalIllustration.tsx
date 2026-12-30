@@ -1,4 +1,4 @@
-import { Fold } from '../landings/art/Sculptures'
+import { Fold } from '../landings/art/Fold'
 import '../landings/motion/flight.css'
 
 const paper = 'var(--paper)'

@@ -2,12 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
 import About from '../src/components/About'
 import { Header } from '../src/components/Header'
-import { defaultLayout } from '../src/landings'
 
 const noop = () => {}
 
 it('links to Methodology and About from setup and keeps the in-place guide during a run', () => {
-  const props = { layout: defaultLayout, setLayout: noop, openMethod: noop, history: noop }
+  const props = { openMethod: noop, history: noop }
   const home = renderToStaticMarkup(<Header {...props} home />)
   const run = renderToStaticMarkup(<Header {...props} home={false} />)
   expect(home).toMatch(/href="#leaderboard".*href="#methodology".*href="#about"/)

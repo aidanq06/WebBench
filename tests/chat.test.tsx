@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import Chat from '../src/chat/Chat'
 import type { Thread } from '../src/chat/session'
 import { Header } from '../src/components/Header'
-import { defaultLayout } from '../src/landings'
 import { models } from '../src/inference'
 import { sizeText } from '../src/components/ModelName'
 
@@ -45,7 +44,7 @@ describe('chat sidebar', () => {
 
 describe('free chat', () => {
   it('places chat and the question bank together on the home page', () => {
-    const html = renderToStaticMarkup(<Header home layout={defaultLayout} setLayout={noop} openMethod={noop} history={noop} />)
+    const html = renderToStaticMarkup(<Header home openMethod={noop} history={noop} />)
     expect(html).toContain('aria-label="Free chat"')
     expect(html).toMatch(/href="#chat".*href="#questions"/)
   })

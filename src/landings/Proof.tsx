@@ -1,51 +1,21 @@
-import { groups, type TestCase } from '../bench/suite'
+import type { ComponentProps } from 'react'
 import { Launch, ModelPicker, SampleLink, TestPicker, type LandingProps } from './controls'
 import { Illustration } from './art'
-import { FacetTurn } from './art/FacetTurn'
 import { ProofHeading } from './ProofHeading'
-import { useGesture } from './motion/sequence'
-import { categoryFor } from './selection/choices'
-import './proof.css'
+import { Drawing, Skill, Skills } from './Skills'
 
-type SkillProps = Pick<LandingProps, 'selection' | 'selectTests' | 'art' | 'motion' | 'motionPaused'> & {
-  onPreview?: (group: TestCase['group']) => void
+// The owner previews supply the full illustration registry. The public page
+// uses the same controls with their built-in Fold drawings.
+export function ProofDrawing(props: ComponentProps<typeof Drawing>) {
+  return <Drawing {...props} Illustration={Illustration} />
 }
 
-type DrawingProps = Pick<SkillProps, 'art' | 'motion' | 'motionPaused'> & {
-  group: TestCase['group']
-  turnOnce?: boolean
+export function ProofSkill(props: ComponentProps<typeof Skill>) {
+  return <Skill {...props} Illustration={Illustration} />
 }
 
-export function ProofDrawing({ group, art, motion, motionPaused, turnOnce }: DrawingProps) {
-  return (
-    <Illustration group={group} art={art}>
-      {group === 'Quantitative' && (turnOnce || motion === 'turn' || motion === 'drift')
-        ? <FacetTurn once={turnOnce} continuous={motion === 'drift'} paused={motionPaused} />
-        : null}
-    </Illustration>
-  )
-}
-
-export function ProofSkill({ group, selection, selectTests, onPreview, ...drawing }: SkillProps & DrawingProps) {
-  const { count, total, checked, locked, next } = categoryFor(group, selection)
-
-  return (
-    <button aria-pressed={checked} disabled={locked} onClick={() => selectTests(next)}
-      onFocus={() => onPreview?.(group)} onPointerMove={onPreview && (() => onPreview(group))}>
-      <ProofDrawing group={group} {...drawing} />
-      {group}
-      <span>{count} of {total}</span>
-    </button>
-  )
-}
-
-export function ProofSkills(props: SkillProps) {
-  const gesture = useGesture(props.motion, props.selection, props.motionPaused)
-  return (
-    <div className="skills" data-gesture={gesture}>
-      {groups.map(group => <ProofSkill key={group} group={group} {...props} turnOnce={gesture === 'Quantitative'} />)}
-    </div>
-  )
+export function ProofSkills(props: ComponentProps<typeof Skills>) {
+  return <Skills {...props} Illustration={Illustration} />
 }
 
 export function ProofLaunch(props: LandingProps) {

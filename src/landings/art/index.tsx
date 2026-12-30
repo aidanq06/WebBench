@@ -1,10 +1,12 @@
-import { memo, useId, type ComponentType, type ReactNode } from 'react'
+import { memo, type ComponentType } from 'react'
 import type { ArtProps } from './types'
+import { DrawingFrame, type DrawingProps } from './DrawingFrame'
 import { Original } from './Original'
 import { Orbit, Lumen, Halftone, Refraction } from './Fields'
 import { Bauhaus, Pixel, Stickers, Stencil } from './Graphics'
 import { Loop, Type, Keys, Constellation } from './Marks'
-import { Fold, Monolith, Porcelain, Exploded } from './Sculptures'
+import { Fold } from './Fold'
+import { Monolith, Porcelain, Exploded } from './Sculptures'
 import { Blueprint, Naturalist, Draft, Kinetics } from './Studies'
 
 // Stable URL keys also determine the order of the illustration picker.
@@ -44,16 +46,6 @@ export function resolveArt(query: string | null, saved: string | null): Art {
   return isArt(query) ? query : isArt(saved) ? saved : defaultArt
 }
 
-export const Illustration = memo(function Illustration({ group, art = defaultArt, children }: Pick<ArtProps, 'group'> & {
-  art?: Art
-  children?: ReactNode
-}) {
-  const id = useId()
-  const { Draw } = illustrations[art]
-  return (
-    <svg viewBox="0 0 150 120" aria-hidden="true" stroke="currentColor" strokeWidth="1.35"
-      strokeLinecap="round" strokeLinejoin="round" fill="none" data-art={art}>
-      <g key={art} className="art-print">{children ?? <Draw group={group} id={id} />}</g>
-    </svg>
-  )
+export const Illustration = memo(function Illustration({ art = defaultArt, ...props }: DrawingProps) {
+  return <DrawingFrame {...props} art={art} Draw={illustrations[art].Draw} />
 })

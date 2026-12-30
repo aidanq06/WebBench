@@ -1,61 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Aperture, ArrowLeft, BookOpen, ChartNoAxesColumn, Check, ChevronDown, CirclePlay, Ellipsis, FlaskConical, History, Info, ListChecks, MessageCircle, Moon, PanelsTopLeft, Sun } from 'lucide-react'
-import { layouts, showLayoutMenu, studioSelectors, type Layout } from '../landings'
+import { useEffect, useState, type ReactNode } from 'react'
+import { ArrowLeft, BookOpen, ChartNoAxesColumn, Ellipsis, FlaskConical, History, Info, MessageCircle, Moon, Sun } from 'lucide-react'
 
 type Props = {
   children?: ReactNode
   home: boolean
-  layout: Layout
-  setLayout: (layout: Layout) => void
-  previewMotion?: () => void
-  previewSelection?: () => void
-  previewDemo?: () => void
   comparing?: boolean
   openMethod: () => void
   history: () => void
   back?: () => void
   sectionBack?: () => void
-}
-
-function LayoutMenu({ layout, setLayout, previewMotion, previewSelection, previewDemo }: Props) {
-  const menu = useRef<HTMLDivElement>(null)
-  const [open, setOpen] = useState(false)
-  const label = (Object.hasOwn(studioSelectors, layout) ? 'Studio · ' : '') + layouts[layout].label
-  function option(key: Layout) {
-    return (
-      <button key={key} className="option" aria-pressed={key === layout} onClick={() => {
-        setLayout(key)
-        menu.current?.hidePopover()
-      }}>{layouts[key].label}{key === layout && <Check />}</button>
-    )
-  }
-  return (
-    <>
-      <button className="layout-trigger" popoverTarget="layouts" aria-expanded={open}
-        aria-label={'Home layout, ' + label}>
-        <PanelsTopLeft /><span>{label}</span><ChevronDown />
-      </button>
-      <div className="layout-menu" popover="auto" id="layouts" ref={menu}
-        onToggle={e => setOpen(e.newState === 'open')}>
-        {previewMotion && <button className="option" onClick={() => {
-          menu.current?.hidePopover()
-          previewMotion()
-        }}>Preview Fold motion<Aperture /></button>}
-        {previewSelection && <button className="option" onClick={() => {
-          menu.current?.hidePopover()
-          previewSelection()
-        }}>Preview test selection<ListChecks /></button>}
-        {previewDemo && <button className="option" onClick={() => {
-          menu.current?.hidePopover()
-          previewDemo()
-        }}>Preview question demos<CirclePlay /></button>}
-        <span>Proof Studio selectors</span>
-        <div className="layout-selectors">{(Object.keys(studioSelectors) as Layout[]).map(option)}</div>
-        <span>Home layouts</span>
-        {(Object.keys(layouts) as Layout[]).filter(key => !Object.hasOwn(studioSelectors, key)).map(option)}
-      </div>
-    </>
-  )
 }
 
 function ThemeButton({ labeled = false }: { labeled?: boolean }) {
@@ -132,10 +85,7 @@ export function Header(props: Props) {
   return (
     <header className="site-head">
       {props.back ? <button className="brand" onClick={props.back}>WebBench</button> : <span className="brand">WebBench</span>}
-      {props.home && showLayoutMenu && !props.comparing && <LayoutMenu {...props} />}
       {props.home && props.children}
-      {props.home && showLayoutMenu && !props.comparing && props.previewMotion &&
-        <button className="motion-entry" onClick={props.previewMotion}><Aperture />Motion</button>}
       <nav>
         {props.home ? <HomeLinks {...props} /> : <>
           <button className="plain method-link" onClick={props.openMethod} aria-label="How it works"><Info /><span>How it works</span></button>

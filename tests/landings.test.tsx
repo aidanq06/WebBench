@@ -4,7 +4,10 @@ import { question } from '../src/bench/bank'
 import { groups, tests } from '../src/bench/suite'
 import { models } from '../src/inference'
 import { defaultModel, ModelChoice, sizeText } from '../src/components/ModelName'
-import { defaultLayout, layouts, resolveLayout, showLayoutMenu, studioSelectors } from '../src/landings'
+import { PublicStudio } from '../src/landings/PublicStudio'
+import { useSubtitles } from '../src/landings/subtitles'
+import { SubtitlePreview } from '../src/landings/ProofHeading'
+import { defaultLayout, layouts, resolveLayout, studioSelectors } from '../src/landings'
 import type { LandingProps } from '../src/landings/controls'
 import { swipeStep } from '../src/landings/studio/swipe'
 
@@ -18,11 +21,16 @@ describe('home layouts', () => {
   it('opens Proof Studio with Dial by default and honors explicit layout choices', () => {
     expect(resolveLayout(null, null)).toBe('studio-dial')
     expect(resolveLayout('proof-studio', 'studio-dial')).toBe('proof-studio')
-    expect(resolveLayout(null, 'gallery')).toBe(showLayoutMenu ? 'gallery' : defaultLayout)
+    expect(resolveLayout(null, 'gallery')).toBe('gallery')
     expect(resolveLayout('proof-preview', 'proof-studio')).toBe('proof-preview')
     expect(resolveLayout('proof', 'gallery')).toBe('proof')
-    expect(resolveLayout('removed', 'sentence')).toBe(showLayoutMenu ? 'sentence' : defaultLayout)
+    expect(resolveLayout('removed', 'sentence')).toBe('sentence')
     expect(resolveLayout('constructor', '__proto__')).toBe(defaultLayout)
+  })
+
+  it('keeps the public studio identical to the default owner layout', () => {
+    const Default = layouts[defaultLayout].Component
+    expect(renderToStaticMarkup(<PublicStudio {...props} />)).toBe(renderToStaticMarkup(<Default {...props} />))
   })
 
   it.each(Object.entries(layouts))('offers the same setup and actions in %s', (_, { Component }) => {
@@ -41,11 +49,16 @@ describe('home layouts', () => {
 
   it('previews a specific subtitle by link and falls back to the default for invalid choices', () => {
     const Landing = layouts[defaultLayout].Component
-    const render = (search: string) => {
+    function Preview() {
+      const subtitles = useSubtitles()
+      return <SubtitlePreview value={subtitles.preview}><Landing {...props} /></SubtitlePreview>
+    }
+    const render = (search: string, enabled = true) => {
       vi.stubGlobal('window', { location: { search } })
-      return renderToStaticMarkup(<Landing {...props} />)
+      return renderToStaticMarkup(enabled ? <Preview /> : <Landing {...props} />)
     }
     try {
+      expect(render('?line=2', false)).toBe(render(''))
       const preview = render('?line=2')
       expect(preview).toContain('Your browser runs the model and grades each answer.')
       expect(preview).toContain('Next line')

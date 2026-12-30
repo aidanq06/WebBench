@@ -1,4 +1,4 @@
-.motion-controls, .motion-controls button, .motion-entry {
+.motion-controls, .motion-controls button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8,12 +8,11 @@
 .motion-controls { padding-left: 12px; position: relative; }
 .motion-controls::before { content: ''; position: absolute; left: 0; height: 16px; border-left: 1px solid var(--line); }
 .motion-controls button { width: 32px; min-height: 40px; border-radius: 12px; }
-.motion-entry { gap: 6px; min-height: 32px; padding: 0 8px; border-radius: 10px; }
-.motion-entry .lucide, .motion-controls .lucide { width: 15px; }
+.motion-controls .lucide { width: 15px; }
 .motion-controls .motion-name { gap: 8px; width: 134px; color: var(--ink); font-weight: 480; }
 .motion-name .lucide-chevron-down { width: 13px; }
 .motion-controls .motion-play .lucide { width: 13px; fill: currentColor; }
-.motion-controls button:enabled:hover, .motion-entry:hover { background: var(--soft); color: var(--ink); }
+.motion-controls button:enabled:hover { background: var(--soft); color: var(--ink); }
 .motion-menu.layout-menu { width: min(308px, calc(100vw - 24px)); }
 .motion-menu .option { padding-block: 8px; }
 .motion-menu small { display: block; color: var(--muted); margin-top: 1px; font-size: 12px; }
@@ -21,9 +20,6 @@
 @media (prefers-reduced-motion: reduce) {
   .motion-reduced { display: block; }
   .motion-controls button.motion-play { display: none; }
-}
-@media (max-width: 1250px) {
-  .motion-entry { display: none; }
 }
 @media (max-width: 760px) {
   .motion-menu.layout-menu { left: min(90px, max(12px, 100vw - 322px)); }
