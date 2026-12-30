@@ -25,6 +25,8 @@ Choose [Free chat](http://localhost:5173/#chat) beside **Question bank**. The mo
 
 Press **Enter** to send or **Shift + Enter** for a new line. The suggestions fill in an editable prompt. You can stop generation, edit your latest message, retry with a different model and copy replies or code. DeepSeek R1’s emitted reasoning appears separately from the answer.
 
+Free chat renders LaTeX locally with KaTeX. Replies can use `$…$` or `\(…\)` for inline math and `$$…$$` or `\[…\]` for display equations. Code stays literal. **Copy message** preserves the original LaTeX.
+
 There’s no message quota. Each response uses the latest complete exchanges that fit the local 4,096-token context window, reserving up to 1,536 tokens for the reply. The full transcript stays visible. Stopped replies, failures and reasoning are excluded from future prompts. Chat activity never enters benchmark history or scores.
 
 Use **New chat** in the sidebar to start fresh. Search prompts and replies, select a conversation to reopen it, or use its trash icon to delete it. On phones, open the sidebar with the menu button in the upper left.

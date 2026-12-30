@@ -11,6 +11,18 @@
 .chat-body li { padding-left: .2em; }
 .chat-body li + li { margin-top: .3em; }
 .chat-body blockquote { padding-left: 1em; border-left: 3px solid var(--line); color: var(--muted); }
+.chat-equation, .chat-inline-math {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  white-space: normal;
+  letter-spacing: normal;
+}
+.chat-inline-math { display: inline-block; vertical-align: middle; }
+.chat-equation { display: block; padding-block: .25em; }
+.chat-equation .katex-display { width: max-content; margin: 0 auto; }
+.chat-body .katex { font-size: 1.12em; }
 .chat-body code { font: .88em/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; }
 .chat-body :not(pre) > code { background: var(--soft); border-radius: 5px; padding: .14em .32em; }
 .chat-body .chat-code { background: var(--soft); border-radius: 16px; overflow: hidden; }

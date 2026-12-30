@@ -28,6 +28,34 @@ describe('chat replies', () => {
     expect(render(text)).toContain('<p>' + text + '</p>')
   })
 
+  it('typesets indented limits as soon as their closing delimiters arrive', () => {
+    const partial = '1. **Limit**\n\n   $$\n   \\lim_{x \\to 0} x^2 = 0'
+    expect(render(partial)).not.toContain('katex')
+    const html = render(partial + '\n   $$\n2. **Next**')
+    expect(html).toContain('class="katex-display"')
+    expect(html).toContain('<msup>')
+    expect(html).not.toContain('$$')
+    expect(html).toContain('<ol start="2">')
+  })
+
+  it('renders inline and display math without consuming prices or code', () => {
+    const html = render('From $5 to $10. $a_i + b_j$ and \\(x^2\\).\n\n$$y = 1$$\n\\[\n\\frac{1}{2}\n\\]')
+    expect(html).toContain('From $5 to $10.')
+    expect(html.match(/class="chat-inline-math"/g)).toHaveLength(2)
+    expect(html.match(/class="katex-display"/g)).toHaveLength(2)
+    expect(html).toContain('<mfrac>')
+    const code = render('`$a_i$`\n```tex\n$$x^2$$\n```')
+    expect(code).toContain('<code>$a_i$</code>')
+    expect(code).toContain('<code>$$x^2$$</code>')
+    expect(code).not.toContain('katex')
+  })
+
+  it('keeps broken equations readable and disallows links and images in math', () => {
+    expect(render('$$\\frac{1}{}{$$')).toContain('$$\\frac{1}{}{$$')
+    const html = render('$$\\href{https://example.org}{link}\\includegraphics{image.jpg}$$')
+    expect(html).not.toMatch(/<(a|img|script)\b/)
+  })
+
   it('never turns model output into executable HTML or external resources', () => {
     const html = render('<img src="https://site.invalid">\n[x](javascript:alert(1))\n![x](https://site.invalid)\n```html\n<script>alert(1)</script>\n```')
     expect(html).not.toMatch(/<(img|script|a)\b/)
