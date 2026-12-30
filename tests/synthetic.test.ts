@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { tests } from '../src/bench/suite'
 import { maxTokens, models } from '../src/inference/catalog'
+import { pageSize, rank, type Query } from '../src/leaderboard/rank'
 import { devices, generateRuns, runCount } from '../src/leaderboard/synthetic'
 
 const now = Date.UTC(2026, 11, 28)
@@ -14,9 +15,9 @@ describe('synthetic leaderboard data', () => {
     expect(generateRuns(120, now + day)).toEqual(sample.map(run => ({ ...run, completed: run.completed + day })))
   })
 
-  it('keeps 100,000 full, labeled runs in descending date order across all devices and models', () => {
+  it('keeps 94,562 full, labeled runs in descending date order across all devices and models', () => {
     const runs = generateRuns(undefined, now)
-    expect(runCount).toBe(100_000)
+    expect(runCount).toBe(94_562)
     expect(runs).toHaveLength(runCount)
     expect(runs[0].completed).toBeGreaterThan(now - day)
     expect(runs.at(-1)!.completed).toBeLessThan(now - 89 * day)
@@ -32,6 +33,22 @@ describe('synthetic leaderboard data', () => {
       && run.tokens > 0 && run.tokens <= maxTokens(run.model) * tests.length
       && run.seconds > 0 && Number.isFinite(run.seconds)
     )).toBe(true)
+  })
+
+  it('counts every simulated run in the standings, histogram and partial last page', () => {
+    const runs = generateRuns(undefined, now)
+    const query: Query = {
+      view: 'models', sort: 'accuracy', days: 90, modelId: '', device: '', size: 'all', page: 0,
+    }
+    const board = rank(runs, query, now)
+    expect(board.runs).toBe(runCount)
+    expect(board.rows.reduce((sum, row) => sum + row.count, 0)).toBe(runCount)
+    expect(board.histogram.reduce((sum, count) => sum + count, 0)).toBe(runCount)
+
+    const page = Math.ceil(runCount / pageSize) - 1
+    const last = rank(runs, { ...query, view: 'runs', sort: 'recent', page }, now)
+    expect(last.total).toBe(runCount)
+    expect(last.rows.map(row => row.run)).toEqual(runs.slice(page * pageSize))
   })
 
   it('repeats common answer patterns and varies throughput with hardware and model size', () => {

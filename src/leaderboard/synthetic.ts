@@ -1,6 +1,6 @@
 import { deepseek, models, type Model } from '../inference/catalog'
 
-export const runCount = 100_000
+export const runCount = 94_562
 
 // All shares, rates and outcomes here are fictional design inputs.
 type Device = {

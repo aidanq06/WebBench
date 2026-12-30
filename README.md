@@ -115,7 +115,7 @@ This is a small exploratory suite. One result can reflect formatting mistakes as
 
 ## Explore the simulated leaderboard
 
-Choose **Leaderboard** on any home layout or open [the local leaderboard](http://localhost:5173/#leaderboard). The preview contains 100,000 fictional full runs over 90 days. Its scores and hardware speeds are illustrative. Use **Test this model locally** on a row to open the real benchmark setup.
+Choose **Leaderboard** on any home layout or open [the local leaderboard](http://localhost:5173/#leaderboard). The preview contains 94,562 fictional full runs over 90 days. Its scores and hardware speeds are illustrative. Use **Test this model locally** on a row to open the real benchmark setup.
 
 - **Models** ranks seven models by average accuracy. Filter by parameter count to compare similarly sized models.
 - **GPUs** ranks model and GPU pairs by median tokens per second. Choose one model to isolate hardware differences.
